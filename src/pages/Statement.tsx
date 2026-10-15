@@ -25,6 +25,8 @@ const CLOSING = [
 ];
 
 const BLOCKS = [LEDE, ...PARAGRAPHS, ...CLOSING];
+// the lead and the closing read larger; in the room they keep the text column
+const ROOM_LEAD_CLASS = 'font-mono text-[clamp(22px,2.2vw,30px)] leading-[1.3] text-foreground';
 
 const Statement = () => {
   usePageMeta({
@@ -61,7 +63,7 @@ const Statement = () => {
 
         {interactive ? (
           // full mode: the statement as a room in the star field
-          <StatementRoom blocks={BLOCKS} bodyClass={BODY_CLASS} />
+          <StatementRoom blocks={BLOCKS} bodyClass={BODY_CLASS} leadClass={ROOM_LEAD_CLASS} />
         ) : (
           <>
             <p className={`${LEAD_CLASS} mb-16`}>
