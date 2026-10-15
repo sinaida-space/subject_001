@@ -523,7 +523,7 @@ export const PROJECTS: Project[] = [
           { label: 'Signal engineering', detail: 'Camera → on-device tracking at 40Hz → granular engine → WebGL. One signal drives both the sound and the light.' },
           { label: 'Musicality guardrails', detail: 'Pitch is quantized to a scale, so every note stays in key.' },
           { label: 'The play-test loop', detail: 'Versions grow from watching people fail: upload removed, mic-review flow, BPM in the UI, a two-hand chord gesture. Each fix traced to a specific stumble.' },
-          { label: 'PLAYABLE', detail: 'The current cycle: measured sub-100ms motion-to-sound, an instrument that survives GPU loss and never silently drops a recording.' },
+          { label: 'PLAYABLE', detail: 'The current cycle: working toward a measured motion-to-sound delay under 100ms, an instrument that survives GPU loss and never silently drops a recording.' },
         ],
         footer: '> instrument: Sinaida Krivchenko · music advisor: Kamil Yegelev (TeleFM)',
       },
