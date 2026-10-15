@@ -9,15 +9,17 @@ import { roomBus } from '@/lib/roomBus';
 
 const DEPTH = 520; // px of camera travel between two paragraphs
 const PERSPECTIVE = 900;
-// where each paragraph hangs on the screen (share of width / height): a
-// centre column with a slight sway, so the thread's knots own the edges
+// where each paragraph hangs on the screen (share of width / height): the
+// left column, so the world (StatementScene) owns the right
 const SPOTS: [number, number][] = [
-  [0.27, 0.26],
-  [0.31, 0.22],
-  [0.25, 0.3],
-  [0.3, 0.24],
-  [0.28, 0.26],
+  [0.04, 0.3],
+  [0.06, 0.26],
+  [0.03, 0.32],
+  [0.05, 0.28],
+  [0.04, 0.3],
 ];
+// one empty beat before the first paragraph: the word becomes the world first
+const LEAD = 1;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -80,7 +82,7 @@ export default function StatementRoom({
         roomBus.visible = visible;
         roomBus.listeners.forEach((l) => l());
       }
-      const cam = progress * (blocks.length - 1) * DEPTH;
+      const cam = (progress * (blocks.length - 1 + LEAD) - LEAD) * DEPTH;
       nodeRefs.current.forEach((el, i) => {
         if (!el) return;
         // d: 0 in focus, negative still ahead in the dark, positive already passed
@@ -120,8 +122,8 @@ export default function StatementRoom({
   }
 
   return (
-    <div ref={trackRef} className="relative" style={{ height: `${blocks.length * 55 + 45}vh` }}>
-      <StatementScene count={blocks.length} />
+    <div ref={trackRef} className="relative" style={{ height: `${(blocks.length + LEAD) * 55 + 45}vh` }}>
+      <StatementScene />
       <div className="sticky top-0 h-screen overflow-hidden" style={{ perspective: `${PERSPECTIVE}px` }}>
         {blocks.map((b, i) => {
           const [x, y] = SPOTS[i % SPOTS.length];
@@ -130,7 +132,7 @@ export default function StatementRoom({
               key={b.slice(0, 24)}
               ref={(el) => (nodeRefs.current[i] = el)}
               className="absolute max-w-[46ch] will-change-transform"
-              style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: 'min(34vw, 46ch)' }}
+              style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: 'min(40vw, 46ch)' }}
             >
               <p className={bodyClass}>{b}</p>
             </div>

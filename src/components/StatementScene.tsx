@@ -3,60 +3,66 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { roomBus } from '@/lib/roomBus';
 
-// The Statement's own scene, over the star field and under the text. A few
-// threads of dithered points run beside the camera; at every paragraph they
-// braid into one knot (people and machines, held together), between
-// paragraphs they loosen, and at the last paragraph they open into a flower.
+// The word becomes a world. At the top of the Statement the title STATEMENT
+// is made of stars, the same soft stars as the field behind it. As the reader
+// scrolls, the word comes apart and its stars settle into a small world, a
+// sphere of points beside the text. From there the scroll turns the world and
+// carries a line of dawn across it: light and movement, from the word itself.
 //
-// Drawn crisp on purpose: no bloom, no blur. Each point is one screen pixel
-// block, and its fade with distance is an ordered (Bayer) dither, not alpha,
-// so the scene reads as the site's dither, not as glow.
-//
-// The camera only dollies straight ahead, eased, no roll and no turns: the
-// motion is the reading, and it must never make anyone seasick. A pure
-// function of the room's scroll progress; scrolling back flies home.
+// Every star is one point with a soft round core and additive light, sparse
+// enough that nothing clumps into a glow. No clock: the scroll is the only
+// input, so the scene holds still when the reader does, and scrolling back
+// puts the word together again.
 
-const STEP = 6; // world units between two paragraphs
-const AHEAD = 4.2; // a knot sits this far ahead of the camera when its paragraph is in focus
-const SIDE = 2.6; // knots keep to the sides, left and right in turn; the text holds the centre
-const STRANDS = 6;
-const STRAND_POINTS = 1100;
-const FLOWER_POINTS = 7000;
-const PETALS = 6;
+const WORD = 'STATEMENT';
+const SAMPLE = 5; // px between sampled points of the rendered word
+const WORLD_RADIUS = 1.45; // at most; narrower screens get a smaller world
+const MORPH_END = 0.25; // the word is a world by the first paragraph (StatementRoom's LEAD beat)
 
 const VERT = /* glsl */ `
+  attribute vec3 aWorld;
+  attribute float aSeed;
+  uniform float uMorph;
+  uniform float uTurn;
+  uniform float uDawn;
   uniform float uPx;
-  varying float vFade;
+  uniform vec3 uCentre;
+  varying float vLight;
+  float smoother(float x) { x = clamp(x, 0.0, 1.0); return x * x * x * (x * (x * 6.0 - 15.0) + 10.0); }
   void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    // each star leaves the word at its own moment, so the word frays rather than pops
+    float m = smoother((uMorph - aSeed * 0.35) / 0.65);
+    // the world turns with the scroll
+    float c = cos(uTurn), s = sin(uTurn);
+    vec3 w = vec3(c * aWorld.x + s * aWorld.z, aWorld.y, -s * aWorld.x + c * aWorld.z);
+    vec3 target = uCentre + w;
+    // on the way, each star drifts out a little, like dust lifting off
+    vec3 drift = normalize(vec3(fract(aSeed * 91.7) - 0.5, fract(aSeed * 47.3) - 0.5, fract(aSeed * 13.1) - 0.5)) * 0.9;
+    vec3 p = mix(position, target, m) + drift * sin(3.14159 * m);
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    float depth = -mv.z;
-    // whole from 3.4 to 7 units away, dithered away nearer and farther
-    vFade = smoothstep(1.6, 3.4, depth) * (1.0 - smoothstep(7.0, 10.5, depth));
-    gl_PointSize = uPx;
+    // dawn: a light that sweeps round the world; the night side keeps a faint glow
+    vec3 n = normalize(w);
+    vec3 sun = normalize(vec3(cos(uDawn), 0.25, sin(uDawn)));
+    float day = smoothstep(-0.15, 0.35, dot(n, sun));
+    vLight = mix(1.0, 0.18 + 0.82 * day, m);
+    gl_PointSize = uPx * (0.75 + 0.5 * vLight);
   }
 `;
 
 const FRAG = /* glsl */ `
+  varying float vLight;
   uniform vec3 uColor;
-  varying float vFade;
-  // 4x4 Bayer threshold: the fade is a pattern of whole pixels, never a blur
-  float bayer(vec2 p) {
-    vec2 q = mod(floor(p), 4.0);
-    int i = int(q.x + q.y * 4.0);
-    float m[16];
-    m[0]=0.0;m[1]=8.0;m[2]=2.0;m[3]=10.0;m[4]=12.0;m[5]=4.0;m[6]=14.0;m[7]=6.0;
-    m[8]=3.0;m[9]=11.0;m[10]=1.0;m[11]=9.0;m[12]=15.0;m[13]=7.0;m[14]=13.0;m[15]=5.0;
-    for (int k = 0; k < 16; k++) if (k == i) return (m[k] + 0.5) / 16.0;
-    return 0.5;
-  }
   void main() {
-    if (vFade < bayer(gl_FragCoord.xy)) discard;
-    gl_FragColor = vec4(uColor, 1.0);
+    // a soft round star: bright core, quick falloff
+    vec2 d = gl_PointCoord - 0.5;
+    float a = exp(-dot(d, d) * 18.0);
+    if (a < 0.02) discard;
+    gl_FragColor = vec4(uColor * vLight * a, a * vLight);
   }
 `;
 
-// deterministic noise, so the scene keeps its shape between visits
+// deterministic noise, so the world keeps its shape between visits
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => {
@@ -67,96 +73,122 @@ function rng(seed: number) {
   };
 }
 
-const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
-
-function buildGeometry(count: number) {
-  const rand = rng(29);
-  const last = count - 1;
-  const knotZ = (i: number) => -(i * STEP + AHEAD);
-  const sideOf = (i: number) => (i % 2 === 0 ? SIDE : -SIDE);
-  // the threads' centre line: from knot to knot, eased so it lingers at each
-  const centre = (z: number) => {
-    const u = (-z - AHEAD) / STEP; // 0 at the first knot, 1 at the second...
-    const i = Math.max(0, Math.min(last - 1, Math.floor(u)));
-    const f = ease(u - i);
-    return {
-      x: sideOf(i) * (1 - f) + sideOf(i + 1) * f,
-      // crossing from one side to the other, the threads dip under the text
-      y: -0.55 - 1.6 * Math.sin(Math.PI * Math.min(1, Math.max(0, u - Math.floor(u)))),
-      // 0 at a knot, 1 halfway between two: how loose the braid is
-      loose: Math.sin(Math.PI * Math.min(1, Math.max(0, u - Math.floor(u)))),
-    };
-  };
-
-  const strands: number[] = [];
-  const from = AHEAD - 2; // threads start just ahead of the first view
-  const to = last * STEP + AHEAD; // and reach the flower
-  for (let s = 0; s < STRANDS; s++) {
-    const phase = (s / STRANDS) * Math.PI * 2;
-    for (let i = 0; i < STRAND_POINTS; i++) {
-      const t = from + ((to - from) * i) / (STRAND_POINTS - 1);
-      const z = -t;
-      const c = centre(z);
-      const r = 0.04 + 0.32 * c.loose;
-      const a = phase + t * 0.45;
-      strands.push(c.x + Math.cos(a) * r + (rand() - 0.5) * 0.03, c.y + Math.sin(a) * r * 0.7 + (rand() - 0.5) * 0.03, z + (rand() - 0.5) * 0.04);
+/** the word, rendered once and sampled into points, in world units */
+function sampleWord(widthUnits: number): Float32Array {
+  const w = 1400, h = 260;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return new Float32Array();
+  ctx.fillStyle = '#fff';
+  ctx.font = `200px 'Geist Pixel', monospace`;
+  ctx.textBaseline = 'middle';
+  const tw = Math.min(w, ctx.measureText(WORD).width);
+  ctx.fillText(WORD, 0, h / 2);
+  const data = ctx.getImageData(0, 0, w, h).data;
+  const scale = widthUnits / tw;
+  const pts: number[] = [];
+  for (let y = 0; y < h; y += SAMPLE) {
+    for (let x = 0; x < tw; x += SAMPLE) {
+      if (data[(y * w + x) * 4 + 3] > 128) pts.push(x * scale, (h / 2 - y) * scale, 0);
     }
   }
-
-  // the flower at the last knot: petals in the plane facing the camera
-  const fx = sideOf(last), fz = knotZ(last), fy = -0.55;
-  const flower: number[] = [];
-  for (let i = 0; i < FLOWER_POINTS; i++) {
-    const th = rand() * Math.PI * 2;
-    const petal = Math.abs(Math.cos((PETALS / 2) * th));
-    const r = 0.95 * petal * Math.sqrt(rand());
-    flower.push(fx + Math.cos(th) * r, fy + Math.sin(th) * r, fz + (rand() - 0.5) * 0.25 * (1 - petal));
-  }
-
-  const geo = (arr: number[]) => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
-    return g;
-  };
-  return { strands: geo(strands), flower: geo(flower) };
+  return new Float32Array(pts);
 }
 
-function Scene({ count }: { count: number }) {
-  const { camera, invalidate, gl } = useThree();
-  const { strands, flower } = useMemo(() => buildGeometry(count), [count]);
+function World() {
+  const { camera, invalidate, gl, size } = useThree();
+  const [fontReady, setFontReady] = useState(false);
+  useEffect(() => {
+    document.fonts.load(`200px 'Geist Pixel'`).then(
+      () => setFontReady(true),
+      () => setFontReady(true),
+    );
+  }, []);
+
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
         vertexShader: VERT,
         fragmentShader: FRAG,
-        uniforms: { uPx: { value: 2 * gl.getPixelRatio() }, uColor: { value: new THREE.Color('#e8e6e3') } },
+        uniforms: {
+          uMorph: { value: 0 },
+          uTurn: { value: 0 },
+          uDawn: { value: -Math.PI / 2 },
+          uPx: { value: 6 * gl.getPixelRatio() },
+          uCentre: { value: new THREE.Vector3() },
+          uColor: { value: new THREE.Color('#f2efe9') },
+        },
+        transparent: true,
         depthWrite: false,
+        blending: THREE.AdditiveBlending,
       }),
     [gl],
   );
 
-  // redraw only when the reading moves
+  const geometry = useMemo(() => {
+    if (!fontReady) return null;
+    // the word spans most of the visible width at the top of the stage
+    const cam = camera as THREE.PerspectiveCamera;
+    const visH = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z;
+    const visW = visH * (size.width / size.height);
+    const word = sampleWord(visW * 0.8);
+    const n = word.length / 3;
+    for (let i = 0; i < n; i++) {
+      word[i * 3] += -visW / 2 + visW * 0.06;
+      word[i * 3 + 1] += visH * 0.16;
+    }
+    // the world keeps to the right of the text column, whole on any width
+    const radius = Math.min(WORLD_RADIUS, visW * 0.16, visH * 0.3);
+    material.uniforms.uCentre.value.set(visW * 0.27, -0.15, 0);
+    // the same number of points on the world, spread evenly (Fibonacci sphere)
+    const rand = rng(7);
+    const world = new Float32Array(n * 3);
+    const seed = new Float32Array(n);
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (2 * (i + 0.5)) / n;
+      const r = Math.sqrt(1 - y * y);
+      const th = golden * i;
+      const k = radius * (0.97 + 0.06 * rand());
+      world[i * 3] = Math.cos(th) * r * k;
+      world[i * 3 + 1] = y * k;
+      world[i * 3 + 2] = Math.sin(th) * r * k;
+      seed[i] = rand();
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(word, 3));
+    g.setAttribute('aWorld', new THREE.BufferAttribute(world, 3));
+    g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+    return g;
+  }, [fontReady, camera, size.width, size.height, material]);
+
+
   useEffect(() => {
     roomBus.listeners.add(invalidate);
     return () => void roomBus.listeners.delete(invalidate);
   }, [invalidate]);
+  useEffect(() => invalidate(), [geometry, invalidate]);
 
   useFrame((_, delta) => {
-    const target = -roomBus.progress * (count - 1) * STEP;
-    const z = THREE.MathUtils.damp(camera.position.z, target, 4, delta);
-    camera.position.set(0, 0, z);
-    if (Math.abs(z - target) > 0.001) invalidate();
+    const p = roomBus.progress;
+    const u = material.uniforms;
+    const morph = THREE.MathUtils.damp(u.uMorph.value, Math.min(1, p / MORPH_END), 5, delta);
+    const turn = THREE.MathUtils.damp(u.uTurn.value, p * Math.PI * 1.1, 5, delta);
+    // dawn rises over the world while the statement is read
+    const dawn = THREE.MathUtils.damp(u.uDawn.value, -Math.PI / 2 + Math.max(0, p - MORPH_END * 0.5) * Math.PI * 1.25, 5, delta);
+    const moving = Math.abs(morph - u.uMorph.value) + Math.abs(turn - u.uTurn.value) + Math.abs(dawn - u.uDawn.value) > 1e-4;
+    u.uMorph.value = morph;
+    u.uTurn.value = turn;
+    u.uDawn.value = dawn;
+    if (moving) invalidate();
   });
 
-  return (
-    <group>
-      <points geometry={strands} material={material} />
-      <points geometry={flower} material={material} />
-    </group>
-  );
+  return geometry ? <points geometry={geometry} material={material} /> : null;
 }
 
-export default function StatementScene({ count }: { count: number }) {
+export default function StatementScene() {
   // shown only while the room is on screen
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -173,12 +205,12 @@ export default function StatementScene({ count }: { count: number }) {
     >
       <Canvas
         frameloop="demand"
-        camera={{ position: [0, 0, 0], fov: 55, near: 0.1, far: 40 }}
+        camera={{ position: [0, 0, 6], fov: 50, near: 0.1, far: 40 }}
         gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
         dpr={[1, 1.5]}
         style={{ background: 'transparent' }}
       >
-        <Scene count={count} />
+        <World />
       </Canvas>
     </div>
   );

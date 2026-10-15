@@ -54,7 +54,8 @@ const Statement = () => {
       >
         <BackLink />
 
-        <h1 className={H1_CLASS}>
+        {/* in full mode on desktop the title is drawn in stars by the room's scene */}
+        <h1 className={interactive ? `${H1_CLASS} md:sr-only` : H1_CLASS}>
           Statement<span className="sr-only"> by Sinaida Krivchenko</span>
         </h1>
 
