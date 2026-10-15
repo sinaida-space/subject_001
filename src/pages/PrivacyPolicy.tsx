@@ -143,13 +143,13 @@ const PrivacyPolicy = () => {
           <h2 id="cookies" className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Cookies</h2>
           <p>This website sets no cookies at all. I use browser local storage for exactly two preferences: whether you have acknowledged the storage notice, and whether you have chosen the lite or full render mode of the site. Both are strictly necessary for the website to function, and neither is transmitted anywhere. During a visit, the site also keeps a few technical flags in session storage, such as the animation quality measured for your device. Your browser deletes them when you close the tab, and they are never transmitted either. Cloudflare's security layer may, in rare cases, set a short-lived cookie when it needs to verify that a request is not automated. This happens only when Cloudflare detects unusual traffic on the site, it is strictly necessary for security, and it is exempt from the requirement for consent. It is not used for tracking.</p>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">How do I use cookies?</h2>
+          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">What does local storage remember?</h2>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Remembering whether you have accepted, declined, or limited the cookie notice.</li>
-            <li>Keeping interactive website elements functional during your session.</li>
+            <li>That you have seen the storage notice and pressed GOT IT.</li>
+            <li>Your chosen render mode, lite or full.</li>
           </ul>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">What types of cookies do I use?</h2>
+          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Cookies and similar technologies</h2>
           <ul className="list-disc space-y-1 pl-5">
             <li>Functionality – I use local browser storage to remember your selected preferences.</li>
             <li>Security – Cloudflare may occasionally set a short-lived cookie to verify that a request is not automated, described under Cookies above.</li>
@@ -160,10 +160,10 @@ const PrivacyPolicy = () => {
           <p>Because this website sets no cookies, blocking cookies in your browser changes nothing. If you block local storage instead, the storage notice will reappear on each visit and your chosen render mode will not be remembered.</p>
 
           <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Privacy policies of other websites</h2>
-          <p>The Website contains links to other websites (such as Instagram or LinkedIn). My privacy policy applies only to my website, so if you click on a link to another website, you should read their privacy policy.</p>
+          <p>This website contains links to other websites (such as Instagram or LinkedIn). My privacy policy applies only to my website, so if you click on a link to another website, you should read their privacy policy.</p>
 
           <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Changes to my privacy policy</h2>
-          <p>I keep my privacy policy under regular review and place any updates on this web page. This privacy policy was last updated on July 24, 2026.</p>
+          <p>I keep my privacy policy under regular review and place any updates on this web page. This privacy policy was last updated on October 15, 2026.</p>
 
           <h2 id="contact-me" className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">How to contact me</h2>
           <p>
