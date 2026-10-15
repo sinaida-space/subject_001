@@ -47,7 +47,7 @@ const PrivacyPolicy = () => {
         </TextSection>
         <TextSection id="data" title={<>What data do I collect?</>}>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Personal identification information (Name, email address, etc.) should you choose to reach out via the email link on this website or external links.</li>
+            <li>Your name and email address, if you write to me through the email link on this website or elsewhere.</li>
             <li>Basic technical data processed on my behalf by the infrastructure providers that deliver this website, Cloudflare (the reverse proxy and CDN in front of the site), GitHub Pages (hosting), and Fastly (the content delivery network GitHub Pages serves through): IP address, browser type, device/request metadata, and approximate location derived from IP address.</li>
           </ul>
 
@@ -65,8 +65,8 @@ const PrivacyPolicy = () => {
         <TextSection title={<>How will I use your data?</>}>
           <p>I collect your data so that I can:</p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Respond to your inquiries regarding collaborations, AI visuals, or interactive systems.</li>
-            <li>Improve website functionality and user experience.</li>
+            <li>Reply to your messages about collaborations and projects.</li>
+            <li>See, in aggregate, how the site is used, so I can improve it.</li>
           </ul>
 
           
@@ -105,7 +105,7 @@ const PrivacyPolicy = () => {
             Legal basis: legitimate interest in understanding in aggregate how the site is used, so I can improve it. This analytics is cookieless and does not identify individuals, so it falls outside the ePrivacy rules that require consent for storing or accessing information on your device, and I can rely on legitimate interest here.
           </p>
           <p>
-            I weighed that interest against your privacy before turning this on. The measure counts visits in aggregate, keeps nothing on your device, and produces figures that cannot be traced back to a person, so the effect on you is minimal while it still tells me whether the work reaches anyone. If you disagree with that judgement in your own case, exercise your right to object and I will stop processing your data for this purpose.
+            I weighed that interest against your privacy before turning this on. The measure counts visits in aggregate, keeps nothing on your device, and produces figures that cannot be traced back to a person, so the effect on you is minimal while it still tells me whether the work reaches anyone. If you see it differently, you can object, and I will stop using your data for this purpose.
           </p>
           <p>
             If you object to this processing, you can tell me using the contact details further down; see the right to object entry under "What are your data protection rights?" below.
@@ -115,13 +115,13 @@ const PrivacyPolicy = () => {
         </TextSection>
         <TextSection id="video" title={<>Embedded video</>}>
           <p>
-            Some project pages include videos hosted on YouTube. Until you press play, nothing is requested from YouTube or Google: the still image you see is served from this website. When you press play, the YouTube player loads directly from Google, which at that point receives your IP address and can set its own cookies. That happens only on your action, and Google's privacy policy governs what it does with the data. If you would rather not load it, don't press play; the written case study stands on its own.
+            Some project pages include videos hosted on YouTube. Until you press play, nothing is requested from YouTube or Google: the still image you see is served from this website. When you press play, the YouTube player loads directly from Google, which at that point receives your IP address and can set its own cookies. That happens only on your action, and Google's privacy policy governs what it does with the data. If you would rather not load it, the written case study tells the whole story.
           </p>
 
           
         </TextSection>
         <TextSection title={<>Marketing</>}>
-          <p>I don’t send marketing communications and I don’t operate a mailing list. If you email me, I reply to you about your enquiry and nothing else.</p>
+          <p>I don’t send newsletters or marketing emails. If you write to me, I reply about your message and nothing else.</p>
 
           
         </TextSection>
@@ -174,7 +174,7 @@ const PrivacyPolicy = () => {
           
         </TextSection>
         <TextSection title={<>Privacy policies of other websites</>}>
-          <p>This website contains links to other websites (such as Instagram or LinkedIn). My privacy policy applies only to my website, so if you click on a link to another website, you should read their privacy policy.</p>
+          <p>This website contains links to other websites (such as Instagram or LinkedIn). This policy covers only my website; on another site, that site’s own privacy policy applies.</p>
 
           
         </TextSection>
@@ -185,7 +185,7 @@ const PrivacyPolicy = () => {
         </TextSection>
         <TextSection id="contact-me" title={<>How to contact me</>}>
           <p>
-            If you have any questions about this privacy policy, the data I hold on you, or you would like to exercise one of your data protection rights, please do not hesitate to contact me.
+            If you have any questions about this privacy policy, the data I hold on you, or you would like to exercise one of your data protection rights, write to me any time.
           </p>
           <p>
             Name: Sinaida Krivchenko<br />
@@ -201,7 +201,7 @@ const PrivacyPolicy = () => {
         </TextSection>
         <TextSection title={<>How to contact the appropriate authority</>}>
           <p>
-            Should you wish to report a complaint or if you feel that I have not addressed your concern in a satisfactory manner, you may contact the Office for Personal Data Protection (Úřad pro ochranu osobních údajů) in the Czech Republic.
+            If you feel I have not handled your concern well, you can also contact the Office for Personal Data Protection (Úřad pro ochranu osobních údajů) in the Czech Republic.
           </p>
           <p>
             Address: Pplk. Sochora 27, 170 00 Prague 7, Czech Republic<br />
