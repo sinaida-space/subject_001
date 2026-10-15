@@ -136,12 +136,6 @@ const Licensing = () => {
         <BackLink />
         <div className={KICKER_CLASS}>Licensing</div>
         <h1 className={H1_CLASS}>Two licences</h1>
-        <div className="relative isolate">
-          <p className={LEAD_CLASS}>
-          The code is open: read it, fork it, use&nbsp;it. The artwork is mine,
-          and it travels only with my&nbsp;permission.
-        </p>
-        </div>
 
         <RuledRows
           className="mt-14"
@@ -256,9 +250,7 @@ const Licensing = () => {
             <p>
               The tool&rsquo;s code is under AGPL&nbsp;3.0 rather than&nbsp;Apache. Use it,
               study it, change it, share&nbsp;it. If you run a modified version, including
-              as a hosted service, you publish your source under the same&nbsp;terms. If
-              you want to build something commercial on it without that obligation, a
-              commercial licence is available and you should just&nbsp;ask.
+              as a hosted service, you publish your source under the same&nbsp;terms.
             </p>
             <p>
               Anything you record with the built-in sounds is yours to publish, edit and
