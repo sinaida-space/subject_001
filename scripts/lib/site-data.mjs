@@ -363,8 +363,10 @@ export function buildRoutes() {
     fallback: {
       heading: 'Sinaida Krivchenko',
       paragraphs: [
-        'Sinaida Krivchenko creates responsive visual systems where light, sound, movement and human presence become a shared experience.',
-        'Her work is structured by code and amplified by the people who interact with it. She builds motion-reactive and audio-responsive experiences: a full set of live visuals in TouchDesigner for the band redkie ptitsy, with a fallback for every file, and CONSPACE ROOMS, which started as a question to a fellow artist: what if her artworks hung inside a labyrinth? Now they do, and candles lead the way.',
+        'Sinaida Krivchenko works in concept and experience design: visual worlds where light, sound, movement and people meet in one room.',
+        'In engineering she learned to design systems around a body. At the barre she learned to listen to one. She builds the structure, and the audience completes the work.',
+        'For the band redkie ptitsy, every song got its own world, taken from the song itself. CONSPACE ROOMS started as a question to a fellow artist: what if her artworks hung inside a labyrinth? Now they do, and candles lead the way.',
+        'Technology is her material, and people are her subject. In practice, the machines draft and she decides what stays. What she aims for are new meanings that neither people nor machines would reach alone.',
       ],
     },
   };

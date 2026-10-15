@@ -12,17 +12,17 @@ import { BackLink, BODY_CLASS, DitherHeading, H1_CLASS, H2_CLASS, KICKER_CLASS, 
 const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 const LEDE =
-  'I create responsive visual systems where light, sound, movement and human presence become a shared experience.';
+  'I work in concept and experience design: visual worlds where light, sound, movement and people meet in one room.';
 
 // Split into blocks so the scramble can cascade down the page instead of
 // flipping everything at once. Order here is the order it sweeps.
 const PARAGRAPHS = [
   'Every language I learned well enough to be fluent in still had a territorial border around it. A body moving in a room has never needed that permission, and neither has light or sound. And no room makes sense if there is nobody in it. What I want out of a piece is a shared memory, something a group of strangers can carry out of a space together, having arrived at it without a common vocabulary.',
-  'My background in engineering gave me a fascination with systems; ballet taught me to listen to bodies, spaces and other people. I build the structure, and the audience completes the work.',
+  'In engineering I learned to design systems around a body. At the barre I learned to listen to one. I build the structure, and the audience completes the work.',
 ];
 
 const CLOSING = [
-  'Technology is my material, and people are my subject. I look for a balance between trusting the machines and keeping my own voice. This is what I see in my work and what I aim for: new meanings that neither people nor machines would reach alone.',
+  'Technology is my material, and people are my subject. In practice, the machines draft and I decide what stays. This is what I see in my work and what I aim for: new meanings that neither people nor machines would reach alone.',
 ];
 
 const Statement = () => {
@@ -103,7 +103,7 @@ const Statement = () => {
               so it is composed from segments that share the same sweep. */}
           <p className={BODY_CLASS}>
             <ScrambleText
-              text="My work is structured by code and amplified by the people who interact with it. I build motion-reactive and audio-responsive experiences. For the band "
+              text="For the band "
               runId={runId}
               delayMs={340}
             />
@@ -114,7 +114,7 @@ const Statement = () => {
               Redkie Ptitsy
             </Link>
             <ScrambleText
-              text="  I created a full set of live visuals in TouchDesigner, with a fallback for every file.  "
+              text={", every song got its own world, taken from the song itself: a\u00A0cyclist, water, birds for the band’s name. "}
               runId={runId}
               delayMs={400}
             />
