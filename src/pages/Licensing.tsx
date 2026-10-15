@@ -5,7 +5,7 @@ import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { withProjectNames } from '@/lib/projectNames';
-import { BackLink, H1_CLASS, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, RuledRows } from '@/components/PageParts';
+import { BackLink, H1_CLASS, PageSection, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, RuledRows } from '@/components/PageParts';
 
 // 'Last updated' is the date of the last commit to this file (vite.config.ts),
 // written as '7 August 2026' with non-breaking spaces.
@@ -24,13 +24,12 @@ const ParticleField = lazy(() => import('@/components/ParticleField'));
    Kept in sync with the LICENSE / LICENSE-ARTWORK / THIRD-PARTY.md files
    in each project repository. Change both together or they will drift. */
 
-// A section whose heading stays put on the left while its text scrolls on the
-// right (desktop); on mobile the heading simply sits above its text.
+// Licensing's long sections in the Collaborate layout: the heading stays put on
+// the left while its text scrolls on the right (desktop), plain flow on mobile.
 const SideSection = ({ title, id, children }: { title: React.ReactNode; id?: string; children: React.ReactNode }) => (
-  <section id={id} className="mt-16 scroll-mt-24 md:grid md:grid-cols-12 md:gap-x-8">
-    <h2 className="clinical-label text-primary-legible md:sticky md:top-28 md:col-span-4 md:self-start">{title}</h2>
-    <div className="mt-6 space-y-6 md:col-span-7 md:col-start-6 md:mt-0 [&>p]:max-w-[62ch] [&>ul]:max-w-[62ch]">{children}</div>
-  </section>
+  <PageSection id={id} title={title}>
+    <div className="space-y-6 [&>p]:max-w-[62ch] [&>ul]:max-w-[62ch]">{children}</div>
+  </PageSection>
 );
 
 type Row = {
@@ -248,8 +247,8 @@ const Licensing = () => {
             </p>
             <p>
               <strong className="text-foreground">All rights reserved</strong> means ask
-              first. It is not a&nbsp;refusal. It is how work involving other artists,
-              venues and clients has to be&nbsp;held.
+              first. It is not a&nbsp;refusal. It is how work involving other artists
+              and venues has to be&nbsp;held.
             </p>
           </SideSection>
           <SideSection title={<><span className="project-name">Aether Currents</span></>}>
@@ -307,8 +306,9 @@ const Licensing = () => {
               curators, students and researchers may reproduce stills, short clips and
               quoted text from this site in articles, reviews, catalogues and academic
               writing, with credit to Sinaida Krivchenko and a link to sinaida.eu where a
-              link is&nbsp;possible. Two exceptions: the painting described above, which
-              needs Alisa Feer&rsquo;s permission, and advertising, which is commercial and
+              link is&nbsp;possible. Three exceptions: the painting described above, which
+              needs Alisa Feer&rsquo;s permission; footage of the <span className="project-name">Redkie&nbsp;Ptitsy</span> set,
+              which also needs the band&rsquo;s; and advertising, which is commercial and
               needs&nbsp;mine.
             </p>
             <p>
