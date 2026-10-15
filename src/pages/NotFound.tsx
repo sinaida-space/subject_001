@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SnakeEasterEgg from '@/components/SnakeEasterEgg';
 import { useNoIndex } from '@/hooks/usePageMeta';
@@ -12,52 +12,10 @@ const REDUCED = typeof window !== 'undefined' && window.matchMedia('(prefers-red
 
 
 
-// The line runs down like a machine's voice slowing on a record: it arrives
-// already run down, the letters at its end drifting apart and fading. Any
-// movement of the visitor's hand brings them back, then it runs down again.
+// The line runs down like a machine's voice slowing on a record: the letters
+// towards its end drift apart and fade into the blue.
 function DaisyLine() {
-  const [decay, setDecay] = useState(1);
-  const target = useRef(1);
-  const value = useRef(1);
-  useEffect(() => {
-    if (REDUCED) return;
-    let raf = 0;
-    let idle = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      // running down takes its time; coming back is quick
-      const rate = target.current > value.current ? 0.14 : 2.5;
-      value.current += Math.sign(target.current - value.current) * Math.min(Math.abs(target.current - value.current), rate * dt);
-      setDecay(value.current);
-      raf = value.current === target.current ? 0 : requestAnimationFrame(tick);
-    };
-    const start = () => {
-      if (!raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(tick);
-      }
-    };
-    const wake = () => {
-      target.current = 0;
-      start();
-      clearTimeout(idle);
-      idle = window.setTimeout(() => {
-        target.current = 1;
-        start();
-      }, 1400);
-    };
-    start();
-    window.addEventListener('pointermove', wake, { passive: true });
-    window.addEventListener('keydown', wake);
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(idle);
-      window.removeEventListener('pointermove', wake);
-      window.removeEventListener('keydown', wake);
-    };
-  }, []);
+  const decay = 1;
 
   // the tail of the line also stutters on its own: a few letters flick to
   // block glyphs and back, a different fault from the 404's slices
