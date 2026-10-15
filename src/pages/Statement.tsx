@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import StatementRoom from '@/components/StatementRoom';
+import StatementThread from '@/components/StatementThread';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
@@ -24,6 +25,8 @@ const CLOSING = [
   'Technology is my material, and people are my subject. In practice, the machines draft and I decide what stays. This is what I see in my work and what I aim for: new meanings that neither people nor machines would reach alone.',
 ];
 
+const BLOCKS = [LEDE, ...PARAGRAPHS, ...CLOSING];
+
 const Statement = () => {
   usePageMeta({
     title: 'Statement | Sinaida Krivchenko',
@@ -33,6 +36,7 @@ const Statement = () => {
   });
 
   const { mode } = useRenderMode();
+  const [stops, setStops] = useState<number[]>([]);
   const works = FEATURED_WORKS.slice(0, 3);
 
   const interactive = mode === 'full';
@@ -41,7 +45,9 @@ const Statement = () => {
     <div className="relative min-h-screen bg-background text-foreground">
       {mode === 'full' && (
         <Suspense fallback={null}>
-          <ParticleField />
+          <ParticleField flight>
+            <StatementThread stops={stops} />
+          </ParticleField>
         </Suspense>
       )}
       <Header />
@@ -64,7 +70,7 @@ const Statement = () => {
 
         {interactive ? (
           // full mode: the statement as a room in the star field
-          <StatementRoom blocks={[LEDE, ...PARAGRAPHS, ...CLOSING]} bodyClass={BODY_CLASS} />
+          <StatementRoom blocks={BLOCKS} bodyClass={BODY_CLASS} onStops={setStops} />
         ) : (
           <>
             <p className={`${LEAD_CLASS} mb-16`}>

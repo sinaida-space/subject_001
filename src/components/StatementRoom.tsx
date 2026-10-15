@@ -1,31 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 
 // The statement as a room in the star field: each paragraph hangs at its own
-// depth, the scroll flies the camera from one to the next, and every paragraph
-// already passed stays tied to the next by a thin line, so the text builds a
-// constellation as it is read. Desktop and full mode only; elsewhere the same
+// depth and the scroll flies the camera from one to the next, while the 3D
+// thread (StatementThread) carries the eye from knot to knot. Desktop and full mode only; elsewhere the same
 // paragraphs fall back to a plain column. A pure function of scroll.
 
 const DEPTH = 520; // px of camera travel between two paragraphs
 const PERSPECTIVE = 900;
-// where each paragraph hangs on the screen (share of width / height)
+// where each paragraph hangs on the screen (share of width / height): a
+// centre column with a slight sway, so the thread's knots own the edges
 const SPOTS: [number, number][] = [
-  [0.02, 0.2],
-  [0.5, 0.3],
-  [0.08, 0.42],
-  [0.48, 0.18],
-  [0.04, 0.3],
+  [0.27, 0.26],
+  [0.31, 0.22],
+  [0.25, 0.3],
+  [0.3, 0.24],
+  [0.28, 0.26],
 ];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-export default function StatementRoom({ blocks, bodyClass }: { blocks: string[]; bodyClass: string }) {
+export default function StatementRoom({
+  blocks,
+  bodyClass,
+  onStops,
+}: {
+  blocks: string[];
+  bodyClass: string;
+  /** page progress (0..1) at which each block is in focus, for the 3D thread */
+  onStops?: (stops: number[]) => void;
+}) {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
   const trackRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const lineRefs = useRef<(SVGLineElement | null)[]>([]);
-  const dotRefs = useRef<(SVGCircleElement | null)[]>([]);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)');
@@ -33,6 +39,27 @@ export default function StatementRoom({ blocks, bodyClass }: { blocks: string[];
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
+
+  // where each block is in focus, as a share of the whole page's scroll
+  useEffect(() => {
+    if (!wide || !onStops) return;
+    const measure = () => {
+      const track = trackRef.current;
+      if (!track) return;
+      const top = track.getBoundingClientRect().top + window.scrollY;
+      const span = Math.max(1, track.offsetHeight - window.innerHeight);
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      onStops(blocks.map((_, i) => clamp((top + (span * i) / Math.max(1, blocks.length - 1)) / max)));
+    };
+    measure();
+    // images further down change the page height once they load
+    const late = window.setTimeout(measure, 1500);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.clearTimeout(late);
+      window.removeEventListener('resize', measure);
+    };
+  }, [wide, onStops, blocks]);
 
   useEffect(() => {
     if (!wide) return;
@@ -45,46 +72,18 @@ export default function StatementRoom({ blocks, bodyClass }: { blocks: string[];
       const span = Math.max(1, r.height - window.innerHeight);
       const progress = clamp(-r.top / span);
       const cam = progress * (blocks.length - 1) * DEPTH;
-      const seen: number[] = [];
       nodeRefs.current.forEach((el, i) => {
         if (!el) return;
         // d: 0 in focus, negative still ahead in the dark, positive already passed
         const d = cam - i * DEPTH;
-        const ahead = clamp(1 + d / (DEPTH * 1.35));
+        const ahead = clamp(1 + d / (DEPTH * 0.7));
         const behind = clamp(1 - d / (DEPTH * 0.5));
         const o = d < 0 ? ahead : behind;
         // a passed paragraph drifts past slower, so it never swells over the screen
         el.style.transform = `translate3d(0, 0, ${(d > 0 ? d * 0.5 : d).toFixed(1)}px)`;
         el.style.opacity = o.toFixed(3);
         el.style.visibility = o < 0.02 ? 'hidden' : 'visible';
-        seen[i] = o;
       });
-      // the constellation: a line from each paragraph to the next, as bright
-      // as the dimmer of the two ends
-      // in the stage's own coordinates, so the lines hold before the stage pins
-      const stage = stageRef.current?.getBoundingClientRect();
-      const centre = (i: number) => {
-        const b = nodeRefs.current[i]?.getBoundingClientRect();
-        return b && stage ? [b.left - stage.left - 16, b.top - stage.top + 12] : [0, 0];
-      };
-      for (let i = 0; i < blocks.length; i++) {
-        const dot = dotRefs.current[i];
-        if (dot) {
-          const [x, y] = centre(i);
-          dot.setAttribute('cx', x.toFixed(1));
-          dot.setAttribute('cy', y.toFixed(1));
-          dot.style.opacity = (seen[i] ?? 0).toFixed(3);
-        }
-        const line = lineRefs.current[i];
-        if (!line || i === blocks.length - 1) continue;
-        const [x1, y1] = centre(i);
-        const [x2, y2] = centre(i + 1);
-        line.setAttribute('x1', x1.toFixed(1));
-        line.setAttribute('y1', y1.toFixed(1));
-        line.setAttribute('x2', x2.toFixed(1));
-        line.setAttribute('y2', y2.toFixed(1));
-        line.style.opacity = (Math.min(seen[i] ?? 0, seen[i + 1] ?? 0) * 0.7).toFixed(3);
-      }
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -113,15 +112,7 @@ export default function StatementRoom({ blocks, bodyClass }: { blocks: string[];
 
   return (
     <div ref={trackRef} className="relative" style={{ height: `${blocks.length * 55 + 45}vh` }}>
-      <div ref={stageRef} className="sticky top-0 h-screen overflow-hidden" style={{ perspective: `${PERSPECTIVE}px` }}>
-        <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-          {blocks.slice(0, -1).map((b, i) => (
-            <line key={`l${b.slice(0, 12)}`} ref={(el) => (lineRefs.current[i] = el)} stroke="hsl(var(--foreground))" strokeWidth={1} />
-          ))}
-          {blocks.map((b, i) => (
-            <circle key={`d${b.slice(0, 12)}`} ref={(el) => (dotRefs.current[i] = el)} r={3} fill="hsl(var(--sinaida-red))" />
-          ))}
-        </svg>
+      <div className="sticky top-0 h-screen overflow-hidden" style={{ perspective: `${PERSPECTIVE}px` }}>
         {blocks.map((b, i) => {
           const [x, y] = SPOTS[i % SPOTS.length];
           return (
