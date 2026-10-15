@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
-import ContactLinks from '@/components/ContactLinks';
+import ContactChannel from '@/components/ContactChannel';
 import { SERVICES } from '@/data/services';
 import { FEATURED_WORKS } from '@/data/projects';
 import Header from '@/components/Header';
@@ -15,15 +15,16 @@ const ParticleField = lazy(() => import('@/components/ParticleField'));
 const PROCESS_STEPS = [
   { label: 'Brief', detail: 'You send the occasion and the space: a setlist with tempos and stems, or plans and photos, and what the room’s light does.' },
   { label: 'Concept', detail: 'A visual direction comes back for your feedback.' },
-  { label: 'Build', detail: 'Systems get built and tested in TouchDesigner.' },
+  { label: 'Build', detail: 'Whatever the piece needs: pencil and paper, procedural graphics in TouchDesigner, or agentic coding. Tested before the show.' },
   { label: 'Rehearsal', detail: 'Colours and timing tested against the venue’s light and rig before the show.' },
+  { label: 'Handoff', detail: 'Before the live run: final tests, a contingency plan built on a risk check, and my support on the day.' },
   { label: 'Show', detail: 'Delivered ready to run, with a fallback for every file.' },
 ];
 
 // Third-person boilerplate, written to be copy-pasted verbatim into program
 // booklets and press. Facts only: no availability, timeline, or client claims
 // beyond the two real credits.
-const BOILERPLATE = `Sinaida Krivchenko (she/her) is a new media artist based in Prague, working globally. Trained as a biomedical engineer, with six years of independent project work in Amsterdam’s cultural scene, she builds living visual systems for stages, concerts, and performance spaces. The work is real-time TouchDesigner and GLSL that listens to sound and responds to bodies. Recent work includes Redkie Ptitsy (live concert visuals, Moscow, 2026) and CONSPACE ROOMS (walk-through labyrinth installation and web experience, with UVALISS). She comes up with the idea, the concept and the way to make it into a system, and the making uses whatever the piece needs, from drawing by hand to AI-native production. Around that work she has built her own instruments for agents, from a typography checker to a multi-agent orchestrator that decides, task by task, whether agents work in a chain, side by side or around a shared knowledge graph. She keeps up with the research papers the labs publish. Even her website has a door for machines: an MCP server that lets AI assistants read her work first hand.`;
+const BOILERPLATE = `Sinaida Krivchenko (she/her) is a new media artist based in Prague, working globally. She designs visual worlds for stages, concerts and performance spaces that respond to sound and to the bodies in the room. Recent work: Redkie Ptitsy, nine audio-reactive projections for a live concert in Moscow (2026), and CONSPACE ROOMS, a walk-through labyrinth installation and web experience with UVALISS. She chooses the tools each piece needs, from pencil and paper to procedural graphics in TouchDesigner and agentic coding. Before her art practice: six years of independent cultural projects in Amsterdam, the General Electric IT Leadership Program, and a degree in biomedical engineering from Bauman Moscow State Technical University.`;
 
 // Copies the boilerplate as plain text, so it pastes clean into a programme.
 function CopyButton({ text }: { text: string }) {
@@ -32,7 +33,7 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true), () => setCopied(false))}
-      className="clinical-label mt-6 text-primary-legible transition-opacity hover:opacity-70"
+      className="clinical-label text-primary-legible transition-opacity hover:opacity-70"
     >
       {copied ? 'Copied' : 'Copy boilerplate'}
     </button>
@@ -165,15 +166,8 @@ export default function Collaborate() {
           <StillsRow projects={stills} />
         </div>
 
-        {/* the close, at the home's LET'S TALK scale */}
-        <section className="mt-32">
-          <h2 className={H1_CLASS.replace('mt-3 ', '')}>Let’s talk.</h2>
-          <p className={`${BODY_CLASS} mt-8 mb-8`}>
-            Send the occasion, space, and timeline. A reply follows with next steps.
-          </p>
-          <ContactLinks />
-        </section>
       </main>
+      <ContactChannel />
       <Footer />
     </div>
   );
