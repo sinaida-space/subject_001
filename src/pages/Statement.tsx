@@ -18,7 +18,7 @@ const LEDE =
 // flipping everything at once. Order here is the order it sweeps.
 const PARAGRAPHS = [
   'Every language I learned well enough to be fluent in still had a territorial border around it. A body moving in a room has never needed that permission, and neither has light or sound. And no room makes sense if there is nobody in it. What I want out of a piece is a shared memory, something a group of strangers can carry out of a space together, having arrived at it without a common vocabulary.',
-  'In engineering I learned to design systems around a body. At the barre I learned to listen to one. I build the structure, and the audience completes the work.',
+  'My background in engineering gave me a fascination with systems; ballet has taught me to listen to my body and to feel the space around me. Today I create experiences where technology and the human soul share one world. I build the structure, and the audience completes the work.',
 ];
 
 const CLOSING = [
@@ -99,37 +99,6 @@ const Statement = () => {
             </p>
           ))}
 
-          {/* Kept out of the array: this one carries the two case-study links,
-              so it is composed from segments that share the same sweep. */}
-          <p className={BODY_CLASS}>
-            <ScrambleText
-              text="For the band "
-              runId={runId}
-              delayMs={340}
-            />
-            <Link
-              to="/work/redkie-ptitsy"
-              className="project-name text-primary-legible underline decoration-1 underline-offset-4 hover:text-accent transition-colors"
-            >
-              Redkie Ptitsy
-            </Link>
-            <ScrambleText
-              text={", every song got its own world, taken from the song itself: a\u00A0cyclist, water, birds for the band’s name. "}
-              runId={runId}
-              delayMs={400}
-            />
-            <Link
-              to="/work/conspace-rooms"
-              className="text-primary-legible underline decoration-1 underline-offset-4 hover:text-accent transition-colors"
-            >
-              CONSPACE ROOMS
-            </Link>
-            <ScrambleText
-              text={" started as a question to a fellow artist: what if her artworks hung inside a\u00A0labyrinth? Now they do, and candles lead the\u00A0way."}
-              runId={runId}
-              delayMs={460}
-            />
-          </p>
 
           {CLOSING.map((paragraph, i) => (
             <p key={paragraph.slice(0, 24)} className={BODY_CLASS}>

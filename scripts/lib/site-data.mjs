@@ -364,8 +364,7 @@ export function buildRoutes() {
       heading: 'Sinaida Krivchenko',
       paragraphs: [
         'Sinaida Krivchenko works in concept and experience design: visual worlds where light, sound, movement and people meet in one room.',
-        'In engineering she learned to design systems around a body. At the barre she learned to listen to one. She builds the structure, and the audience completes the work.',
-        'For the band redkie ptitsy, every song got its own world, taken from the song itself. CONSPACE ROOMS started as a question to a fellow artist: what if her artworks hung inside a labyrinth? Now they do, and candles lead the way.',
+        'Her background in engineering gave her a fascination with systems; ballet has taught her to listen to her body and to feel the space around her. Today she creates experiences where technology and the human soul share one world. She builds the structure, and the audience completes the work.',
         'Technology is her material, and people are her subject. In practice, the machines draft and she decides what stays. What she aims for are new meanings that neither people nor machines would reach alone.',
       ],
     },
