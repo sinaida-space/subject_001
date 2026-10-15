@@ -1,6 +1,5 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
-import ScrambleText from '@/components/ScrambleText';
 import StatementRoom from '@/components/StatementRoom';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
@@ -15,8 +14,7 @@ const ParticleField = lazy(() => import('@/components/ParticleField'));
 const LEDE =
   'I work in concept and experience design: visual worlds where light, sound, movement and people meet in one room.';
 
-// Split into blocks so the scramble can cascade down the page instead of
-// flipping everything at once. Order here is the order it sweeps.
+// One block per paragraph: in full mode each hangs at its own depth in the room.
 const PARAGRAPHS = [
   'Every language I learned well enough to be fluent in still had a territorial border around it. A body moving in a room has never needed that permission, and neither has light or sound. And no room makes sense if there is nobody in it. What I want out of a piece is a shared memory, something a group of strangers can carry out of a space together, having arrived at it without a common vocabulary.',
   'My background in engineering gave me a fascination with systems; ballet has taught me to listen to my body and to feel the space around me. Today I create experiences where technology and the human soul share one world. I build the structure, and the audience completes the work.',
@@ -37,21 +35,6 @@ const Statement = () => {
   const { mode } = useRenderMode();
   const works = FEATURED_WORKS.slice(0, 3);
 
-  // 0 means "no run has happened". Every trigger bumps it, and the blocks
-  // below each start a fresh sweep off the new value.
-  const [runId, setRunId] = useState(0);
-  const runningUntil = useRef(0);
-
-  const trigger = useCallback(() => {
-    // Lite mode covers prefers-reduced-motion, low memory, no WebGL. There the
-    // heading is just a heading.
-    if (mode !== 'full') return;
-    const now = performance.now();
-    if (now < runningUntil.current) return;
-    runningUntil.current = now + 1800;
-    setRunId((n) => n + 1);
-  }, [mode]);
-
   const interactive = mode === 'full';
 
   return (
@@ -70,21 +53,14 @@ const Statement = () => {
         <BackLink />
         <div className={KICKER_CLASS}>Statement</div>
 
-        {/* The heading is the only control on the page. Hover fires it on
-            desktop, tap and keyboard fire it everywhere, and a <button> gets
-            the keyboard and screen-reader semantics for free. */}
-        <button
-          type="button"
-          onMouseEnter={interactive ? trigger : undefined}
-          onClick={trigger}
-          onFocus={interactive ? trigger : undefined}
-          aria-label="Sinaida Krivchenko: replay the statement reveal"
-          className="block w-full text-left bg-transparent border-0 p-0 cursor-none"
-        >
+        {interactive ? (
+          // the room is the hero; the name stays for screen readers and search
+          <h1 className="sr-only">Sinaida Krivchenko: artist statement</h1>
+        ) : (
           <h1 className={H1_CLASS}>
             Sinaida <span className="block">Krivchenko</span>
           </h1>
-        </button>
+        )}
 
         {interactive ? (
           // full mode: the statement as a room in the star field
@@ -92,12 +68,12 @@ const Statement = () => {
         ) : (
           <>
             <p className={`${LEAD_CLASS} mb-16`}>
-              <ScrambleText text={LEDE} runId={runId} delayMs={0} />
+              {LEDE}
             </p>
             <div className="space-y-8 mb-12 md:ml-[calc(100%*5/12)]">
-              {[...PARAGRAPHS, ...CLOSING].map((paragraph, i) => (
+              {[...PARAGRAPHS, ...CLOSING].map((paragraph) => (
                 <p key={paragraph.slice(0, 24)} className={BODY_CLASS}>
-                  <ScrambleText text={paragraph} runId={runId} delayMs={120 + i * 110} />
+                  {paragraph}
                 </p>
               ))}
             </div>

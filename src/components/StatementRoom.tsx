@@ -6,15 +6,15 @@ import { useEffect, useRef, useState } from 'react';
 // constellation as it is read. Desktop and full mode only; elsewhere the same
 // paragraphs fall back to a plain column. A pure function of scroll.
 
-const DEPTH = 900; // px of camera travel between two paragraphs
+const DEPTH = 520; // px of camera travel between two paragraphs
 const PERSPECTIVE = 900;
 // where each paragraph hangs on the screen (share of width / height)
 const SPOTS: [number, number][] = [
-  [0.06, 0.3],
-  [0.42, 0.2],
-  [0.12, 0.46],
-  [0.4, 0.36],
-  [0.08, 0.24],
+  [0.02, 0.2],
+  [0.5, 0.3],
+  [0.08, 0.42],
+  [0.48, 0.18],
+  [0.04, 0.3],
 ];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -22,6 +22,7 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export default function StatementRoom({ blocks, bodyClass }: { blocks: string[]; bodyClass: string }) {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
   const trackRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const lineRefs = useRef<(SVGLineElement | null)[]>([]);
   const dotRefs = useRef<(SVGCircleElement | null)[]>([]);
@@ -49,8 +50,8 @@ export default function StatementRoom({ blocks, bodyClass }: { blocks: string[];
         if (!el) return;
         // d: 0 in focus, negative still ahead in the dark, positive already passed
         const d = cam - i * DEPTH;
-        const ahead = clamp(1 + d / (DEPTH * 1.1));
-        const behind = clamp(1 - d / (DEPTH * 0.4));
+        const ahead = clamp(1 + d / (DEPTH * 1.35));
+        const behind = clamp(1 - d / (DEPTH * 0.5));
         const o = d < 0 ? ahead : behind;
         // a passed paragraph drifts past slower, so it never swells over the screen
         el.style.transform = `translate3d(0, 0, ${(d > 0 ? d * 0.5 : d).toFixed(1)}px)`;
@@ -60,9 +61,11 @@ export default function StatementRoom({ blocks, bodyClass }: { blocks: string[];
       });
       // the constellation: a line from each paragraph to the next, as bright
       // as the dimmer of the two ends
+      // in the stage's own coordinates, so the lines hold before the stage pins
+      const stage = stageRef.current?.getBoundingClientRect();
       const centre = (i: number) => {
         const b = nodeRefs.current[i]?.getBoundingClientRect();
-        return b ? [b.left + 6, b.top + 6] : [0, 0];
+        return b && stage ? [b.left - stage.left - 16, b.top - stage.top + 12] : [0, 0];
       };
       for (let i = 0; i < blocks.length; i++) {
         const dot = dotRefs.current[i];
@@ -109,9 +112,9 @@ export default function StatementRoom({ blocks, bodyClass }: { blocks: string[];
   }
 
   return (
-    <div ref={trackRef} className="relative" style={{ height: `${blocks.length * 90 + 40}vh` }}>
-      <div className="sticky top-0 h-screen overflow-hidden" style={{ perspective: `${PERSPECTIVE}px` }}>
-        <svg className="pointer-events-none fixed inset-0 h-full w-full" aria-hidden="true">
+    <div ref={trackRef} className="relative" style={{ height: `${blocks.length * 55 + 45}vh` }}>
+      <div ref={stageRef} className="sticky top-0 h-screen overflow-hidden" style={{ perspective: `${PERSPECTIVE}px` }}>
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
           {blocks.slice(0, -1).map((b, i) => (
             <line key={`l${b.slice(0, 12)}`} ref={(el) => (lineRefs.current[i] = el)} stroke="hsl(var(--foreground))" strokeWidth={1} />
           ))}
@@ -126,10 +129,9 @@ export default function StatementRoom({ blocks, bodyClass }: { blocks: string[];
               key={b.slice(0, 24)}
               ref={(el) => (nodeRefs.current[i] = el)}
               className="absolute max-w-[46ch] will-change-transform"
-              style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: '40vw' }}
+              style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: 'min(34vw, 46ch)' }}
             >
-              <div className="clinical-label mb-3 pl-5 text-primary-legible">{String(i + 1).padStart(2, '0')}</div>
-              <p className={`${bodyClass} pl-5`}>{b}</p>
+              <p className={bodyClass}>{b}</p>
             </div>
           );
         })}
