@@ -149,7 +149,9 @@ export default function Footer() {
   const columnsRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [roomy, setRoomy] = useState(() => typeof window !== 'undefined' && window.matchMedia(HELD).matches);
-  const held = flight && roomy;
+  // every page now closes with Contact, so every page holds the last screen and
+  // dollies out of it like the home page; the galaxy flight itself stays home-only
+  const held = scene && roomy;
 
   useEffect(() => {
     const mq = window.matchMedia(HELD);

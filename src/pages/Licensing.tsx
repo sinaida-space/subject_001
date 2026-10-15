@@ -362,7 +362,7 @@ const Licensing = () => {
           </SideSection>
         </div>
       </main>
-      <ContactChannel question="Want to use something of mine?" />
+      <ContactChannel question="Have an idea or a thought to share?" />
       <Footer />
     </div>
   );
