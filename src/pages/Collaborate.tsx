@@ -167,7 +167,7 @@ export default function Collaborate() {
         </div>
 
       </main>
-      <ContactChannel />
+      <ContactChannel question="Have a stage, a space or a date in mind?" />
       <Footer />
     </div>
   );

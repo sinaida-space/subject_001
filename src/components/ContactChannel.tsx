@@ -72,7 +72,8 @@ function useDolly(enabled: boolean) {
   return { blockRef, questionRef, linksRef };
 }
 
-export default function ContactChannel() {
+/** `question` is the page's own lead-in above LET'S TALK; the home's line is the default. */
+export default function ContactChannel({ question: lead = `Got an idea that should be seen, heard, and${NB}felt?` }: { question?: string } = {}) {
   const full = useRenderMode().mode === 'full';
   const held = useSyncExternalStore(cityBus.onHeld, cityBus.held, () => false);
   const { blockRef, questionRef, linksRef } = useDolly(full && held);
@@ -88,7 +89,7 @@ export default function ContactChannel() {
   // the caption is the question, in both modes
   const question = (
     <p className="font-mono text-foreground mt-2 max-w-[28ch] text-[20px] md:text-[clamp(22px,2.2vw,34px)]" style={{ lineHeight: 1.25 }}>
-      {`Got an idea that should be seen, heard, and${NB}felt?`}
+      {lead}
     </p>
   );
   const headline = (

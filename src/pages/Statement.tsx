@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ScrambleText from '@/components/ScrambleText';
 import Header from '@/components/Header';
+import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { FEATURED_WORKS } from '@/data/projects';
 import { useRenderMode } from '@/hooks/useRenderMode';
@@ -162,6 +163,7 @@ const Statement = () => {
           </a>
         </div>
       </main>
+      <ContactChannel question="Does this sound like your next project?" />
       <Footer />
     </div>
   );

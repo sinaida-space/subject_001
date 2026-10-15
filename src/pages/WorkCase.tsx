@@ -7,6 +7,7 @@ import HeartbeatPlaceholder from '@/components/HeartbeatPlaceholder';
 import SignalChain from '@/components/SignalChain';
 import NotFound from '@/pages/NotFound';
 import Header from '@/components/Header';
+import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { usePageMeta, SITE_NAME } from '@/hooks/usePageMeta';
@@ -410,6 +411,7 @@ export default function WorkCase() {
         </div>
         )}
       </main>
+      <ContactChannel question="Want something like this in your space?" />
       <Footer />
     </div>
   );

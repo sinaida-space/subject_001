@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import SnakeEasterEgg from '@/components/SnakeEasterEgg';
 import Header from '@/components/Header';
+import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { useNoIndex } from '@/hooks/usePageMeta';
@@ -92,6 +93,7 @@ export default function NotFound() {
           </a>
         </div>
       </main>
+      <ContactChannel question="Lost, but looking for something?" />
       <Footer />
     </div>
   );

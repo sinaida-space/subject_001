@@ -3,6 +3,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import ObfuscatedMailto from '@/components/ObfuscatedMailto';
 import Header from '@/components/Header';
+import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { BackLink, H1_CLASS, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, RuledRows } from '@/components/PageParts';
 
@@ -188,6 +189,7 @@ const PrivacyPolicy = () => {
           </p>
         </div>
       </main>
+      <ContactChannel question="A question about your data?" />
       <Footer />
     </div>
   );
