@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import StatementScene from '@/components/StatementScene';
+import { roomBus } from '@/lib/roomBus';
 
 // The statement as a room in the star field: each paragraph hangs at its own
 // depth and the scroll flies the camera from one to the next, while the 3D
@@ -18,6 +20,7 @@ const SPOTS: [number, number][] = [
 ];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
 
 export default function StatementRoom({
   blocks,
@@ -71,13 +74,19 @@ export default function StatementRoom({
       const r = track.getBoundingClientRect();
       const span = Math.max(1, r.height - window.innerHeight);
       const progress = clamp(-r.top / span);
+      const visible = r.top < window.innerHeight && r.bottom > 0;
+      if (progress !== roomBus.progress || visible !== roomBus.visible) {
+        roomBus.progress = progress;
+        roomBus.visible = visible;
+        roomBus.listeners.forEach((l) => l());
+      }
       const cam = progress * (blocks.length - 1) * DEPTH;
       nodeRefs.current.forEach((el, i) => {
         if (!el) return;
         // d: 0 in focus, negative still ahead in the dark, positive already passed
         const d = cam - i * DEPTH;
         const ahead = clamp(1 + d / (DEPTH * 0.7));
-        const behind = clamp(1 - d / (DEPTH * 0.5));
+        const behind = clamp(1 - d / (DEPTH * 0.3));
         const o = d < 0 ? ahead : behind;
         // a passed paragraph drifts past slower, so it never swells over the screen
         el.style.transform = `translate3d(0, 0, ${(d > 0 ? d * 0.5 : d).toFixed(1)}px)`;
@@ -112,6 +121,7 @@ export default function StatementRoom({
 
   return (
     <div ref={trackRef} className="relative" style={{ height: `${blocks.length * 55 + 45}vh` }}>
+      <StatementScene count={blocks.length} />
       <div className="sticky top-0 h-screen overflow-hidden" style={{ perspective: `${PERSPECTIVE}px` }}>
         {blocks.map((b, i) => {
           const [x, y] = SPOTS[i % SPOTS.length];

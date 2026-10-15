@@ -1,4 +1,3 @@
-import type React from 'react';
 import { useRef, useMemo, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
@@ -56,9 +55,6 @@ interface ParticleFieldProps {
   subtle?: boolean;
   /** The home page's camera flight through the field (src/lib/flight.ts). */
   flight?: boolean;
-  /** Extra objects that share the field's scene and camera (e.g. the
-   * Statement's thread). Rendered after the stars, before the bloom. */
-  children?: React.ReactNode;
 }
 
 // The star look (#194): the galaxy palette, and on a few bright stars a sharp
@@ -811,7 +807,7 @@ function PrecompileScene() {
   return null;
 }
 
-export default function ParticleField({ subtle = false, flight = false, children }: ParticleFieldProps) {
+export default function ParticleField({ subtle = false, flight = false }: ParticleFieldProps) {
   const [tier, setTier] = useState<PerfTier>(readTier);
   // Hidden until the first frame is drawn, then faded in once over the still
   // sky (StarStill) that held the screen while three.js loaded (#141, her
@@ -875,7 +871,6 @@ export default function ParticleField({ subtle = false, flight = false, children
             onProbe={probing ? (reduced ? onProbeReduced : onProbe) : null}
           />
           {!REDUCED_MOTION && <CityGround flight={flight} />}
-          {children}
           {!reduced && (
             <EffectComposer>
               <Bloom

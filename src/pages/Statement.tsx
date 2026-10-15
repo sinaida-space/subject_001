@@ -1,7 +1,6 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import StatementRoom from '@/components/StatementRoom';
-import StatementThread from '@/components/StatementThread';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
@@ -36,7 +35,6 @@ const Statement = () => {
   });
 
   const { mode } = useRenderMode();
-  const [stops, setStops] = useState<number[]>([]);
   const works = FEATURED_WORKS.slice(0, 3);
 
   const interactive = mode === 'full';
@@ -45,9 +43,7 @@ const Statement = () => {
     <div className="relative min-h-screen bg-background text-foreground">
       {mode === 'full' && (
         <Suspense fallback={null}>
-          <ParticleField flight>
-            <StatementThread stops={stops} />
-          </ParticleField>
+          <ParticleField />
         </Suspense>
       )}
       <Header />
@@ -57,11 +53,12 @@ const Statement = () => {
         className={PAGE_MAIN_CLASS}
       >
         <BackLink />
-        <div className={KICKER_CLASS}>Statement</div>
 
         {interactive ? (
           // the room is the hero; the name stays for screen readers and search
-          <h1 className="sr-only">Sinaida Krivchenko: artist statement</h1>
+          <h1 className={H1_CLASS}>
+            Statement<span className="sr-only"> by Sinaida Krivchenko</span>
+          </h1>
         ) : (
           <h1 className={H1_CLASS}>
             Sinaida <span className="block">Krivchenko</span>
@@ -70,7 +67,7 @@ const Statement = () => {
 
         {interactive ? (
           // full mode: the statement as a room in the star field
-          <StatementRoom blocks={BLOCKS} bodyClass={BODY_CLASS} onStops={setStops} />
+          <StatementRoom blocks={BLOCKS} bodyClass={BODY_CLASS} />
         ) : (
           <>
             <p className={`${LEAD_CLASS} mb-16`}>
