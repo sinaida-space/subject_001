@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ScrambleText from '@/components/ScrambleText';
+import StatementRoom from '@/components/StatementRoom';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
@@ -85,27 +86,23 @@ const Statement = () => {
           </h1>
         </button>
 
-        <div className="relative isolate">
-        <p className={`${LEAD_CLASS} mb-16`}>
-          <ScrambleText text={LEDE} runId={runId} delayMs={0} />
-        </p>
-
-        </div>
-
-        <div className="space-y-8 mb-12 md:ml-[calc(100%*5/12)]">
-          {PARAGRAPHS.map((paragraph, i) => (
-            <p key={paragraph.slice(0, 24)} className={BODY_CLASS}>
-              <ScrambleText text={paragraph} runId={runId} delayMs={120 + i * 110} />
+        {interactive ? (
+          // full mode: the statement as a room in the star field
+          <StatementRoom blocks={[LEDE, ...PARAGRAPHS, ...CLOSING]} bodyClass={BODY_CLASS} />
+        ) : (
+          <>
+            <p className={`${LEAD_CLASS} mb-16`}>
+              <ScrambleText text={LEDE} runId={runId} delayMs={0} />
             </p>
-          ))}
-
-
-          {CLOSING.map((paragraph, i) => (
-            <p key={paragraph.slice(0, 24)} className={BODY_CLASS}>
-              <ScrambleText text={paragraph} runId={runId} delayMs={560 + i * 110} />
-            </p>
-          ))}
-        </div>
+            <div className="space-y-8 mb-12 md:ml-[calc(100%*5/12)]">
+              {[...PARAGRAPHS, ...CLOSING].map((paragraph, i) => (
+                <p key={paragraph.slice(0, 24)} className={BODY_CLASS}>
+                  <ScrambleText text={paragraph} runId={runId} delayMs={120 + i * 110} />
+                </p>
+              ))}
+            </div>
+          </>
+        )}
 
         {/* Selected cases */}
         <section className="mt-28 mb-16">
