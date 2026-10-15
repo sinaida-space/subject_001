@@ -76,7 +76,7 @@ function useDolly(enabled: boolean) {
 export default function ContactChannel({ question: lead = `Got an idea that should be seen, heard, and${NB}felt?` }: { question?: string } = {}) {
   const full = useRenderMode().mode === 'full';
   const held = useSyncExternalStore(cityBus.onHeld, cityBus.held, () => false);
-  const { blockRef, questionRef, linksRef } = useDolly(full && held);
+  const { blockRef, questionRef, linksRef } = useDolly(held);
   // land above the section top, where the star word is whole and LET'S TALK
   // is already on screen; at the top itself the word is falling apart into dust
   useEffect(() => {
@@ -124,11 +124,15 @@ export default function ContactChannel({ question: lead = `Got an idea that shou
           </>
         ) : (
           <>
-            <LiteTitle text="Contact" caption={question} />
-            {headline}
-            {/* CTA: one bold action, plain links */}
-            <div className="mt-[6vh]">
-              <ContactLinks />
+            {/* the same dolly as full mode, without the stars */}
+            <LiteTitle text="Contact" />
+            <div ref={blockRef}>
+              <div ref={questionRef} className="w-fit">{question}</div>
+              <div className="w-fit">{headline}</div>
+              {/* CTA: one bold action, plain links */}
+              <div ref={linksRef} className="mt-[6vh] w-fit">
+                <ContactLinks />
+              </div>
             </div>
           </>
         )}
