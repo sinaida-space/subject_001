@@ -1,29 +1,23 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import SnakeEasterEgg from '@/components/SnakeEasterEgg';
-import Header from '@/components/Header';
-import ContactLinks from '@/components/ContactLinks';
-import { useRenderMode } from '@/hooks/useRenderMode';
 import { useNoIndex } from '@/hooks/usePageMeta';
-import { PAGE_MAIN_CLASS } from '@/components/PageParts';
-
-const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 // The first song a computer ever sang (IBM 7094, 1961), public domain since
 // long before: "Daisy Bell" by Harry Dacre, 1892.
 const DAISY = 'Daisy, Daisy, give me your answer, do.';
 const PLAYLIST = 'https://open.spotify.com/playlist/2Hs1OUJppCUNZRxZh5bppa';
-const INSTAGRAM = 'https://www.instagram.com/sin.ai.da/';
 const REDUCED = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const LINK_CLASS = 'font-mono text-[15px] text-foreground/60 transition-colors hover:text-primary-legible';
 
-// The line runs down like a machine's voice slowing on a record: left alone,
-// the letters at its end drift apart and fade. Any movement of the visitor's
-// hand brings them back, and then the line slowly runs down again.
+
+// The line runs down like a machine's voice slowing on a record: it arrives
+// already run down, the letters at its end drifting apart and fading. Any
+// movement of the visitor's hand brings them back, then it runs down again.
 function DaisyLine() {
-  const [decay, setDecay] = useState(0);
+  const [decay, setDecay] = useState(1);
   const target = useRef(1);
-  const value = useRef(0);
+  const value = useRef(1);
   useEffect(() => {
     if (REDUCED) return;
     let raf = 0;
@@ -66,7 +60,7 @@ function DaisyLine() {
 
   const chars = DAISY.split('');
   return (
-    <p className="font-mono text-[clamp(18px,2.2vw,28px)] leading-[1.3] text-foreground" aria-label={DAISY}>
+    <p className="font-mono text-[clamp(18px,2.2vw,28px)] leading-[1.3]" aria-label={DAISY}>
       {chars.map((ch, i) => {
         const t = i / (chars.length - 1);
         const k = decay * t * t;
@@ -90,21 +84,26 @@ function DaisyLine() {
   );
 }
 
+// A crash screen, the one place the site leaves its own palette: the blue of
+// an old system failure, in the site's own type. Enter goes home.
 export default function NotFound() {
-  const { mode } = useRenderMode();
+  const navigate = useNavigate();
   const [snakeOpen, setSnakeOpen] = useState(false);
   useNoIndex();
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && !snakeOpen && document.activeElement === document.body) navigate('/');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navigate, snakeOpen]);
+
   return (
-    <div className="relative flex h-[100svh] flex-col overflow-hidden bg-background">
+    <div className="bsod relative flex h-[100svh] flex-col justify-center overflow-hidden px-6 md:px-16">
       {snakeOpen && <SnakeEasterEgg onClose={() => setSnakeOpen(false)} />}
-      {mode === 'full' && (
-        <Suspense fallback={null}>
-          <ParticleField />
-        </Suspense>
-      )}
-      <Header />
-      <main id="main-content" tabIndex={-1} className={`${PAGE_MAIN_CLASS} flex flex-1 flex-col justify-center !pb-10 !pt-24`}>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl">
+        <div className="bsod-bar mb-10 inline-block px-3 py-1 font-mono text-[15px] uppercase tracking-[0.2em]">sinaida.eu</div>
         {/* broken on purpose: the one thing on the site that glitches by itself */}
         <h1>
           <button
@@ -112,7 +111,7 @@ export default function NotFound() {
             onClick={() => setSnakeOpen(true)}
             title="[ ??? ]"
             data-text="404"
-            className="glitch-404 cursor-pointer border-0 bg-transparent p-0 font-display text-[clamp(120px,22vw,300px)] font-light leading-[0.85] text-foreground"
+            className="glitch-404 cursor-pointer border-0 bg-transparent p-0 font-display text-[clamp(120px,22vw,300px)] font-light leading-[0.85] text-inherit"
           >
             404
           </button>
@@ -122,21 +121,13 @@ export default function NotFound() {
           <DaisyLine />
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
-          <a
-            href="/"
-            className="border border-primary bg-primary/[0.06] px-6 py-3 font-mono text-[13px] uppercase tracking-[0.15em] text-primary-legible transition-colors hover:bg-primary-legible hover:text-black"
-          >
-            Back to home
+        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 font-mono text-[15px] uppercase tracking-[0.15em]">
+          <a href="/" className="bsod-bar px-5 py-3 transition-opacity hover:opacity-80">
+            Press Enter to go home
           </a>
-          <a href={PLAYLIST} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
-            Drift into space ↗
+          <a href={PLAYLIST} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+            Press play to continue ↗
           </a>
-        </div>
-
-        <div className="mt-14">
-          <p className="mb-5 font-mono text-[15px] text-foreground">Lost, but looking for something? Let’s talk.</p>
-          <ContactLinks instagram={INSTAGRAM} />
         </div>
       </main>
     </div>

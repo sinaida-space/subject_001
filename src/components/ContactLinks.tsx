@@ -8,8 +8,7 @@ const linkFocus = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 // shows the address, resolved out of red dither beside the buttons, and copies
 // it (#179): a mailto does nothing for anyone without a mail app set up, and
 // the address still never sits in the page until someone asks for it.
-/** `instagram`: an extra plain link after Book a call (the 404 offers it) */
-export default function ContactLinks({ instagram }: { instagram?: string } = {}) {
+export default function ContactLinks() {
   const [address, setAddress] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const onOpen = (a: string) => {
@@ -44,16 +43,6 @@ export default function ContactLinks({ instagram }: { instagram?: string } = {})
       >
         Book a call ↗
       </a>
-      {instagram && (
-        <a
-          href={instagram}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`font-mono text-[13px] text-foreground/60 transition-colors hover:text-primary-legible ${linkFocus}`}
-        >
-          Instagram ↗
-        </a>
-      )}
       <span role="status" className="flex items-baseline gap-3 font-mono text-[13px]">
         {address && <DitherText text={address} className="select-all text-foreground" />}
         {address && copied && <span className="text-[11px] uppercase tracking-[0.15em] text-primary-legible">Copied</span>}

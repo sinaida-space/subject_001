@@ -1283,3 +1283,17 @@ html[data-mode="lite"] .molecule-breath { animation: none; opacity: 0.5; }
   }
 }
 
+/* 404 as a crash screen: the blue of an old system failure, white type, the
+   bar inverted. The site's own palette everywhere else. */
+.bsod {
+  background: #0000aa;
+  color: #ffffff;
+}
+.bsod-bar {
+  background: #ffffff;
+  color: #0000aa;
+}
+.bsod .glitch-404::after {
+  color: #ffffff;
+}
+
