@@ -162,7 +162,7 @@ export default function Experiences() {
     <div className="relative min-h-screen bg-background">
       {mode === 'full' && (
         <Suspense fallback={null}>
-          <ParticleField subtle />
+          <ParticleField />
         </Suspense>
       )}
       <Header />

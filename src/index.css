@@ -1207,3 +1207,39 @@ html[data-mode="lite"] .molecule-breath { animation: none; opacity: 0.5; }
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
+
+/* ── Subpage scroll motion (#198) ──
+   --p is the element's scroll progress, written by src/lib/scrollProgress.ts
+   only while the page scrolls. Unset (lite mode, no JS) means the end state. */
+
+/* A hairline drawing left to right; the red head rides the tip while it draws */
+.drawn-rule {
+  background: linear-gradient(90deg, hsl(var(--foreground) / 0.15) 0 calc(var(--p, 1) * 100%), transparent 0);
+}
+.drawn-rule::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 72px;
+  height: 1px;
+  left: max(0px, calc(var(--p, 1) * 100% - 72px));
+  background: linear-gradient(90deg, transparent, hsl(var(--sinaida-red)));
+  box-shadow: 0 0 6px hsl(var(--sinaida-red) / 0.8);
+  opacity: calc((1 - var(--p, 1)) * 8);
+}
+
+/* A title that is matter first: white dots on a 4px grid with red dots between
+   them, swelling into solid light as --p reaches 1 */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .dither-head {
+    --r: calc(22% + var(--p, 1) * 78%);
+    background-image:
+      radial-gradient(circle, hsl(var(--foreground)) var(--r), transparent calc(var(--r) + 0.6px)),
+      radial-gradient(circle, hsl(var(--sinaida-red) / calc(1 - var(--p, 1))) 30%, transparent calc(30% + 0.6px));
+    background-size: 4px 4px, 4px 4px;
+    background-position: 0 0, 2px 2px;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}

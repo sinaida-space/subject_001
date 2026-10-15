@@ -4,6 +4,7 @@ import GlitterText from './GlitterText';
 import StarTitle, { LiteTitle } from './StarTitle';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { CITY, cityBus, smoother, span } from '@/lib/city';
+import { landPreview, registerLand } from '@/lib/navLand';
 
 const NB = ' ';
 
@@ -75,6 +76,15 @@ export default function ContactChannel() {
   const full = useRenderMode().mode === 'full';
   const held = useSyncExternalStore(cityBus.onHeld, cityBus.held, () => false);
   const { blockRef, questionRef, linksRef } = useDolly(full && held);
+  // land above the section top, where the star word is whole and LET'S TALK
+  // is already on screen; at the top itself the word is falling apart into dust
+  useEffect(() => {
+    if (!landPreview()) return;
+    return registerLand('contact', () => {
+      const el = document.getElementById('contact');
+      return el ? el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.375 : null;
+    });
+  }, []);
   // the caption is the question, in both modes
   const question = (
     <p className="font-mono text-foreground mt-2 max-w-[28ch] text-[20px] md:text-[clamp(22px,2.2vw,34px)]" style={{ lineHeight: 1.25 }}>

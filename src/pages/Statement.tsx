@@ -1,12 +1,12 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import DitheredThumb from '@/components/DitheredThumb';
 import ScrambleText from '@/components/ScrambleText';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { FEATURED_WORKS } from '@/data/projects';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { BackLink, BODY_CLASS, DitherHeading, H1_CLASS, H2_CLASS, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, StillsRow } from '@/components/PageParts';
 
 const ParticleField = lazy(() => import('@/components/ParticleField'));
 
@@ -23,8 +23,6 @@ const PARAGRAPHS = [
 const CLOSING = [
   'The machines can do almost all of this alone. The person standing in front of it is the reason any of it ever happens.',
 ];
-
-const BODY_CLASS = 'font-mono text-[15px] leading-[1.8] text-foreground/[0.87]';
 
 const Statement = () => {
   usePageMeta({
@@ -58,21 +56,17 @@ const Statement = () => {
     <div className="relative min-h-screen bg-background text-foreground">
       {mode === 'full' && (
         <Suspense fallback={null}>
-          <ParticleField subtle />
+          <ParticleField />
         </Suspense>
       )}
       <Header />
       <main
         id="main-content"
         tabIndex={-1}
-        className="container relative z-10 mx-auto px-6 max-w-4xl pt-40 pb-24 md:pt-32 lg:pt-36"
+        className={PAGE_MAIN_CLASS}
       >
-        <a
-          href="/"
-          className="clinical-label text-primary-legible hover:text-accent transition-colors mb-8 inline-block"
-        >
-          ← Back
-        </a>
+        <BackLink />
+        <div className={KICKER_CLASS}>Statement</div>
 
         {/* The heading is the only control on the page. Hover fires it on
             desktop, tap and keyboard fire it everywhere, and a <button> gets
@@ -83,18 +77,21 @@ const Statement = () => {
           onClick={trigger}
           onFocus={interactive ? trigger : undefined}
           aria-label="Sinaida Krivchenko: replay the statement reveal"
-          className="block w-full text-left bg-transparent border-0 p-0 mb-6 cursor-none"
+          className="block w-full text-left bg-transparent border-0 p-0 cursor-none"
         >
-          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl uppercase font-light leading-[1.05]">
-            Sinaida <span className="text-primary font-bold">Krivchenko</span>
+          <h1 className={H1_CLASS}>
+            Sinaida <span className="block">Krivchenko</span>
           </h1>
         </button>
 
-        <p className={`font-mono text-[28px] leading-relaxed mb-16 text-foreground/60`}>
+        <div className="relative isolate">
+        <p className={`${LEAD_CLASS} mb-16`}>
           <ScrambleText text={LEDE} runId={runId} delayMs={0} />
         </p>
 
-        <div className="space-y-8 mb-12">
+        </div>
+
+        <div className="space-y-8 mb-12 md:ml-[calc(100%*5/12)]">
           {PARAGRAPHS.map((paragraph, i) => (
             <p key={paragraph.slice(0, 24)} className={BODY_CLASS}>
               <ScrambleText text={paragraph} runId={runId} delayMs={120 + i * 110} />
@@ -141,34 +138,9 @@ const Statement = () => {
         </div>
 
         {/* Selected cases */}
-        <section className="mb-16">
-          <h2 className="clinical-label text-primary-legible mb-6">Selected cases</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {works.map((project) => (
-              <div key={project.id}>
-                {project.image && (
-                  <Link to={`/work/${project.id}`} aria-label={`View case study: ${project.title}`}>
-                    <DitheredThumb
-                      src={project.image}
-                      alt={project.title}
-                      loading="lazy"
-                      className="w-full aspect-square object-cover border border-primary/30"
-                    />
-                  </Link>
-                )}
-                <Link
-                  to={`/work/${project.id}`}
-                  className="block font-mono uppercase mt-2 text-foreground/60 hover:text-accent transition-colors"
-                  style={{ fontSize: 20 }}
-                >
-                  {project.title}
-                </Link>
-                <div className="font-mono mt-1 text-foreground/60" style={{ fontSize: 20 }}>
-                  {project.tagline}
-                </div>
-              </div>
-            ))}
-          </div>
+        <section className="mt-28 mb-16">
+          <DitherHeading className={`${H2_CLASS} mb-10`}>Selected cases</DitherHeading>
+          <StillsRow projects={works} />
         </section>
 
         {/* Both endings of the page sit in one row: where to go next, and the

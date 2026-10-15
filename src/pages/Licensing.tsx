@@ -4,6 +4,7 @@ import { useRenderMode } from '@/hooks/useRenderMode';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { withProjectNames } from '@/lib/projectNames';
+import { BackLink, H1_CLASS, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, RuledRows } from '@/components/PageParts';
 
 // 'Last updated' is the date of the last commit to this file (vite.config.ts),
 // written as '7 August 2026' with non-breaking spaces.
@@ -23,7 +24,7 @@ const ParticleField = lazy(() => import('@/components/ParticleField'));
    in each project repository. Change both together or they will drift. */
 
 const H2 = ({ children, id }: { children: React.ReactNode; id?: string }) => (
-  <h2 id={id} className="font-display text-lg text-foreground mt-8 scroll-mt-24">
+  <h2 id={id} className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">
     {children}
   </h2>
 );
@@ -120,58 +121,61 @@ const Licensing = () => {
     <div className="relative min-h-screen bg-background text-foreground">
       {mode === 'full' && (
         <Suspense fallback={null}>
-          <ParticleField subtle />
+          <ParticleField />
         </Suspense>
       )}
       <Header />
       <main
         id="main-content"
         tabIndex={-1}
-        className="container relative z-10 mx-auto px-6 max-w-3xl pt-40 pb-24 md:pt-32 lg:pt-36"
+        className={PAGE_MAIN_CLASS}
       >
-        <a
-          href="/"
-          className="clinical-label text-primary-legible hover:text-accent transition-colors mb-8 inline-block"
-        >
-          ← Back
-        </a>
+        <BackLink />
+        <div className={KICKER_CLASS}>Licensing</div>
+        <h1 className={H1_CLASS}>Two licences</h1>
+        <div className="relative isolate">
+          <p className={LEAD_CLASS}>
+          The software is open and you are welcome to&nbsp;it. The artwork is
+          mine, and it moves only with my&nbsp;permission.
+        </p>
+        </div>
 
-        <h1 className="font-display text-4xl font-light mb-8">Licensing</h1>
+        <RuledRows
+          className="mt-14"
+          rows={[
+            {
+              label: 'Code',
+              value: <>Most source code on my GitHub is licensed under Apache&nbsp;2.0. Read it, fork it, ship it commercially. Keep the&nbsp;notices.</>,
+              note: <><span className="project-name">Aether Currents</span> uses AGPL&nbsp;3.0, and the code of this website is all rights&nbsp;reserved.</>,
+            },
+            {
+              label: 'Artwork',
+              value: 'Visuals, shaders as artworks, video, audio, texts and photographs are not covered by that licence.',
+              note: <>Each project states its own terms&nbsp;below.</>,
+            },
+            {
+              label: 'Site',
+              value: <>Biography, project descriptions, artist statement and images: all rights&nbsp;reserved.</>,
+            },
+            {
+              label: 'Press',
+              value: (
+                <>
+                  Editorial use has a standing permission. See{' '}
+                  <a href="#press" className="text-primary-legible underline underline-offset-2 transition-colors hover:text-accent">
+                    Press and&nbsp;writing
+                  </a>
+                  .
+                </>
+              ),
+            },
+          ]}
+        />
 
-        <div className="prose prose-invert font-clinical text-sm text-secondary-foreground space-y-6 leading-relaxed">
-          <p>
-            My projects carry two licences, because they are two&nbsp;things. The
-            software is open and you are welcome to&nbsp;it. The artwork is
-            mine, and it moves only with my&nbsp;permission.
-          </p>
-
-          <H2>The short version</H2>
-          <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-            <li>
-              Most source code on my GitHub is licensed under Apache&nbsp;2.0. Read it, fork
-              it, ship it commercially. Keep the notices. <span className="project-name">Aether Currents</span> uses
-              AGPL&nbsp;3.0, and the code of this website is all rights&nbsp;reserved.
-            </li>
-            <li>
-              Visuals, shaders as artworks, video, audio, texts and photographs are
-              not covered by that licence. Each project states its own terms&nbsp;below.
-            </li>
-            <li>
-              This website, including my biography, project descriptions, artist
-              statement and images, is all rights&nbsp;reserved.
-            </li>
-            <li>
-              Press and editorial use has a standing permission. See{' '}
-              <a href="#press" className="text-primary-legible underline underline-offset-2 hover:text-accent transition-colors">
-                Press and&nbsp;writing
-              </a>
-              .
-            </li>
-          </ul>
-
+        <div className="mt-8 space-y-6 font-mono text-[19px] leading-[1.5] text-foreground/85 md:ml-[calc(100%*5/12)] [&>p]:max-w-[62ch] [&>ul]:max-w-[62ch]">
           <H2>Project by project</H2>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-muted-foreground">
+            <table className="w-full text-left text-[17px] text-foreground/75">
               <thead>
                 <tr className="border-b border-border">
                   <th className="clinical-label py-2 pr-4 text-primary-legible font-normal">Project</th>
@@ -222,13 +226,13 @@ const Licensing = () => {
             </table>
           </div>
 
-          <p className="text-muted-foreground">
+          <p>
             Where a repository is public, the files inside it govern. This page is a
             summary and the repository is the&nbsp;authority.
           </p>
 
           <H2>What the artwork licences mean</H2>
-          <p className="text-muted-foreground">
+          <p>
             <strong className="text-foreground">CC BY-NC-ND 4.0</strong> lets you share a
             piece as it&nbsp;is, for non-commercial purposes, with credit to me and a link
             to this&nbsp;site. Post a clip, put a still in a lecture deck, write about
@@ -236,7 +240,7 @@ const Licensing = () => {
             derivative from&nbsp;it. The code underneath stays fully open, so if what
             you want is the technique, take the technique.
           </p>
-          <p className="text-muted-foreground">
+          <p>
             <strong className="text-foreground">All rights reserved</strong> means ask
             first. It is not a&nbsp;refusal. It is how work involving other artists,
             venues and clients has to be&nbsp;held.
@@ -245,14 +249,14 @@ const Licensing = () => {
           <H2>
             <span className="project-name">Aether Currents</span>
           </H2>
-          <p className="text-muted-foreground">
+          <p>
             The tool&rsquo;s code is under AGPL&nbsp;3.0 rather than&nbsp;Apache. Use it,
             study it, change it, share&nbsp;it. If you run a modified version, including
             as a hosted service, you publish your source under the same&nbsp;terms. If
             you want to build something commercial on it without that obligation, a
             commercial licence is available and you should just&nbsp;ask.
           </p>
-          <p className="text-muted-foreground">
+          <p>
             Anything you record with the built-in sounds is yours to publish, edit and
             monetise under CC BY&nbsp;4.0, on one condition that is mandatory: the credit
             line travels with the audio, everywhere it&nbsp;appears. The full terms are
@@ -262,12 +266,12 @@ const Licensing = () => {
           <H2>
             The painting in <span className="project-name">The Eyes,&nbsp;Chico</span>
           </H2>
-          <p className="text-muted-foreground">
+          <p>
             The painting in that piece is the work of{' '}
             <strong className="text-foreground">Alisa Feer</strong> and remains her sole
             property. It appears with her permission, for this collaboration&nbsp;only.
           </p>
-          <p className="text-muted-foreground">
+          <p>
             I hold no right to license it and cannot grant one. Permission to reproduce,
             adapt, exhibit or print the painting, in whole or in part, can come from
             Alisa Feer&nbsp;alone. Every request goes to her directly at{' '}
@@ -283,7 +287,7 @@ const Licensing = () => {
           </p>
 
           <H2>Live work and collaborations</H2>
-          <p className="text-muted-foreground">
+          <p>
             Stage visuals and installations made for other people carry rights that are
             not&nbsp;mine. Documentation of the <span className="project-name">Redkie Ptitsy</span> set at Sklad&nbsp;No.&nbsp;3
             contains the band&rsquo;s music and their performance, and any use of that
@@ -292,7 +296,7 @@ const Licensing = () => {
           </p>
 
           <H2 id="press">Press and writing</H2>
-          <p className="text-muted-foreground">
+          <p>
             You do not need to ask me to write about the&nbsp;work. Journalists,
             curators, students and researchers may reproduce stills, short clips and
             quoted text from this site in articles, reviews, catalogues and academic
@@ -301,17 +305,17 @@ const Licensing = () => {
             needs Alisa Feer&rsquo;s permission, and advertising, which is commercial and
             needs&nbsp;mine.
           </p>
-          <p className="text-muted-foreground">
+          <p>
             Press images and project texts are available on&nbsp;request, and I would
             rather send you a clean file than have you screenshot&nbsp;one.
           </p>
 
           <H2>Other people&rsquo;s work inside mine</H2>
-          <p className="text-muted-foreground">
+          <p>
             Some of the shader mathematics in these projects comes from other authors,
             used under their own licences and credited in&nbsp;place:
           </p>
-          <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+          <ul className="list-disc space-y-1 pl-5">
             <li>
               Nebula raymarch in <span className="project-name">The Eyes,&nbsp;Chico</span>, after a shader by Yohei
               Nishitsuji, MIT
@@ -323,7 +327,7 @@ const Licensing = () => {
             <li>Three.js, MediaPipe Tasks and Vite, each under its own licence</li>
             <li>Geist Pixel and Libre Franklin, under the SIL Open Font&nbsp;Licence</li>
           </ul>
-          <p className="text-muted-foreground">
+          <p>
             Where a project uses someone else&rsquo;s work, its repository carries a
             THIRD-PARTY file with the exact&nbsp;notices. If you believe something of
             yours is in my work without credit, write to me and I&nbsp;will fix it the
@@ -331,7 +335,7 @@ const Licensing = () => {
           </p>
 
           <H2>This website</H2>
-          <p className="text-muted-foreground">
+          <p>
             The design, code, text and images of sinaida.eu are &copy;{' '}
             {new Date().getFullYear()} Sinaida Krivchenko, all rights&nbsp;reserved. The
             biography and artist statement in particular are written by me and are not
@@ -340,7 +344,7 @@ const Licensing = () => {
           </p>
 
           <H2>Asking</H2>
-          <p className="text-muted-foreground">
+          <p>
             Licensing questions, exhibition requests, and anything the table above marks
             as all rights reserved: write to me through the{' '}
             <a
@@ -353,7 +357,7 @@ const Licensing = () => {
             are&nbsp;yes.
           </p>
 
-          <p className="clinical-label text-muted-foreground mt-10">
+          <p className="clinical-label !mt-16 text-foreground/60">
             Last updated {LAST_UPDATED}
           </p>
         </div>
