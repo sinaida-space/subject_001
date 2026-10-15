@@ -22,7 +22,7 @@ const PARAGRAPHS = [
 ];
 
 const CLOSING = [
-  'The machines can do almost all of this alone. The person standing in front of it is the reason any of it ever happens.',
+  'Technology is my material, and people are my subject. I look for a balance between trusting the machines and keeping my own voice. This is what I see in my work and what I aim for: new meanings that neither people nor machines would reach alone.',
 ];
 
 const Statement = () => {
@@ -163,7 +163,7 @@ const Statement = () => {
           </a>
         </div>
       </main>
-      <ContactChannel question="Does this sound like your next project?" />
+      <ContactChannel question="Thoughts, ideas, or a shared memory to keep or to make?" />
       <Footer />
     </div>
   );
