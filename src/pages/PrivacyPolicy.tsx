@@ -33,7 +33,7 @@ const PrivacyPolicy = () => {
         <div className={KICKER_CLASS}>Privacy</div>
         <h1 className={H1_CLASS}>Privacy policy</h1>
         <TextSection title="In short">
-          <p>This site keeps as little about you as it&nbsp;can. Here is exactly what, and&nbsp;why.</p>
+          <p>I built this website with the intention to collect as little data as&nbsp;possible. Some services that deliver it need basic technical data to work. This page explains what they are, what they process, and&nbsp;why.</p>
           <p>In this policy, &ldquo;I&rdquo; and &ldquo;me&rdquo; mean Sinaida Krivchenko, who runs this&nbsp;website.</p>
           <ul className="space-y-2">
             <li><a href="#data" className="text-primary-legible underline underline-offset-4 transition-opacity hover:opacity-70">Data</a>: What I collect, how, and how I use it</li>
@@ -86,7 +86,7 @@ const PrivacyPolicy = () => {
             <li><span className="text-foreground">Fastly, Inc.</span>: is the content delivery network GitHub Pages serves this website through, behind Cloudflare. It processes the same categories of technical data, IP address, browser and device metadata, and request logs, for the purpose of delivery and caching. Fastly is based in the United States and acts as GitHub's subprocessor; it is not my direct contractual counterparty. Where Fastly processes data outside the EU/EEA, that transfer relies on the safeguards set out in Fastly's own Data Processing Addendum, which incorporates the EU Standard Contractual Clauses. Legal basis: legitimate interest, necessary to deliver the website.</li>
           </ul>
           <p>
-            None of these three providers is used to build an advertising profile of you. Their data is not sold or shared onward, and I don't receive or store their raw request logs myself.
+            I do not use these providers to build an advertising profile of you, I do not sell or share their data, and I do not receive or store their raw request logs myself. What each provider does on its own side is set out in its own privacy terms.
           </p>
           <p className="text-muted-foreground">
             The &ldquo;book a call&rdquo; link opens Calendly (Calendly, LLC, United States), a separate service with its own privacy policy. Nothing from Calendly loads on this website until you follow that link.
@@ -99,10 +99,10 @@ const PrivacyPolicy = () => {
             Cloudflare's analytics is enabled for this website. Because every request already passes through Cloudflare on its way to me, Cloudflare counts those requests as it serves them and reports aggregate figures back to me: how many visits the site received, which pages were viewed, which countries visitors came from, which browsers and device types they used, which sites referred them here, and how quickly pages were delivered.
           </p>
           <p>
-            This measurement happens entirely on Cloudflare's servers, from the request data described above. No script for it runs in your browser, it sets no cookies, and it stores nothing on your device. It does not follow you across other websites, does not build a profile of you, and does not attempt to identify you individually.
+            This measurement happens entirely on Cloudflare's servers, from the request data described above. As I have set it up, no script for it runs in your browser, it sets no cookies, and it stores nothing on your device. As Cloudflare describes this service, it does not follow you across other websites, build a profile of you, or attempt to identify you individually.
           </p>
           <p>
-            Legal basis: legitimate interest in understanding in aggregate how the site is used, so I can improve it. This analytics is cookieless and does not identify individuals, so it falls outside the ePrivacy rules that require consent for storing or accessing information on your device, and I can rely on legitimate interest here.
+            Legal basis: legitimate interest in understanding in aggregate how the site is used, so I can improve it. This analytics is cookieless and does not identify individuals, so, as I understand the ePrivacy rules, it does not need consent for storing or accessing information on your device, and I rely on legitimate interest here.
           </p>
           <p>
             I weighed that interest against your privacy before turning this on. The measure counts visits in aggregate, keeps nothing on your device, and produces figures that cannot be traced back to a person, so the effect on you is minimal while it still tells me whether the work reaches anyone. If you see it differently, you can object, and I will stop using your data for this purpose.
@@ -147,7 +147,7 @@ const PrivacyPolicy = () => {
           
         </TextSection>
         <TextSection id="cookies" title={<>Cookies</>}>
-          <p>This website sets no cookies at all. I use browser local storage for exactly two preferences: whether you have acknowledged the storage notice, and whether you have chosen the lite or full render mode of the site. Both are strictly necessary for the website to function, and neither is transmitted anywhere. During a visit, the site also keeps a few technical flags in session storage, such as the animation quality measured for your device. Your browser deletes them when you close the tab, and they are never transmitted either. Cloudflare's security layer may, in rare cases, set a short-lived cookie when it needs to verify that a request is not automated. This happens only when Cloudflare detects unusual traffic on the site, it is strictly necessary for security, and it is exempt from the requirement for consent. It is not used for tracking.</p>
+          <p>This website is built to set no cookies of its own. I use browser local storage for two preferences: whether you have acknowledged the storage notice, and whether you have chosen the lite or full render mode of the site. Both are strictly necessary for the website to function, and neither is transmitted anywhere. During a visit, the site also keeps a few technical flags in session storage, such as the animation quality measured for your device. Your browser deletes them when you close the tab, and they are never transmitted either. Cloudflare's security layer may, in rare cases, set a short-lived cookie when it needs to verify that a request is not automated. Cloudflare describes this cookie as strictly necessary for security and not used for tracking, which to my understanding exempts it from the requirement for consent.</p>
 
           
         </TextSection>
@@ -169,7 +169,7 @@ const PrivacyPolicy = () => {
           
         </TextSection>
         <TextSection title={<>How to manage cookies</>}>
-          <p>Because this website sets no cookies, blocking cookies in your browser changes nothing. If you block local storage instead, the storage notice will reappear on each visit and your chosen render mode will not be remembered.</p>
+          <p>Because this website sets no cookies of its own, blocking cookies should not change how it works for you. If you block local storage instead, the storage notice will reappear on each visit and your chosen render mode will not be remembered.</p>
 
           
         </TextSection>
@@ -179,7 +179,7 @@ const PrivacyPolicy = () => {
           
         </TextSection>
         <TextSection title={<>Changes to my privacy policy</>}>
-          <p>I keep my privacy policy under regular review and place any updates on this web page. This privacy policy was last updated on October 15, 2026.</p>
+          <p>I keep my privacy policy under regular review and place any updates on this web page. The services that deliver this website can change how they work; when I learn of a change that matters for your data, I update this page. This privacy policy was last updated on October 15, 2026.</p>
 
           
         </TextSection>
