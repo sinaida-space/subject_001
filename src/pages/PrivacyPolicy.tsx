@@ -5,13 +5,7 @@ import ObfuscatedMailto from '@/components/ObfuscatedMailto';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
-import { BackLink, H1_CLASS, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, RuledRows } from '@/components/PageParts';
-
-const jump = (href: string, text: string) => (
-  <a href={href} className="transition-colors hover:text-primary-legible">
-    {text}
-  </a>
-);
+import { BackLink, H1_CLASS, KICKER_CLASS, PAGE_MAIN_CLASS, TextSection } from '@/components/PageParts';
 
 const ParticleField = lazy(() => import('@/components/ParticleField'));
 
@@ -38,51 +32,51 @@ const PrivacyPolicy = () => {
         <BackLink />
         <div className={KICKER_CLASS}>Privacy</div>
         <h1 className={H1_CLASS}>Privacy policy</h1>
-        <div className="relative isolate">
-          <p className={LEAD_CLASS}>This site keeps as little about you as it&nbsp;can. Here is exactly what, and&nbsp;why.</p>
-        </div>
-
-        {/* the topic index, as About's ruled table; each row jumps to its section */}
-        <RuledRows
-          className="mt-14"
-          rows={[
-            { label: 'Data', value: jump('#data', 'What I collect, how, and how I use it') },
-            { label: 'Storage', value: jump('#storage', 'Where it lives and who provides the service') },
-            { label: 'Analytics', value: jump('#analytics', 'Aggregate visit statistics, no tracking cookies') },
-            { label: 'Video', value: jump('#video', 'Embedded video, and what it sends') },
-            { label: 'Cookies', value: jump('#cookies', 'Which ones, and how to manage them') },
-            { label: 'Rights', value: jump('#rights', 'What you can ask for, and how') },
-            { label: 'Contact', value: jump('#contact-me', 'How to reach me or the authority') },
-          ]}
-        />
-
-        <div className="mt-8 space-y-6 font-mono text-[19px] leading-[1.5] text-foreground/85 md:ml-[calc(100%*5/12)] [&>p]:max-w-[62ch] [&>ul]:max-w-[62ch]">
+        <TextSection title="In short">
+          <p>This site keeps as little about you as it&nbsp;can. Here is exactly what, and&nbsp;why.</p>
           <p>In this policy, &ldquo;I&rdquo; and &ldquo;me&rdquo; mean Sinaida Krivchenko, who runs this&nbsp;website.</p>
-
-          <h2 id="data" className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">What data do I collect?</h2>
+          <ul className="space-y-2">
+            <li><a href="#data" className="text-primary-legible underline underline-offset-4 transition-opacity hover:opacity-70">Data</a>: What I collect, how, and how I use it</li>
+            <li><a href="#storage" className="text-primary-legible underline underline-offset-4 transition-opacity hover:opacity-70">Storage</a>: Where it lives and who provides the service</li>
+            <li><a href="#analytics" className="text-primary-legible underline underline-offset-4 transition-opacity hover:opacity-70">Analytics</a>: Aggregate visit statistics, no tracking cookies</li>
+            <li><a href="#video" className="text-primary-legible underline underline-offset-4 transition-opacity hover:opacity-70">Video</a>: Embedded video, and what it sends</li>
+            <li><a href="#cookies" className="text-primary-legible underline underline-offset-4 transition-opacity hover:opacity-70">Cookies</a>: Which ones, and how to manage them</li>
+            <li><a href="#rights" className="text-primary-legible underline underline-offset-4 transition-opacity hover:opacity-70">Rights</a>: What you can ask for, and how</li>
+            <li><a href="#contact-me" className="text-primary-legible underline underline-offset-4 transition-opacity hover:opacity-70">Contact</a>: How to reach me or the authority</li>
+          </ul>
+        </TextSection>
+        <TextSection id="data" title={<>What data do I collect?</>}>
           <ul className="list-disc space-y-1 pl-5">
             <li>Personal identification information (Name, email address, etc.) should you choose to reach out via the email link on this website or external links.</li>
             <li>Basic technical data processed on my behalf by the infrastructure providers that deliver this website, Cloudflare (the reverse proxy and CDN in front of the site), GitHub Pages (hosting), and Fastly (the content delivery network GitHub Pages serves through): IP address, browser type, device/request metadata, and approximate location derived from IP address.</li>
           </ul>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">How do I collect your data?</h2>
+          
+        </TextSection>
+        <TextSection title={<>How do I collect your data?</>}>
           <p>You directly provide most of the data I collect. I collect and process data when you:</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>Voluntarily reach out via the email link on this website.</li>
             <li>Use or view my website, where basic technical signals are automatically processed by Cloudflare, GitHub Pages, and Fastly as part of serving the page to you.</li>
           </ul>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">How will I use your data?</h2>
+          
+        </TextSection>
+        <TextSection title={<>How will I use your data?</>}>
           <p>I collect your data so that I can:</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>Respond to your inquiries regarding collaborations, AI visuals, or interactive systems.</li>
             <li>Improve website functionality and user experience.</li>
           </ul>
 
-          <h2 id="storage" className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">How do I store your data?</h2>
+          
+        </TextSection>
+        <TextSection id="storage" title={<>How do I store your data?</>}>
           <p>The website itself stores no personal data: it has no forms, accounts or database. If you write to me, your message stays in my email for as long as the conversation needs it, or until you ask me to delete it. Technical request logs held by Cloudflare, GitHub Pages, and Fastly are retained only for the short period those providers need for security and reliability purposes, per their own retention schedules. I do not extend or separately store these logs myself.</p>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Third-party service providers</h2>
+          
+        </TextSection>
+        <TextSection title={<>Third-party service providers</>}>
           <p>
             This website is delivered to you through three infrastructure providers acting as processors on my behalf. Cloudflare sits in front of the website, GitHub Pages hosts it, and Fastly is the content delivery network GitHub Pages serves through. Cloudflare also produces the aggregate analytics described in the next section:
           </p>
@@ -98,7 +92,9 @@ const PrivacyPolicy = () => {
             The &ldquo;book a call&rdquo; link opens Calendly (Calendly, LLC, United States), a separate service with its own privacy policy. Nothing from Calendly loads on this website until you follow that link.
           </p>
 
-          <h2 id="analytics" className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Analytics</h2>
+          
+        </TextSection>
+        <TextSection id="analytics" title={<>Analytics</>}>
           <p>
             Cloudflare's analytics is enabled for this website. Because every request already passes through Cloudflare on its way to me, Cloudflare counts those requests as it serves them and reports aggregate figures back to me: how many visits the site received, which pages were viewed, which countries visitors came from, which browsers and device types they used, which sites referred them here, and how quickly pages were delivered.
           </p>
@@ -115,15 +111,21 @@ const PrivacyPolicy = () => {
             If you object to this processing, you can tell me using the contact details further down; see the right to object entry under "What are your data protection rights?" below.
           </p>
 
-          <h2 id="video" className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Embedded video</h2>
+          
+        </TextSection>
+        <TextSection id="video" title={<>Embedded video</>}>
           <p>
             Some project pages include videos hosted on YouTube. Until you press play, nothing is requested from YouTube or Google: the still image you see is served from this website. When you press play, the YouTube player loads directly from Google, which at that point receives your IP address and can set its own cookies. That happens only on your action, and Google's privacy policy governs what it does with the data. If you would rather not load it, don't press play; the written case study stands on its own.
           </p>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Marketing</h2>
+          
+        </TextSection>
+        <TextSection title={<>Marketing</>}>
           <p>I don’t send marketing communications and I don’t operate a mailing list. If you email me, I reply to you about your enquiry and nothing else.</p>
 
-          <h2 id="rights" className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">What are your data protection rights?</h2>
+          
+        </TextSection>
+        <TextSection id="rights" title={<>What are your data protection rights?</>}>
           <p>Under GDPR (General Data Protection Regulation), you are entitled to the following:</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>The right to access – You have the right to request copies of your personal data.</li>
@@ -137,35 +139,51 @@ const PrivacyPolicy = () => {
           </ul>
           <p>I answer requests within one month of receipt. The first copy of your personal data is provided free of charge.</p>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Automated decision-making and profiling</h2>
+          
+        </TextSection>
+        <TextSection title={<>Automated decision-making and profiling</>}>
           <p>This website does not carry out automated decision-making or profiling that produces legal effects concerning you or similarly significantly affects you.</p>
 
-          <h2 id="cookies" className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Cookies</h2>
+          
+        </TextSection>
+        <TextSection id="cookies" title={<>Cookies</>}>
           <p>This website sets no cookies at all. I use browser local storage for exactly two preferences: whether you have acknowledged the storage notice, and whether you have chosen the lite or full render mode of the site. Both are strictly necessary for the website to function, and neither is transmitted anywhere. During a visit, the site also keeps a few technical flags in session storage, such as the animation quality measured for your device. Your browser deletes them when you close the tab, and they are never transmitted either. Cloudflare's security layer may, in rare cases, set a short-lived cookie when it needs to verify that a request is not automated. This happens only when Cloudflare detects unusual traffic on the site, it is strictly necessary for security, and it is exempt from the requirement for consent. It is not used for tracking.</p>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">What does local storage remember?</h2>
+          
+        </TextSection>
+        <TextSection title={<>What does local storage remember?</>}>
           <ul className="list-disc space-y-1 pl-5">
             <li>That you have seen the storage notice and pressed GOT IT.</li>
             <li>Your chosen render mode, lite or full.</li>
           </ul>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Cookies and similar technologies</h2>
+          
+        </TextSection>
+        <TextSection title={<>Cookies and similar technologies</>}>
           <ul className="list-disc space-y-1 pl-5">
             <li>Functionality – I use local browser storage to remember your selected preferences.</li>
             <li>Security – Cloudflare may occasionally set a short-lived cookie to verify that a request is not automated, described under Cookies above.</li>
             <li>Analytics – Cloudflare's analytics is cookieless and sets no cookie, described under Analytics above.</li>
           </ul>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">How to manage cookies</h2>
+          
+        </TextSection>
+        <TextSection title={<>How to manage cookies</>}>
           <p>Because this website sets no cookies, blocking cookies in your browser changes nothing. If you block local storage instead, the storage notice will reappear on each visit and your chosen render mode will not be remembered.</p>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Privacy policies of other websites</h2>
+          
+        </TextSection>
+        <TextSection title={<>Privacy policies of other websites</>}>
           <p>This website contains links to other websites (such as Instagram or LinkedIn). My privacy policy applies only to my website, so if you click on a link to another website, you should read their privacy policy.</p>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">Changes to my privacy policy</h2>
+          
+        </TextSection>
+        <TextSection title={<>Changes to my privacy policy</>}>
           <p>I keep my privacy policy under regular review and place any updates on this web page. This privacy policy was last updated on October 15, 2026.</p>
 
-          <h2 id="contact-me" className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">How to contact me</h2>
+          
+        </TextSection>
+        <TextSection id="contact-me" title={<>How to contact me</>}>
           <p>
             If you have any questions about this privacy policy, the data I hold on you, or you would like to exercise one of your data protection rights, please do not hesitate to contact me.
           </p>
@@ -179,7 +197,9 @@ const PrivacyPolicy = () => {
             />
           </p>
 
-          <h2 className="clinical-label !mt-16 scroll-mt-24 text-primary-legible">How to contact the appropriate authority</h2>
+          
+        </TextSection>
+        <TextSection title={<>How to contact the appropriate authority</>}>
           <p>
             Should you wish to report a complaint or if you feel that I have not addressed your concern in a satisfactory manner, you may contact the Office for Personal Data Protection (Úřad pro ochranu osobních údajů) in the Czech Republic.
           </p>
@@ -187,9 +207,9 @@ const PrivacyPolicy = () => {
             Address: Pplk. Sochora 27, 170 00 Prague 7, Czech Republic<br />
             Email: posta@uoou.cz
           </p>
-        </div>
+        </TextSection>
       </main>
-      <ContactChannel question="A question about your data?" />
+      <ContactChannel question="A question about your data, or anything else?" />
       <Footer />
     </div>
   );

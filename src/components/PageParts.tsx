@@ -71,6 +71,15 @@ export function PageSection({ title, children, id }: { title: ReactNode; childre
   );
 }
 
+/** A long-text section in the same layout: sticky heading left, readable text right. */
+export function TextSection({ title, id, children }: { title: ReactNode; id?: string; children: ReactNode }) {
+  return (
+    <PageSection id={id} title={title}>
+      <div className="space-y-6 font-mono text-[19px] leading-[1.5] text-foreground/85 [&>p]:max-w-[62ch] [&>ul]:max-w-[62ch]">{children}</div>
+    </PageSection>
+  );
+}
+
 export type RuledRow = { label: string; value: ReactNode; note?: ReactNode; id?: string };
 
 export function RuledRows({ rows, className = 'mt-8', wide = true }: { rows: RuledRow[]; className?: string; wide?: boolean }) {

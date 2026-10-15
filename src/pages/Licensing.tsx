@@ -5,7 +5,7 @@ import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { withProjectNames } from '@/lib/projectNames';
-import { BackLink, H1_CLASS, PageSection, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, RuledRows } from '@/components/PageParts';
+import { BackLink, H1_CLASS, TextSection, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, RuledRows } from '@/components/PageParts';
 
 // 'Last updated' is the date of the last commit to this file (vite.config.ts),
 // written as '7 August 2026' with non-breaking spaces.
@@ -23,14 +23,6 @@ const ParticleField = lazy(() => import('@/components/ParticleField'));
    Deliberately split in two: the code is open, the artwork is not.
    Kept in sync with the LICENSE / LICENSE-ARTWORK / THIRD-PARTY.md files
    in each project repository. Change both together or they will drift. */
-
-// Licensing's long sections in the Collaborate layout: the heading stays put on
-// the left while its text scrolls on the right (desktop), plain flow on mobile.
-const SideSection = ({ title, id, children }: { title: React.ReactNode; id?: string; children: React.ReactNode }) => (
-  <PageSection id={id} title={title}>
-    <div className="space-y-6 [&>p]:max-w-[62ch] [&>ul]:max-w-[62ch]">{children}</div>
-  </PageSection>
-);
 
 type Row = {
   project: string;
@@ -170,7 +162,7 @@ const Licensing = () => {
         />
 
         <div className="mt-8 font-mono text-[19px] leading-[1.5] text-foreground/85">
-          <SideSection title={<>Projects</>}>
+          <TextSection title={<>Projects</>}>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[17px] text-foreground/75">
@@ -228,8 +220,8 @@ const Licensing = () => {
               Where a repository is public, the files inside it govern. This page is a
               summary and the repository is the&nbsp;authority.
             </p>
-          </SideSection>
-          <SideSection title={<>What the artwork licences mean</>}>
+          </TextSection>
+          <TextSection title={<>What the artwork licences mean</>}>
 
             <p>
               <strong className="text-foreground">CC BY-NC-ND 4.0</strong> lets you share a
@@ -244,8 +236,8 @@ const Licensing = () => {
               first. It is not a&nbsp;refusal. It is how work involving other artists
               and venues has to be&nbsp;held.
             </p>
-          </SideSection>
-          <SideSection title={<><span className="project-name">Aether Currents</span></>}>
+          </TextSection>
+          <TextSection title={<><span className="project-name">Aether Currents</span></>}>
 
             <p>
               The tool&rsquo;s code is under AGPL&nbsp;3.0 rather than&nbsp;Apache. Use it,
@@ -258,8 +250,8 @@ const Licensing = () => {
               line travels with the audio, everywhere it&nbsp;appears. The full terms are
               on the tool&rsquo;s own licence&nbsp;page.
             </p>
-          </SideSection>
-          <SideSection title={<>The painting in <span className="project-name">The Eyes,&nbsp;Chico</span></>}>
+          </TextSection>
+          <TextSection title={<>The painting in <span className="project-name">The Eyes,&nbsp;Chico</span></>}>
 
             <p>
               The painting in that piece is the work of{' '}
@@ -280,8 +272,8 @@ const Licensing = () => {
               </a>
               . Requests sent to me are forwarded, not&nbsp;answered.
             </p>
-          </SideSection>
-          <SideSection title={<>Live work and collaborations</>}>
+          </TextSection>
+          <TextSection title={<>Live work and collaborations</>}>
 
             <p>
               Stage visuals and installations made for other people carry rights that are
@@ -290,8 +282,8 @@ const Licensing = () => {
               footage needs their permission as well as&nbsp;mine. The same holds for
               work made with other artists and venues.
             </p>
-          </SideSection>
-          <SideSection id="press" title={<>Press and writing</>}>
+          </TextSection>
+          <TextSection id="press" title={<>Press and writing</>}>
 
             <p>
               You do not need to ask me to write about the&nbsp;work. Journalists,
@@ -307,8 +299,8 @@ const Licensing = () => {
               Press images and project texts are available on&nbsp;request, and I would
               rather send you a clean file than have you screenshot&nbsp;one.
             </p>
-          </SideSection>
-          <SideSection title={<>Other people&rsquo;s work inside mine</>}>
+          </TextSection>
+          <TextSection title={<>Other people&rsquo;s work inside mine</>}>
 
             <p>
               Some of the shader mathematics in these projects comes from other authors,
@@ -331,8 +323,8 @@ const Licensing = () => {
               I&nbsp;cannot see, so if you find your work here without credit, please
               contact me: we will look at it together and fix&nbsp;it.
             </p>
-          </SideSection>
-          <SideSection title={<>This website</>}>
+          </TextSection>
+          <TextSection title={<>This website</>}>
 
             <p>
               The design, code, text and images of sinaida.eu are &copy;{' '}
@@ -340,8 +332,8 @@ const Licensing = () => {
               Quoting my biography or artist statement in press coverage is fine, see
               Press and writing&nbsp;above.
             </p>
-          </SideSection>
-          <SideSection title={<>Asking</>}>
+          </TextSection>
+          <TextSection title={<>Asking</>}>
 
             <p>
               Licensing questions, exhibition requests, and anything the table above marks
@@ -359,7 +351,7 @@ const Licensing = () => {
             <p className="clinical-label !mt-16 text-foreground/60">
               Last updated {LAST_UPDATED}
             </p>
-          </SideSection>
+          </TextSection>
         </div>
       </main>
       <ContactChannel question="Have an idea or a thought to share?" />
