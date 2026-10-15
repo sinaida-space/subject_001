@@ -6,6 +6,7 @@ import { useNoIndex } from '@/hooks/usePageMeta';
 // The first song a computer ever sang (IBM 7094, 1961), public domain since
 // long before: "Daisy Bell" by Harry Dacre, 1892.
 const DAISY = 'Daisy, Daisy, give me your answer, do.';
+const BLOCKS = '░▒▓█';
 const PLAYLIST = 'https://open.spotify.com/playlist/2Hs1OUJppCUNZRxZh5bppa';
 const REDUCED = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -58,7 +59,20 @@ function DaisyLine() {
     };
   }, []);
 
-  const chars = DAISY.split('');
+  // the tail of the line also stutters on its own: a few letters flick to
+  // block glyphs and back, a different fault from the 404's slices
+  const [stutter, setStutter] = useState<number[]>([]);
+  useEffect(() => {
+    if (REDUCED) return;
+    const id = window.setInterval(() => {
+      if (Math.random() < 0.55) return setStutter([]);
+      const n = 1 + Math.floor(Math.random() * 3);
+      setStutter(Array.from({ length: n }, () => DAISY.length - 1 - Math.floor(Math.random() * 9)));
+    }, 160);
+    return () => clearInterval(id);
+  }, []);
+
+  const chars = DAISY.split('').map((ch, i) => (decay > 0.5 && stutter.includes(i) && ch !== ' ' ? BLOCKS[i % BLOCKS.length] : ch));
   return (
     <p className="font-mono text-[clamp(18px,2.2vw,28px)] leading-[1.3]" aria-label={DAISY}>
       {chars.map((ch, i) => {
@@ -93,7 +107,9 @@ export default function NotFound() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && !snakeOpen && document.activeElement === document.body) navigate('/');
+      if (e.key !== 'Enter' || snakeOpen) return;
+      e.preventDefault();
+      navigate('/');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -123,10 +139,10 @@ export default function NotFound() {
 
         <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 font-mono text-[15px] uppercase tracking-[0.15em]">
           <a href="/" className="bsod-bar px-5 py-3 transition-opacity hover:opacity-80">
-            Press Enter to go home
+            Reboot → home
           </a>
           <a href={PLAYLIST} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
-            Press play to continue ↗
+            A bicycle built for two ↗
           </a>
         </div>
       </main>
