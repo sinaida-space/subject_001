@@ -54,16 +54,9 @@ const Statement = () => {
       >
         <BackLink />
 
-        {interactive ? (
-          // the room is the hero; the name stays for screen readers and search
-          <h1 className={H1_CLASS}>
-            Statement<span className="sr-only"> by Sinaida Krivchenko</span>
-          </h1>
-        ) : (
-          <h1 className={H1_CLASS}>
-            Sinaida <span className="block">Krivchenko</span>
-          </h1>
-        )}
+        <h1 className={H1_CLASS}>
+          Statement<span className="sr-only"> by Sinaida Krivchenko</span>
+        </h1>
 
         {interactive ? (
           // full mode: the statement as a room in the star field
