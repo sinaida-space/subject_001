@@ -1243,3 +1243,43 @@ html[data-mode="lite"] .molecule-breath { animation: none; opacity: 0.5; }
     color: transparent;
   }
 }
+
+/* 404: the one thing on the site that glitches by itself, a light rattle of
+   two offset slices (one red), never a strobe. Still for reduced motion. */
+.glitch-404 {
+  position: relative;
+}
+.glitch-404::before,
+.glitch-404::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.glitch-404::before {
+  color: hsl(var(--sinaida-red));
+  opacity: 0.7;
+  animation: glitch-404-a 2.6s steps(1) infinite;
+}
+.glitch-404::after {
+  color: hsl(var(--foreground));
+  animation: glitch-404-b 3.1s steps(1) infinite;
+}
+@keyframes glitch-404-a {
+  0%, 86%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  87% { clip-path: inset(18% 0 62% 0); transform: translateX(-0.03em); }
+  90% { clip-path: inset(55% 0 28% 0); transform: translateX(0.02em); }
+  93% { clip-path: inset(72% 0 10% 0); transform: translateX(-0.015em); }
+}
+@keyframes glitch-404-b {
+  0%, 78%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  79% { clip-path: inset(36% 0 48% 0); transform: translateX(0.025em); }
+  83% { clip-path: inset(8% 0 80% 0); transform: translateX(-0.02em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitch-404::before,
+  .glitch-404::after {
+    animation: none;
+  }
+}
+
