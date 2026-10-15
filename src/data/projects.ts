@@ -90,6 +90,9 @@ export interface CaseStudy {
   order: { heading: string; body: string; suffix: string };
 }
 
+/** Role line for case pages: the tools list is tools, not a claim of engineering craft (studio#1). */
+export const DEFAULT_ROLE = 'Concept design and agentic coding';
+
 export interface Project {
   id: string;
   /** surface the case dive resolves in (#119): crt = stage, dither = image, ascii = code */
@@ -105,6 +108,8 @@ export interface Project {
   short?: string;
   /** 2–3 sentences revealed when a Selected Works row expands */
   blurb?: string;
+  /** what Sinaida did on the piece, shown before the tools; defaults to DEFAULT_ROLE */
+  role?: string;
   tools?: string[];
   /** ids of the skill nodes this project connects to in the graph */
   skills: string[];
@@ -154,6 +159,7 @@ export const PROJECTS: Project[] = [
     short: 'Concept design and\u00A0an\u00A0audio-reactive live\u00A0set',
     blurb:
       'Performed live at Sklad No. 3, Moscow: a full-set stage backdrop for the band redkie ptitsy. Audio-reactive projections built in TouchDesigner and run live behind the band through the whole set.',
+    role: 'Concept design and live visuals in TouchDesigner',
     tools: ['TouchDesigner', 'Audio analysis', 'Live signal chain'],
     skills: ['event-design', 'audio-reactive', 'touchdesigner', 'algorithmic-systems'],
     image: workRedkiePtitsy,
@@ -860,6 +866,7 @@ export const PROJECTS: Project[] = [
     tagline: 'A thunderstorm behind rainy glass, built in TouchDesigner: the bass fires the lightning',
     blurb:
       'Rain on\u00A0a\u00A0window with a\u00A0storm behind it, built in\u00A0TouchDesigner, with a\u00A023-minute video that walks through the\u00A0finished network. Raindrops are spheres moving along a\u00A0line grid, the\u00A0lightning follows a\u00A0geometry path built with custom code, and\u00A0the\u00A0view comes from one of\u00A0TouchDesigner\u2019s example files. The .toe and\u00A0the\u00A0sound file are on\u00A0Patreon for\u00A0every\u00A0subscriber.',
+    role: 'Tutorial author, built in TouchDesigner',
     tools: ['TouchDesigner', 'GLSL shader', 'Audio analysis'],
     skills: ['touchdesigner', 'audio-reactive', 'algorithmic-systems', 'creative-web'],
     url: 'https://youtu.be/hwFttiCKbrU',

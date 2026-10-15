@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { projectById, PROJECTS } from '@/data/projects';
+import { projectById, PROJECTS, DEFAULT_ROLE } from '@/data/projects';
 import VideoEmbed from '@/components/VideoEmbed';
 import DisplacementImage from '@/components/DisplacementImage';
 import HeartbeatPlaceholder from '@/components/HeartbeatPlaceholder';
@@ -202,9 +202,15 @@ export default function WorkCase() {
             )}
 
             {/* ── Tech stack ── */}
+            <div className="mt-8">
+              <div className="clinical-label mb-3 text-foreground/65">Role</div>
+              <p className="font-mono uppercase tracking-[0.15em] text-foreground/85" style={{ fontSize: '20px' }}>
+                {project.role ?? DEFAULT_ROLE}
+              </p>
+            </div>
             {project.tools && (
-              <div className="mt-8">
-                <div className="clinical-label mb-3 text-foreground/65">Tech stack</div>
+              <div className="mt-6">
+                <div className="clinical-label mb-3 text-foreground/65">Tools</div>
                 <div className="flex flex-wrap gap-2">
                   {project.tools.map((t) => (
                     <span
