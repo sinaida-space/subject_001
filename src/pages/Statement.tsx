@@ -1,13 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import StatementRoom from '@/components/StatementRoom';
+import StatementCases from '@/components/StatementCases';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { FEATURED_WORKS } from '@/data/projects';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { BackLink, BODY_CLASS, DitherHeading, H1_CLASS, H2_CLASS, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, StillsRow } from '@/components/PageParts';
+import { BackLink, BODY_CLASS, DitherHeading, H1_CLASS, H2_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, StillsRow } from '@/components/PageParts';
 
 const ParticleField = lazy(() => import('@/components/ParticleField'));
 
@@ -27,6 +28,8 @@ const CLOSING = [
 const BLOCKS = [LEDE, ...PARAGRAPHS, ...CLOSING];
 // the lead and the closing read larger; in the room they keep the text column
 const ROOM_LEAD_CLASS = 'font-mono text-[clamp(22px,2.2vw,30px)] leading-[1.3] text-foreground';
+// paragraph 1 fills the screen as it comes out of the opening world
+const ROOM_ACCENT_CLASS = 'font-display text-[clamp(28px,3.1vw,52px)] leading-[1.12] tracking-[-0.01em] text-foreground';
 
 const Statement = () => {
   usePageMeta({
@@ -40,6 +43,8 @@ const Statement = () => {
   const works = FEATURED_WORKS.slice(0, 3);
 
   const interactive = mode === 'full';
+  // the portrait opens only under a mouse
+  const hover = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   return (
     <div className="relative min-h-screen bg-background text-foreground">
@@ -63,7 +68,13 @@ const Statement = () => {
 
         {interactive ? (
           // full mode: the statement as a room in the star field
-          <StatementRoom blocks={BLOCKS} bodyClass={BODY_CLASS} leadClass={ROOM_LEAD_CLASS} />
+          <StatementRoom
+            blocks={BLOCKS}
+            bodyClass={BODY_CLASS}
+            leadClass={ROOM_LEAD_CLASS}
+            accentClass={ROOM_ACCENT_CLASS}
+            finale={<StatementCases projects={works} portrait={hover} />}
+          />
         ) : (
           <>
             <p className={`${LEAD_CLASS} mb-16`}>
@@ -79,11 +90,13 @@ const Statement = () => {
           </>
         )}
 
-        {/* Selected cases */}
-        <section className="mt-28 mb-16">
-          <DitherHeading className={`${H2_CLASS} mb-10`}>Selected cases</DitherHeading>
-          <StillsRow projects={works} />
-        </section>
+        {/* Selected cases; in the room they are its last scene */}
+        {!interactive && (
+          <section className="mt-28 mb-16">
+            <DitherHeading className={`${H2_CLASS} mb-10`}>Selected cases</DitherHeading>
+            <StillsRow projects={works} />
+          </section>
+        )}
 
         {/* Both endings of the page sit in one row: where to go next, and the
             record to take away. Same clinical-label treatment, so neither reads
