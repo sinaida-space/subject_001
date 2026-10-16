@@ -24,7 +24,7 @@ const PROCESS_STEPS = [
 // Third-person boilerplate, written to be copy-pasted verbatim into program
 // booklets and press. Facts only: no availability, timeline, or client claims
 // beyond the two real credits.
-const BOILERPLATE = `Sinaida Krivchenko (she/her) is a new media artist based in Prague, working globally. She designs visual worlds for stages, concerts and performance spaces that respond to sound and to the bodies in the room. Recent work: Redkie Ptitsy, nine audio-reactive projections for a live concert in Moscow (2026), and CONSPACE ROOMS, a walk-through labyrinth installation and web experience with UVALISS. She chooses the tools each piece needs, from pencil and paper to procedural graphics in TouchDesigner and agentic coding. Before her art practice: six years of independent cultural projects in Amsterdam, the General Electric IT Leadership Program, and a degree in biomedical engineering from Bauman Moscow State Technical University.`;
+const BOILERPLATE = `Sinaida Krivchenko (she/her) is a new media artist based in Prague, working globally. She designs visual worlds for stages, concerts and performance spaces that respond to sound and to the bodies in the room. Recent work: Redkie Ptitsy, nine audio-reactive projections for a live concert in Moscow (2026), and CONSPACE ROOMS, a walk-through labyrinth installation and web experience with UVALISS. She chooses the tools each piece needs, from pencil and paper to procedural graphics in TouchDesigner and agentic coding. Before her art practice: six years of independent cultural projects in Amsterdam, the General Electric IT Leadership Program, and a bachelor’s and a master’s in biomedical engineering from Bauman Moscow State Technical University.`;
 
 // Copies the boilerplate as plain text, so it pastes clean into a programme.
 function CopyButton({ text }: { text: string }) {
@@ -149,7 +149,11 @@ export default function Collaborate() {
             For programmers, promoters, and journalists: boilerplate and stills ready to
             paste, plus the artist CV as a PDF.
           </p>
-          <p className={`${BODY_CLASS} mt-8 text-foreground`}>{withProjectNames(BOILERPLATE)}</p>
+          {/* the boilerplate reads as a quotation to copy: set apart, smaller, the name in bold */}
+          <blockquote className="mt-8 max-w-[62ch] border-l border-foreground/30 pl-5 font-mono text-[16px] leading-[1.6] text-foreground/90">
+            <strong className="font-bold text-foreground">Sinaida Krivchenko</strong>
+            {withProjectNames(BOILERPLATE.slice('Sinaida Krivchenko'.length))}
+          </blockquote>
           <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
             <CopyButton text={BOILERPLATE} />
             <a
