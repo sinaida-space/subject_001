@@ -67,7 +67,7 @@ function story(raw: number) {
 }
 
 /** paragraph 1 in its parts, all driven as one */
-function AccentParts({ parts, className, mark, refs }: { parts: string[]; className: string; mark?: string; refs: (h: LettersHandle | null) => void }) {
+function AccentParts({ parts, className, mark, gather, refs }: { parts: string[]; className: string; mark?: string; gather?: string[][]; refs: (h: LettersHandle | null) => void }) {
   const each = useRef<(LettersHandle | null)[]>([]);
   useEffect(() => {
     refs({ set: (enter, leave) => each.current.forEach((h, k) => h?.set(enter, clamp(leave * 1.3 - k * 0.15))) });
@@ -76,7 +76,7 @@ function AccentParts({ parts, className, mark, refs }: { parts: string[]; classN
   return (
     <div className="space-y-[0.7em]">
       {parts.map((t, k) => (
-        <StatementLetters key={k} ref={(h) => (each.current[k] = h)} text={t} className={className} mark={mark} from="light" />
+        <StatementLetters key={k} ref={(h) => (each.current[k] = h)} text={t} className={className} mark={mark} from="light" gather={gather?.[k]} />
       ))}
     </div>
   );
@@ -95,6 +95,8 @@ export default function StatementRoom({
   closingClass,
   accentParts,
   accentMark,
+  accentGather,
+  gather,
   finale,
 }: {
   blocks: string[];
@@ -107,6 +109,10 @@ export default function StatementRoom({
   closingClass?: string;
   /** paragraph 1 in short parts, as it shows on the whole screen */
   accentParts?: string[];
+  /** words each part of paragraph 1 gathers from its falling letters */
+  accentGather?: string[][];
+  /** the same for the other paragraphs, by their index in blocks */
+  gather?: Record<number, string[]>;
   /** a phrase in paragraph 1 that glints */
   accentMark?: string;
   /** what the closing paragraph turns into: the cases */
@@ -289,6 +295,7 @@ export default function StatementRoom({
                   <StatementLetters
                     ref={(h) => (letterRefs.current[i] = h)}
                     text={b}
+                    gather={gather?.[i]}
                     className={i === last ? closingClass ?? leadClass ?? bodyClass : bodyClass}
                   />
                 )}
@@ -308,6 +315,7 @@ export default function StatementRoom({
             parts={accentParts ?? [blocks[ACCENT]]}
             className={accentClass ?? bodyClass}
             mark={accentMark}
+            gather={accentGather}
             refs={(h) => (letterRefs.current[ACCENT] = h)}
           />
         </div>

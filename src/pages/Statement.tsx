@@ -84,6 +84,8 @@ const Statement = () => {
             closingClass={ROOM_CLOSING_CLASS}
             accentParts={ACCENT_PARTS}
             accentMark="shared memory"
+            accentGather={[['light'], ['sound'], ['memory']]}
+            gather={{ 2: ['soul', 'systems'], 3: ['human', 'machine'] }}
             finale={<StatementCases projects={works} portrait={hover} ditherIn />}
           />
         ) : (

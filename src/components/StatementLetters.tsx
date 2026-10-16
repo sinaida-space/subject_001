@@ -8,7 +8,9 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, type CSSPr
 //        letter condenses out of light, white-hot first and cooling to its
 //        colour, the nearest to the middle of the screen first
 //   out  the letters fall apart: each drops and drifts a little, and goes out
-//        at its own threshold, so the paragraph thins like a dither
+//        at its own threshold, so the paragraph thins like a dither; a few of
+//        them (`gather`) fly together instead into words of the paragraph's
+//        own, which hold a moment and then go out too
 //
 // The real text stays in the DOM for readers and assistive tech (sr-only);
 // the letters are aria-hidden. `mark` is a phrase to light with a glint.
@@ -28,8 +30,10 @@ function hash(i: number, k: number) {
   return s - Math.floor(s);
 }
 
-const StatementLetters = forwardRef<LettersHandle, { text: string; className?: string; mark?: string; from?: 'code' | 'light' }>(
-  function StatementLetters({ text, className, mark, from = 'code' }, ref) {
+const StatementLetters = forwardRef<LettersHandle, { text: string; className?: string; mark?: string; from?: 'code' | 'light'; gather?: string[] }>(
+  function StatementLetters({ text, className, mark, from = 'code', gather }, ref) {
+    // for the gathered words: each chosen letter's offset to its place in its word
+    const flight = useRef<Map<number, [number, number]> | null>(null);
     const spans = useRef<HTMLSpanElement[]>([]);
     // for light: each letter's moment, from its distance to the screen's middle
     const order = useRef<number[] | null>(null);
@@ -67,8 +71,48 @@ const StatementLetters = forwardRef<LettersHandle, { text: string; className?: s
               return 0.3 + 0.45 * (Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy) / far) + 0.2 * hash(i, 11);
             });
           }
+          if (leave <= 0) flight.current = null;
+          else if (!flight.current && gather?.length) {
+            // pick letters for each word in reading order, then lay the words
+            // out in rows across the paragraph's middle
+            const used = new Set<number>();
+            const map = new Map<number, [number, number]>();
+            const box = spans.current[0]?.closest('p')?.getBoundingClientRect();
+            gather.forEach((word, k) => {
+              const picks: number[] = [];
+              let from2 = 0;
+              for (const ch of word) {
+                let at = spans.current.findIndex((el, i) => i >= from2 && !used.has(i) && el?.dataset.c?.toLowerCase() === ch);
+                if (at < 0) at = spans.current.findIndex((el, i) => !used.has(i) && el?.dataset.c?.toLowerCase() === ch);
+                if (at < 0) return;
+                used.add(at);
+                picks.push(at);
+                from2 = at + 1;
+              }
+              if (!box || picks.length !== word.length) return;
+              const rects = picks.map((i) => spans.current[i].getBoundingClientRect());
+              const width = rects.reduce((a, r) => a + r.width, 0);
+              let x = box.left + box.width / 2 - width / 2;
+              const y = box.top + (box.height * (k + 1)) / (gather.length + 1);
+              picks.forEach((i, j) => {
+                const r = rects[j];
+                map.set(i, [x - r.left, y - (r.top + r.height / 2)]);
+                x += r.width;
+              });
+            });
+            flight.current = map;
+          }
           spans.current.forEach((el, i) => {
             if (!el) return;
+            const fly = flight.current?.get(i);
+            if (fly && leave > 0) {
+              // a gathered letter: to its word, a moment readable, then out
+              const g = Math.min(1, leave / 0.5), e = g * g * (3 - 2 * g);
+              el.style.transform = `translate3d(${(fly[0] * e).toFixed(1)}px, ${(fly[1] * e).toFixed(1)}px, 0)`;
+              el.style.opacity = leave > 0.86 + hash(i, 9) * 0.12 ? '0' : '';
+              el.style.visibility = '';
+              return;
+            }
             // lock each letter's width once, so scrambling never moves a line
             if (!el.style.width) el.style.width = `${el.offsetWidth}px`;
             const real = el.dataset.c ?? '';
@@ -93,7 +137,7 @@ const StatementLetters = forwardRef<LettersHandle, { text: string; className?: s
           });
         },
       }),
-      [from],
+      [from, gather],
     );
 
     // a new width frees the letters to be measured again
