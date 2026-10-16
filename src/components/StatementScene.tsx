@@ -195,7 +195,7 @@ const VERT = /* glsl */ `
     float m4 = smoother((uBeat - 4.35) / 0.4);
     // as the lamps reach the cases, the points stream in from behind the reader
     // and fill the squares with a dither
-    float m5 = win(4.58, 4.97, seed);
+    float m5 = win(4.55, 4.93, seed);
     float m6 = 0.0;
 
     vec3 p = position;
@@ -254,7 +254,8 @@ const VERT = /* glsl */ `
     // the cases take over from the points, then the points take over from
     // the cases and go out into the sky
     // the cases take over from the points
-    vVis = 1.0 - smoother((uBeat - 4.985) / 0.04);
+    // (done before the story comes to rest on the cases)
+    vVis = 1.0 - smoother((uBeat - 4.93) / 0.05);
 
     // a letter keeps its true size on the world, as if printed on it, but
     // never fills the screen as it flies past
@@ -1516,8 +1517,8 @@ function Story() {
       const lu = lineMats.tiles.uniforms;
       // the lamps' squares light where the lamps are, then grow into the cases
       lu.uDraw.value = smootherJs((u.value - 4.72) / 0.06) * 1.5;
-      lu.uMorph.value = smootherJs((u.value - 4.78) / 0.12);
-      lu.uAlpha.value = 1 - smootherJs((u.value - 4.99) / 0.12);
+      lu.uMorph.value = smootherJs((u.value - 4.76) / 0.12);
+      lu.uAlpha.value = 1 - smootherJs((u.value - 4.9) / 0.07);
     }
 
     // where the light pours from: the world's middle while it shines, the
@@ -1527,7 +1528,7 @@ function Story() {
     const picAmt = 0.5 * smootherJs((b - 2.35) / 0.5) * (1 - smootherJs((b - 4.1) / 0.45));
     const lm = light.mat.uniforms;
     // a burst of light as the traces rise into the cases
-    const casesAmt = 0.7 * Math.exp(-Math.pow((b - 4.93) / 0.09, 2));
+    const casesAmt = 0.7 * Math.exp(-Math.pow((b - 4.9) / 0.04, 2)) * (1 - smootherJs((b - 4.95) / 0.03));
     lm.uAmt.value = worldAmt + picAmt + casesAmt;
     lm.uBeat.value = b;
     lm.uRaw.value = raw;
