@@ -280,7 +280,7 @@ const RAY_VERT = /* glsl */ `
     vec4 mv = mix(b, e, aCorner.x);
     mv.xy += vec2(-dir.y, dir.x) * aCorner.y * aRay.y * uRadius * (1.0 - 0.6 * aCorner.x) * (1.0 + uOpen);
     gl_Position = projectionMatrix * mv;
-    float lit = mix(smoothstep(-0.2, 0.7, dot(d, uLight)), 1.0, uOpen);
+    float lit = mix(0.3 + 0.7 * smoothstep(-0.2, 0.7, dot(d, uLight)), 1.0, uOpen);
     vA = uGlow * lit * (0.8 + 0.2 * sin(uTime * 1.1 + aRay.z * 9.0));
     vCorner = aCorner;
     vPhase = aRay.z;
@@ -749,7 +749,7 @@ function Story() {
       // an even spread over the sphere, each ray its own length and breath
       const y = 1 - 2 * rand(), rr = Math.sqrt(1 - y * y), th = rand() * Math.PI * 2;
       const d = [Math.cos(th) * rr, y, Math.sin(th) * rr];
-      const meta = [0.2 + Math.pow(rand(), 2) * 0.9, 0.01 + rand() * 0.02, rand()];
+      const meta = [0.45 + Math.pow(rand(), 1.5) * 1.1, 0.016 + rand() * 0.03, rand()];
       [[0, -1], [0, 1], [1, -1], [1, 1]].forEach((c, k) => {
         dir.set(d, (r * 4 + k) * 3);
         corner.set(c, (r * 4 + k) * 2);
@@ -915,7 +915,7 @@ function Story() {
     glow.uniforms.uGlow.value = settle * (0.9 + 0.1 * Math.sin(clock.current.time * 0.7));
     glow.uniforms.uCore.value = 0.4 * flare;
     glowMesh.current?.scale.setScalar(1 + 2.5 * open);
-    rayMat.uniforms.uGlow.value = settle * (1 + 1.2 * flare);
+    rayMat.uniforms.uGlow.value = settle * 2.4 * (1 + 0.8 * flare);
     rayMat.uniforms.uOpen.value = open;
     rayMat.uniforms.uTime.value = clock.current.time;
     rayMat.uniforms.uTurn.value = (1 - form) * 2.2 + clock.current.spin;
