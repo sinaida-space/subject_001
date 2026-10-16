@@ -27,7 +27,7 @@ const CROP = { x: 110, y: 18, size: 320 };
 const RAMP = ' .,:;-=+*%#@';
 const CELL = 8; // css px per character
 const LENS_MIN = 0.06; // lens radius at first touch, share of the block's height
-const LENS_MAX = 0.55; // and once it has grown
+const LENS_MAX = 0.42; // and once it has grown
 const GROW_TAU = 0.55; // seconds
 
 function bayer(x: number, y: number) {
@@ -86,6 +86,16 @@ function AsciiPortrait({ host }: { host: RefObject<HTMLElement> }) {
       if (!lum || lens < 0.005) return;
       const r = lens * h;
       const px = ptr.x, py = ptr.y;
+      // the lens never covers a case: it shows only around them
+      const host = wrap.getBoundingClientRect();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      wrap.querySelectorAll('[data-room-tile]').forEach((t) => {
+        const b = t.getBoundingClientRect();
+        ctx.rect(b.left - host.left - 6, b.top - host.top - 6, b.width + 12, b.height + 12);
+      });
+      ctx.clip('evenodd');
       // the lens is dark inside, so the face reads over a case too
       ctx.fillStyle = 'rgba(10, 10, 10, 0.92)';
       ctx.beginPath();
@@ -110,6 +120,7 @@ function AsciiPortrait({ host }: { host: RefObject<HTMLElement> }) {
         }
       }
       ctx.globalAlpha = 1;
+      ctx.restore();
     };
 
     const tick = (now: number) => {
@@ -135,9 +146,11 @@ function AsciiPortrait({ host }: { host: RefObject<HTMLElement> }) {
       const r = wrap.getBoundingClientRect();
       ptr.x = e.clientX - r.left;
       ptr.y = e.clientY - r.top;
-      // on a case the lens closes and the case shows its own colour
+      // on a case the lens closes and the case shows its own colour; in the
+      // room it waits until the cases stand
       const onCase = (e.target as Element | null)?.closest?.('[data-room-tile]');
-      if (onCase) target = 0;
+      const settling = roomBus.beats > 1 && roomBus.beat < 4.995;
+      if (onCase || settling) target = 0;
       else {
         if (target === 0 && lens < 0.01) lens = LENS_MIN;
         target = LENS_MAX;
