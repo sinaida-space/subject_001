@@ -26,6 +26,12 @@ const CLOSING = [
 ];
 
 const BLOCKS = [LEDE, ...PARAGRAPHS, ...CLOSING];
+// in the room paragraph 1 fills the screen in three short parts
+const ACCENT_PARTS = [
+  'Every language I learned well enough to be fluent in still had a territorial border around it.',
+  'A body moving in a room has never needed that permission, and neither has light or sound. And no room makes sense if there is nobody in it.',
+  'What I want out of a piece is a shared memory, something a group of strangers can carry out of a space together, having arrived at it without a common vocabulary.',
+];
 // the lead and the closing read larger; in the room they keep the text column
 const ROOM_LEAD_CLASS = 'font-mono text-[clamp(22px,2.2vw,30px)] leading-[1.3] text-foreground';
 // paragraph 1 fills the screen as it comes out of the opening world
@@ -73,20 +79,22 @@ const Statement = () => {
             bodyClass={BODY_CLASS}
             leadClass={ROOM_LEAD_CLASS}
             accentClass={ROOM_ACCENT_CLASS}
+            accentParts={ACCENT_PARTS}
+            accentMark="shared memory"
             finale={<StatementCases projects={works} portrait={hover} />}
           />
         ) : (
           <>
-            <p className={`${LEAD_CLASS} mb-16`}>
-              {LEDE}
-            </p>
-            <div className="space-y-8 mb-12 md:ml-[calc(100%*5/12)]">
-              {[...PARAGRAPHS, ...CLOSING].map((paragraph) => (
-                <p key={paragraph.slice(0, 24)} className={BODY_CLASS}>
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+              <p className={`${LEAD_CLASS} mb-16`}>
+                {LEDE}
+              </p>
+              <div className="space-y-8 mb-12 md:ml-[calc(100%*5/12)]">
+                {[...PARAGRAPHS, ...CLOSING].map((paragraph) => (
+                  <p key={paragraph.slice(0, 24)} className={BODY_CLASS}>
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
           </>
         )}
 
@@ -98,24 +106,29 @@ const Statement = () => {
           </section>
         )}
 
-        {/* Both endings of the page sit in one row: where to go next, and the
-            record to take away. Same clinical-label treatment, so neither reads
-            as the primary action over the other. */}
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-          <Link
-            to="/collaborate"
-            className="clinical-label text-primary-legible hover:text-accent transition-colors inline-block"
-          >
-            Work with me →
-          </Link>
-          <a
-            href="/files/sinaida-krivchenko-cv.pdf"
-            download
-            className="clinical-label text-primary-legible hover:text-accent transition-colors inline-block"
-          >
-            Artist CV (PDF) ↓
-          </a>
-        </div>
+        {/* in the room the cases carry the two ways on themselves */}
+        {!interactive && (
+          <>
+          {/* Both endings of the page sit in one row: where to go next, and the
+              record to take away. Same clinical-label treatment, so neither reads
+              as the primary action over the other. */}
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <Link
+              to="/collaborate"
+              className="clinical-label text-primary-legible hover:text-accent transition-colors inline-block"
+            >
+              Work with me →
+            </Link>
+            <a
+              href="/files/sinaida-krivchenko-cv.pdf"
+              download
+              className="clinical-label text-primary-legible hover:text-accent transition-colors inline-block"
+            >
+              Artist CV (PDF) ↓
+            </a>
+          </div>
+          </>
+        )}
       </main>
       <ContactChannel question="Thoughts, ideas, or a shared memory to keep or to make?" />
       <Footer />

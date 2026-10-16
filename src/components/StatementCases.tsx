@@ -1,13 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import DitherReveal from '@/components/DitherReveal';
 import { DitherHeading, H2_CLASS } from '@/components/PageParts';
 import type { Project } from '@/data/projects';
 
-// The Statement's cases, with her portrait among them. The portrait is not
-// drawn at first: its square stays dark until a mouse rests on it, and then a
-// lens opens and grows, and inside it her face appears in characters. Mouse
-// only; on touch the square is left out.
+// The Statement's cases, with her portrait hidden among them. Nothing shows it
+// at first: when the mouse rests anywhere in the block outside a case, a lens
+// opens and grows, and inside it her face appears in characters, over the
+// cases if it grows that far. On a case the lens closes and the case's own
+// colour takes over. Mouse only; on touch there is no portrait. Below, the two
+// ways on: work together, or the CV.
 
 const KIND_LABEL: Record<string, string> = {
   stage: 'Stage',
@@ -23,8 +25,8 @@ const PHOTO = '/sinaida-photo-600.jpg';
 const CROP = { x: 110, y: 18, size: 320 };
 const RAMP = ' .,:;-=+*%#@';
 const CELL = 8; // css px per character
-const LENS_MIN = 0.12; // lens radius at first touch, share of the square
-const LENS_MAX = 0.95; // and once it has grown
+const LENS_MIN = 0.06; // lens radius at first touch, share of the block's height
+const LENS_MAX = 0.55; // and once it has grown
 const GROW_TAU = 0.55; // seconds
 
 function bayer(x: number, y: number) {
@@ -32,16 +34,15 @@ function bayer(x: number, y: number) {
   return (m[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
 }
 
-function AsciiPortrait() {
-  const wrapRef = useRef<HTMLDivElement>(null);
+function AsciiPortrait({ host }: { host: RefObject<HTMLElement> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const wrap = wrapRef.current, canvas = canvasRef.current;
+    const wrap = host.current, canvas = canvasRef.current;
     if (!wrap || !canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let cols = 0, rows = 0, size = 0;
+    let cols = 0, rows = 0, w = 0, h = 0, side = 0, ox = 0, oy = 0;
     let lum: Float32Array | null = null;
     let raf = 0, last = 0;
     let lens = 0, target = 0;
@@ -51,12 +52,17 @@ function AsciiPortrait() {
     img.src = PHOTO;
 
     const sample = () => {
-      size = wrap.clientWidth;
+      w = wrap.clientWidth;
+      h = wrap.clientHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(size * dpr);
-      canvas.height = Math.round(size * dpr);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cols = Math.floor(size / CELL);
+      // the face, a square as tall as the block, in its middle
+      side = h;
+      ox = (w - side) / 2;
+      oy = 0;
+      cols = Math.floor(side / CELL);
       rows = cols;
       if (!img.complete || !img.naturalWidth) return;
       const tmp = document.createElement('canvas');
@@ -75,17 +81,22 @@ function AsciiPortrait() {
     };
 
     const draw = () => {
-      ctx.clearRect(0, 0, size, size);
+      ctx.clearRect(0, 0, w, h);
       if (!lum || lens < 0.005) return;
-      const r = lens * size;
+      const r = lens * h;
+      const px = ptr.x, py = ptr.y;
+      // the lens is dark inside, so the face reads over a case too
+      ctx.fillStyle = 'rgba(10, 10, 10, 0.92)';
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
       ctx.font = `${CELL + 2}px 'Geist Pixel', monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#f2efe9';
-      const px = ptr.x * size, py = ptr.y * size;
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          const cx = (x + 0.5) * CELL, cy = (y + 0.5) * CELL;
+          const cx = ox + (x + 0.5) * CELL, cy = oy + (y + 0.5) * CELL;
           const dist = Math.hypot(cx - px, cy - py) / r;
           if (dist > 1) continue;
           // the lens edge is a band of whole characters thinning out, never a blur
@@ -121,10 +132,15 @@ function AsciiPortrait() {
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       const r = wrap.getBoundingClientRect();
-      ptr.x = (e.clientX - r.left) / r.width;
-      ptr.y = (e.clientY - r.top) / r.height;
-      if (target === 0) lens = LENS_MIN;
-      target = LENS_MAX;
+      ptr.x = e.clientX - r.left;
+      ptr.y = e.clientY - r.top;
+      // on a case the lens closes and the case shows its own colour
+      const onCase = (e.target as Element | null)?.closest?.('[data-room-tile]');
+      if (onCase) target = 0;
+      else {
+        if (target === 0 && lens < 0.01) lens = LENS_MIN;
+        target = LENS_MAX;
+      }
       if (!raf) draw();
       kick();
     };
@@ -151,45 +167,50 @@ function AsciiPortrait() {
       wrap.removeEventListener('pointermove', move);
       wrap.removeEventListener('pointerleave', leave);
     };
-  }, []);
+  }, [host]);
 
-  return (
-    <div ref={wrapRef} className="relative aspect-square cursor-crosshair" data-room-tile>
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
-      <span className="sr-only">Portrait of Sinaida Krivchenko in characters, revealed under the mouse</span>
-    </div>
-  );
+  return <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-10 h-full w-full" aria-hidden="true" />;
 }
 
 export default function StatementCases({ projects, portrait }: { projects: Project[]; portrait: boolean }) {
-  // the portrait stands between the first case and the others
-  const cells: (Project | 'portrait')[] = portrait ? [projects[0], 'portrait', ...projects.slice(1)] : projects;
+  const hostRef = useRef<HTMLElement>(null);
   return (
-    <section className="mt-28 mb-16" data-room-cases>
+    <section ref={hostRef} className="relative mt-28 mb-16" data-room-cases>
+      {portrait && <AsciiPortrait host={hostRef} />}
       <DitherHeading className={`${H2_CLASS} mb-10`}>Selected cases</DitherHeading>
-      <ul className={`grid grid-cols-1 gap-x-6 gap-y-10 ${portrait ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
-        {cells.map((cell) =>
-          cell === 'portrait' ? (
-            <li key="portrait">
-              <AsciiPortrait />
-            </li>
-          ) : (
-            <li key={cell.id}>
-              <Link to={`/work/${cell.id}`} className="group block">
-                <div data-room-tile>
-                  {cell.image && <DitherReveal src={cell.image} alt={`${cell.title}, project still`} aspect={1} touch={false} />}
-                </div>
-                <h3 className="mt-4 font-display text-[clamp(20px,1.6vw,28px)] uppercase text-foreground transition-colors group-hover:text-accent">
-                  {cell.title}
-                </h3>
-                <p className="mt-1 font-mono text-[16px] text-foreground/60">
-                  {KIND_LABEL[cell.kind]} · {cell.short ?? cell.tagline}
-                </p>
-              </Link>
-            </li>
-          ),
-        )}
+      <ul className="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-3" style={{ maxWidth: 'calc((100vh - 400px) * 3 + 80px)' }}>
+        {projects.map((p) => (
+          <li key={p.id}>
+            <Link to={`/work/${p.id}`} className="group block">
+              <div data-room-tile>
+                {p.image && <DitherReveal src={p.image} alt={`${p.title}, project still`} aspect={1} touch={false} />}
+              </div>
+              <h3 className="mt-4 font-display text-[clamp(20px,1.6vw,28px)] uppercase text-foreground transition-colors group-hover:text-accent">
+                {p.title}
+              </h3>
+              <p className="mt-1 font-mono text-[16px] text-foreground/60">
+                {KIND_LABEL[p.kind]} · {p.short ?? p.tagline}
+              </p>
+            </Link>
+          </li>
+        ))}
       </ul>
+      {/* the two ways on, large enough to be the next step */}
+      <div className="relative z-20 mt-12 flex flex-wrap gap-4">
+        <Link
+          to="/collaborate"
+          className="border border-primary px-6 py-4 font-display text-[clamp(20px,1.8vw,30px)] uppercase text-primary-legible transition-colors hover:bg-primary hover:text-background"
+        >
+          Work with me →
+        </Link>
+        <a
+          href="/files/sinaida-krivchenko-cv.pdf"
+          download
+          className="border border-foreground/40 px-6 py-4 font-display text-[clamp(20px,1.8vw,30px)] uppercase text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+        >
+          Artist CV (PDF) ↓
+        </a>
+      </div>
     </section>
   );
 }

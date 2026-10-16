@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import StatementLetters, { type LettersHandle } from '@/components/StatementLetters';
 import StatementScene from '@/components/StatementScene';
 import { roomBus, type Box } from '@/lib/roomBus';
 
@@ -10,30 +11,32 @@ import { roomBus, type Box } from '@/lib/roomBus';
 // The story runs in beats, and each beat holds still for a while before the
 // scene moves on, so a paragraph can be read in peace:
 //
-//   0  the title in stars          3  paragraph 2, neuron and circuit
-//   1  the lead, the world         4  the synapse, no text
-//   2  paragraph 1, full screen    5  the closing paragraph, written by the network
-//                                  6  the cases, built from the same points
+//   0  the title in stars, already coming apart on the first scroll
+//   1  the lead, the world written in light
+//   2  paragraph 1, grown out of the opening world over the whole screen
+//   3  paragraph 2, the neuron forming below
+//   4  the closing paragraph, the neuron reaching the circuit
+//   5  the cases, built from the same points
+//   6  everything scatters back into the sky, towards the contact
 //
-// Paragraph 1 comes out of the opening world as large type over the whole
-// screen. The closing paragraph appears only once the scene has gathered its
-// points into the same lines, and leaves the same way, into the cases.
+// Paragraphs after the lead come and go the digital way (StatementLetters):
+// they resolve out of random characters and fall apart into a dither.
 
 const DEPTH = 420; // px of CSS travel between two paragraphs
 const PERSPECTIVE = 900;
 // the beat each paragraph stands on
-const SLOTS = [1, 2, 3, 5];
+const SLOTS = [1, 2, 3, 4];
 // the paragraph that fills the screen
 const ACCENT = 1;
 const BEATS = 6;
-const CASES = 6;
+const CASES = 5;
 // vh of scroll per beat
 const BEAT_VH = 210;
 // share of each beat that holds still: the paragraph stands, the scene rests;
 // the rest of the beat is the move to the next one
 const HOLD = 0.55;
-// the title only needs a moment: the first scroll already starts the move
-const TITLE_HOLD = 0.08;
+// the title does not wait: the first scroll already starts the move
+const TITLE_HOLD = 0;
 // where the world stands on screen; paragraph 1 grows out of it
 const WORLD_ORIGIN = '74% 52%';
 
@@ -45,8 +48,25 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 function story(raw: number) {
   const k = Math.floor(raw);
   if (k >= BEATS) return BEATS;
-  const hold = k === 0 ? TITLE_HOLD : HOLD;
+  // the last move, into the sky, has nothing to hold
+  const hold = k === 0 ? TITLE_HOLD : k === BEATS - 1 ? HOLD * 0.6 : HOLD;
   return k + smooth(clamp((raw - k - hold) / (1 - hold)));
+}
+
+/** paragraph 1 in its parts, all driven as one */
+function AccentParts({ parts, className, mark, refs }: { parts: string[]; className: string; mark?: string; refs: (h: LettersHandle | null) => void }) {
+  const each = useRef<(LettersHandle | null)[]>([]);
+  useEffect(() => {
+    refs({ set: (enter, leave) => each.current.forEach((h, k) => h?.set(enter, clamp(leave * 1.3 - k * 0.15))) });
+    return () => refs(null);
+  }, [refs]);
+  return (
+    <div className="space-y-[0.7em]">
+      {parts.map((t, k) => (
+        <StatementLetters key={k} ref={(h) => (each.current[k] = h)} text={t} className={className} mark={mark} decode={false} />
+      ))}
+    </div>
+  );
 }
 
 const boxOf = (el: Element, origin: DOMRect): Box => {
@@ -59,6 +79,8 @@ export default function StatementRoom({
   bodyClass,
   leadClass,
   accentClass,
+  accentParts,
+  accentMark,
   finale,
 }: {
   blocks: string[];
@@ -67,6 +89,10 @@ export default function StatementRoom({
   leadClass?: string;
   /** class for the paragraph that fills the screen */
   accentClass?: string;
+  /** paragraph 1 in short parts, as it shows on the whole screen */
+  accentParts?: string[];
+  /** a phrase in paragraph 1 that glints */
+  accentMark?: string;
   /** what the closing paragraph turns into: the cases */
   finale?: ReactNode;
 }) {
@@ -75,6 +101,7 @@ export default function StatementRoom({
   const stageRef = useRef<HTMLDivElement>(null);
   const finaleRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const letterRefs = useRef<(LettersHandle | null)[]>([]);
   const last = blocks.length - 1;
 
   useEffect(() => {
@@ -84,36 +111,25 @@ export default function StatementRoom({
     return () => mq.removeEventListener('change', on);
   }, []);
 
-  // where the last paragraph and the cases stand, for the scene to draw them in points
+  // where the cases stand, for the scene to draw them in points
   useEffect(() => {
     if (!wide) return;
     const measure = () => {
       const stage = stageRef.current;
-      const p = nodeRefs.current[last]?.querySelector('p');
       const track = trackRef.current;
-      if (!stage || !p || !track) return;
+      if (!stage || !track) return;
       // measured as if stuck: the stage is the screen
       const origin = stage.getBoundingClientRect();
-      const cs = getComputedStyle(p);
-      const b = boxOf(p, origin);
-      roomBus.finalBox = {
-        x: b.x,
-        y: b.y,
-        width: p.clientWidth,
-        font: `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,
-        lineHeight: parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3,
-        letterSpacing: cs.letterSpacing,
-        text: blocks[last],
-      };
       roomBus.tiles = finaleRef.current ? [...finaleRef.current.querySelectorAll('[data-room-tile]')].map((el) => boxOf(el, origin)) : [];
       // the star title sits just under the Back link, where the page begins
       roomBus.titleY = track.getBoundingClientRect().top + window.scrollY + 20;
+      roomBus.ready = true;
       roomBus.emit();
     };
     document.fonts.ready.then(measure);
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [wide, blocks, last]);
+  }, [wide]);
 
   useEffect(() => {
     if (!wide) return;
@@ -124,8 +140,10 @@ export default function StatementRoom({
       const track = trackRef.current;
       if (!track) return;
       const r = track.getBoundingClientRect();
-      const span = Math.max(1, r.height - window.innerHeight);
-      const raw = clamp(-r.top / span) * (BEATS + HOLD);
+      // the story starts with the page's first scroll, not when the room
+      // reaches the top: the title comes apart as the Back link leaves
+      const end = Math.max(1, r.bottom + window.scrollY - window.innerHeight);
+      const raw = clamp(window.scrollY / end) * BEATS;
       const beat = story(raw);
       const visible = r.top < window.innerHeight && r.bottom > 0;
       if (raw !== roomBus.raw || visible !== roomBus.visible) {
@@ -137,35 +155,38 @@ export default function StatementRoom({
       nodeRefs.current.forEach((el, i) => {
         if (!el) return;
         const slot = SLOTS[i] ?? i + 1;
-        // d: 0 in focus, negative still ahead, positive already passed
-        const d = (beat - slot) * DEPTH;
-        let o: number;
-        if (i === ACCENT) {
-          // out of the opening world: it grows from the world's place to the
-          // whole screen as the world unrolls, then flies past
-          const grow = smooth(clamp((beat - (slot - 0.55)) / 0.5));
-          const past = clamp((beat - slot) / 0.35);
-          o = Math.min(grow, 1 - past);
-          const s = 0.18 + 0.82 * grow + 0.25 * past;
-          el.style.transform = `scale(${s.toFixed(4)})`;
-        } else if (i === last) {
-          // written by the network, and gone again into the cases
-          o = clamp((beat - (slot - 0.08)) / 0.07) * (1 - clamp((beat - slot - 0.02) / 0.06));
-          el.style.transform = 'none';
-        } else {
+        let o = 1;
+        if (i === 0) {
+          // the lead flies in and past, d: 0 in focus, negative ahead, positive passed
+          const d = (beat - slot) * DEPTH;
           const ahead = clamp(1 + d / (DEPTH * 0.6));
           const behind = clamp(1 - d / (DEPTH * 0.25));
           o = d < 0 ? ahead : behind;
           // a passed paragraph drifts past slowly, so it never swells over the screen
           el.style.transform = `translate3d(0, 0, ${(d > 0 ? d * 0.4 : d).toFixed(1)}px)`;
+        } else {
+          const leave = clamp((beat - slot - 0.05) / 0.4);
+          let enter = 1;
+          if (i === ACCENT) {
+            // out of the opening world: it grows from the world's place to the whole screen
+            const grow = smooth(clamp((beat - (slot - 0.55)) / 0.5));
+            el.style.transform = `scale(${(0.18 + 0.82 * grow).toFixed(4)})`;
+            o = beat < slot ? grow : 1;
+          } else {
+            enter = clamp((beat - (slot - 0.48)) / 0.42);
+            o = enter > 0 ? 1 : 0;
+          }
+          if (leave >= 1) o = 0;
+          letterRefs.current[i]?.set(enter, leave);
         }
         el.style.opacity = o.toFixed(3);
         el.style.visibility = o < 0.02 ? 'hidden' : 'visible';
       });
       const fin = finaleRef.current;
       if (fin) {
-        // the cases stand where the points have drawn them
-        const o = clamp((beat - (CASES - 0.14)) / 0.1);
+        // the cases stand where the points have drawn them, and give way to
+        // the points again as everything scatters
+        const o = clamp((beat - (CASES - 0.14)) / 0.1) * (1 - clamp((beat - CASES - 0.04) / 0.12));
         fin.style.opacity = o.toFixed(3);
         fin.style.visibility = o < 0.02 ? 'hidden' : 'visible';
       }
@@ -199,7 +220,7 @@ export default function StatementRoom({
   }
 
   return (
-    <div ref={trackRef} className="relative" style={{ height: `${(BEATS + HOLD) * BEAT_VH + 100}vh` }}>
+    <div ref={trackRef} className="relative" style={{ height: `${BEATS * BEAT_VH + 100}vh` }}>
       <StatementScene />
       {/* the stage is the whole screen wide, out of the page's column */}
       <div
@@ -214,9 +235,13 @@ export default function StatementRoom({
                 key={b.slice(0, 24)}
                 ref={(el) => (nodeRefs.current[i] = el)}
                 className="absolute will-change-transform"
-                style={{ left: '1.5rem', top: '24%', width: 'min(48vw, 34rem)', opacity: 0 }}
+                style={{ left: '1.5rem', top: i === 0 ? '24%' : '15%', width: 'min(48vw, 34rem)', opacity: 0 }}
               >
-                <p className={(i === 0 || i === last) && leadClass ? leadClass : bodyClass}>{b}</p>
+                {i === 0 ? (
+                  <p className={leadClass ?? bodyClass}>{b}</p>
+                ) : (
+                  <StatementLetters ref={(h) => (letterRefs.current[i] = h)} text={b} className={i === last && leadClass ? leadClass : bodyClass} />
+                )}
               </div>
             ),
           )}
@@ -229,7 +254,12 @@ export default function StatementRoom({
           className="absolute inset-0 flex items-center will-change-transform"
           style={{ opacity: 0, transformOrigin: WORLD_ORIGIN, padding: '0 6vw' }}
         >
-          <p className={accentClass ?? bodyClass}>{blocks[ACCENT]}</p>
+          <AccentParts
+            parts={accentParts ?? [blocks[ACCENT]]}
+            className={accentClass ?? bodyClass}
+            mark={accentMark}
+            refs={(h) => (letterRefs.current[ACCENT] = h)}
+          />
         </div>
       </div>
     </div>
