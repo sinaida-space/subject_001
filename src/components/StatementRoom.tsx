@@ -13,9 +13,9 @@ import { roomBus, type Box } from '@/lib/roomBus';
 //
 //   0  the title in stars, already coming apart on the first scroll
 //   1  the lead, the world written in light
-//   2  paragraph 1, grown out of the opening world over the whole screen
+//   2  paragraph 1 over the whole screen, out of the world's light
 //   3  paragraph 2, the neuron forming below
-//   4  the closing paragraph, the neuron reaching the circuit
+//   4  the closing paragraph in the middle, the neuron reaching the circuit
 //   5  the cases, built from the same points
 //   6  everything scatters back into the sky, towards the contact
 //
@@ -37,8 +37,6 @@ const BEAT_VH = 210;
 const HOLD = 0.55;
 // the title does not wait: the first scroll already starts the move
 const TITLE_HOLD = 0;
-// where the world stands on screen; paragraph 1 grows out of it
-const WORLD_ORIGIN = '74% 52%';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (x: number) => x * x * (3 - 2 * x);
@@ -63,7 +61,7 @@ function AccentParts({ parts, className, mark, refs }: { parts: string[]; classN
   return (
     <div className="space-y-[0.7em]">
       {parts.map((t, k) => (
-        <StatementLetters key={k} ref={(h) => (each.current[k] = h)} text={t} className={className} mark={mark} decode={false} />
+        <StatementLetters key={k} ref={(h) => (each.current[k] = h)} text={t} className={className} mark={mark} from="light" />
       ))}
     </div>
   );
@@ -79,6 +77,7 @@ export default function StatementRoom({
   bodyClass,
   leadClass,
   accentClass,
+  closingClass,
   accentParts,
   accentMark,
   finale,
@@ -89,6 +88,8 @@ export default function StatementRoom({
   leadClass?: string;
   /** class for the paragraph that fills the screen */
   accentClass?: string;
+  /** class for the closing paragraph, centred as the statement's highlight */
+  closingClass?: string;
   /** paragraph 1 in short parts, as it shows on the whole screen */
   accentParts?: string[];
   /** a phrase in paragraph 1 that glints */
@@ -168,10 +169,9 @@ export default function StatementRoom({
           const leave = clamp((beat - slot - 0.05) / 0.4);
           let enter = 1;
           if (i === ACCENT) {
-            // out of the opening world: it grows from the world's place to the whole screen
-            const grow = smooth(clamp((beat - (slot - 0.55)) / 0.5));
-            el.style.transform = `scale(${(0.18 + 0.82 * grow).toFixed(4)})`;
-            o = beat < slot ? grow : 1;
+            // out of the world's light, as the reader comes through it
+            enter = clamp((beat - (slot - 0.45)) / 0.42);
+            o = enter > 0 ? 1 : 0;
           } else {
             enter = clamp((beat - (slot - 0.48)) / 0.42);
             o = enter > 0 ? 1 : 0;
@@ -235,12 +235,20 @@ export default function StatementRoom({
                 key={b.slice(0, 24)}
                 ref={(el) => (nodeRefs.current[i] = el)}
                 className="absolute will-change-transform"
-                style={{ left: '1.5rem', top: i === 0 ? '24%' : '15%', width: 'min(48vw, 34rem)', opacity: 0 }}
+                style={
+                  i === last
+                    ? { left: 0, right: 0, top: '11%', margin: '0 auto', width: 'min(70vw, 52rem)', opacity: 0 }
+                    : { left: '1.5rem', top: i === 0 ? '24%' : '15%', width: 'min(48vw, 34rem)', opacity: 0 }
+                }
               >
                 {i === 0 ? (
                   <p className={leadClass ?? bodyClass}>{b}</p>
                 ) : (
-                  <StatementLetters ref={(h) => (letterRefs.current[i] = h)} text={b} className={i === last && leadClass ? leadClass : bodyClass} />
+                  <StatementLetters
+                    ref={(h) => (letterRefs.current[i] = h)}
+                    text={b}
+                    className={i === last ? closingClass ?? leadClass ?? bodyClass : bodyClass}
+                  />
                 )}
               </div>
             ),
@@ -251,8 +259,8 @@ export default function StatementRoom({
         </div>
         <div
           ref={(el) => (nodeRefs.current[ACCENT] = el)}
-          className="absolute inset-0 flex items-center will-change-transform"
-          style={{ opacity: 0, transformOrigin: WORLD_ORIGIN, padding: '0 6vw' }}
+          className="absolute inset-0 flex items-center"
+          style={{ opacity: 0, padding: '0 6vw' }}
         >
           <AccentParts
             parts={accentParts ?? [blocks[ACCENT]]}

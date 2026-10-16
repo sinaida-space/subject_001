@@ -8,8 +8,8 @@ import type { Project } from '@/data/projects';
 // at first: when the mouse rests anywhere in the block outside a case, a lens
 // opens and grows, and inside it her face appears in characters, over the
 // cases if it grows that far. On a case the lens closes and the case's own
-// colour takes over. Mouse only; on touch there is no portrait. Below, the two
-// ways on: work together, or the CV.
+// colour takes over. Mouse only; on touch there is no portrait. On the
+// heading's line, the two ways on: work together, or the CV.
 
 const KIND_LABEL: Record<string, string> = {
   stage: 'Stage',
@@ -175,10 +175,30 @@ function AsciiPortrait({ host }: { host: RefObject<HTMLElement> }) {
 export default function StatementCases({ projects, portrait }: { projects: Project[]; portrait: boolean }) {
   const hostRef = useRef<HTMLElement>(null);
   return (
-    <section ref={hostRef} className="relative mt-28 mb-16" data-room-cases>
+    // as wide as three squares that fit the screen's height, so the heading,
+    // the buttons and the cases share one edge on the left and one on the right
+    <section ref={hostRef} className="relative mt-28 mb-16" style={{ maxWidth: 'calc((100vh - 380px) * 3 + 80px)' }} data-room-cases>
       {portrait && <AsciiPortrait host={hostRef} />}
-      <DitherHeading className={`${H2_CLASS} mb-10`}>Selected cases</DitherHeading>
-      <ul className="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-3" style={{ maxWidth: 'calc((100vh - 400px) * 3 + 80px)' }}>
+      <div className="relative z-20 mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+        <DitherHeading className={H2_CLASS}>Selected cases</DitherHeading>
+        {/* the two ways on, on the heading's line */}
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/collaborate"
+            className="border border-primary px-5 py-3 font-display text-[clamp(16px,1.3vw,22px)] uppercase text-primary-legible transition-colors hover:bg-primary hover:text-background"
+          >
+            Work with me →
+          </Link>
+          <a
+            href="/files/sinaida-krivchenko-cv.pdf"
+            download
+            className="border border-foreground/40 px-5 py-3 font-display text-[clamp(16px,1.3vw,22px)] uppercase text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+          >
+            Artist CV (PDF) ↓
+          </a>
+        </div>
+      </div>
+      <ul className="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-3">
         {projects.map((p) => (
           <li key={p.id}>
             <Link to={`/work/${p.id}`} className="group block">
@@ -195,22 +215,6 @@ export default function StatementCases({ projects, portrait }: { projects: Proje
           </li>
         ))}
       </ul>
-      {/* the two ways on, large enough to be the next step */}
-      <div className="relative z-20 mt-12 flex flex-wrap gap-4">
-        <Link
-          to="/collaborate"
-          className="border border-primary px-6 py-4 font-display text-[clamp(20px,1.8vw,30px)] uppercase text-primary-legible transition-colors hover:bg-primary hover:text-background"
-        >
-          Work with me →
-        </Link>
-        <a
-          href="/files/sinaida-krivchenko-cv.pdf"
-          download
-          className="border border-foreground/40 px-6 py-4 font-display text-[clamp(20px,1.8vw,30px)] uppercase text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
-        >
-          Artist CV (PDF) ↓
-        </a>
-      </div>
     </section>
   );
 }

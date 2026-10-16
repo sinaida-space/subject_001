@@ -4,7 +4,9 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, type CSSPr
 // the digital way, as a pure function of scroll:
 //
 //   in   each letter shows a random character first and resolves to its own,
-//        left to right, the way a signal locks on
+//        left to right, the way a signal locks on; or (`from="light"`) each
+//        letter condenses out of light, white-hot first and cooling to its
+//        colour, the nearest to the middle of the screen first
 //   out  the letters fall apart: each drops and drifts a little, and goes out
 //        at its own threshold, so the paragraph thins like a dither
 //
@@ -23,9 +25,11 @@ function hash(i: number, k: number) {
   return s - Math.floor(s);
 }
 
-const StatementLetters = forwardRef<LettersHandle, { text: string; className?: string; mark?: string; decode?: boolean }>(
-  function StatementLetters({ text, className, mark, decode = true }, ref) {
+const StatementLetters = forwardRef<LettersHandle, { text: string; className?: string; mark?: string; from?: 'code' | 'light' }>(
+  function StatementLetters({ text, className, mark, from = 'code' }, ref) {
     const spans = useRef<HTMLSpanElement[]>([]);
+    // for light: each letter's moment, from its distance to the screen's middle
+    const order = useRef<number[] | null>(null);
     const state = useRef({ enter: -1, leave: -1 });
 
     // words keep together, so lines break where the plain text would
@@ -49,6 +53,14 @@ const StatementLetters = forwardRef<LettersHandle, { text: string; className?: s
           st.enter = enter;
           st.leave = leave;
           const n = spans.current.length;
+          const decode = from === 'code';
+          if (!decode && enter > 0 && !order.current) {
+            const cx = window.innerWidth / 2, cy = window.innerHeight / 2, far = Math.hypot(cx, cy);
+            order.current = spans.current.map((el, i) => {
+              const r = el.getBoundingClientRect();
+              return 0.6 * (Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy) / far) + 0.25 * hash(i, 11);
+            });
+          }
           spans.current.forEach((el, i) => {
             if (!el) return;
             // lock each letter's width once, so scrambling never moves a line
@@ -60,6 +72,13 @@ const StatementLetters = forwardRef<LettersHandle, { text: string; className?: s
             const shown = !decode || front >= 0.25 || waiting ? real : GLYPHS[Math.floor(hash(i, Math.floor(enter * 40)) * GLYPHS.length)];
             if (el.textContent !== shown) el.textContent = shown;
             el.style.visibility = waiting ? 'hidden' : '';
+            if (!decode) {
+              // out of light: invisible, then white-hot with a halo, then its own colour
+              const l = order.current ? Math.min(1, Math.max(0, (enter - order.current[i]) / 0.18)) : 1;
+              el.style.visibility = l <= 0 ? 'hidden' : '';
+              el.style.color = l < 1 ? `rgb(255, 250, 242)` : '';
+              el.style.textShadow = l < 1 ? `0 0 ${(2 + 10 * (1 - l)).toFixed(1)}px rgba(255, 248, 236, ${(0.9 * (1 - l)).toFixed(2)})` : '';
+            }
             // out: each letter goes at its own threshold
             const gone = leave > 0 && leave > hash(i, 3) * 0.8;
             const fall = leave > 0 ? leave * (0.4 + hash(i, 5)) : 0;
@@ -68,12 +87,15 @@ const StatementLetters = forwardRef<LettersHandle, { text: string; className?: s
           });
         },
       }),
-      [decode],
+      [from],
     );
 
     // a new width frees the letters to be measured again
     useEffect(() => {
-      const free = () => spans.current.forEach((el) => el && (el.style.width = ''));
+      const free = () => {
+        spans.current.forEach((el) => el && (el.style.width = ''));
+        order.current = null;
+      };
       window.addEventListener('resize', free);
       return () => window.removeEventListener('resize', free);
     }, []);

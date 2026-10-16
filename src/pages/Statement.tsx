@@ -35,6 +35,8 @@ const ACCENT_PARTS = [
 // the lead and the closing read larger; in the room they keep the text column
 const ROOM_LEAD_CLASS = 'font-mono text-[clamp(22px,2.2vw,30px)] leading-[1.3] text-foreground';
 // paragraph 1 fills the screen as it comes out of the opening world
+// the closing paragraph is the statement's highlight, centred
+const ROOM_CLOSING_CLASS = 'font-mono text-center text-[clamp(24px,2.3vw,36px)] leading-[1.32] text-foreground';
 const ROOM_ACCENT_CLASS = 'font-display text-[clamp(28px,3.1vw,52px)] leading-[1.12] tracking-[-0.01em] text-foreground';
 
 const Statement = () => {
@@ -79,6 +81,7 @@ const Statement = () => {
             bodyClass={BODY_CLASS}
             leadClass={ROOM_LEAD_CLASS}
             accentClass={ROOM_ACCENT_CLASS}
+            closingClass={ROOM_CLOSING_CLASS}
             accentParts={ACCENT_PARTS}
             accentMark="shared memory"
             finale={<StatementCases projects={works} portrait={hover} />}
