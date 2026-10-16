@@ -33,9 +33,9 @@ const CASES = 5;
 // vh of scroll per beat
 const BEAT_VH = 210;
 // how long the move from each beat to the next lasts, in beats: the title
-// goes quickly, and the cases hold, then scatter fast, so the page never
-// stands on an empty sky
-const WEIGHTS = [0.7, 1, 1, 1, 1, 0.6];
+// goes quickly; the story ends standing on the cases, which then scroll away
+// with the page into the contact, so there is never an empty sky
+const WEIGHTS = [0.7, 1, 1, 1, 1, 0.45];
 const TOTAL = WEIGHTS.reduce((a, b) => a + b, 0);
 /** scroll progress 0..1 to beats, each beat as long as its weight */
 function beatsOf(f: number) {
@@ -62,7 +62,7 @@ function story(raw: number) {
   const k = Math.floor(raw);
   if (k >= BEATS) return BEATS;
   // the last move, into the sky, has nothing to hold
-  const hold = k === 0 ? TITLE_HOLD : k === BEATS - 1 ? 0.6 : HOLD;
+  const hold = k === 0 ? TITLE_HOLD : k === BEATS - 1 ? 1 : HOLD;
   return k + smooth(clamp((raw - k - hold) / (1 - hold)));
 }
 
@@ -201,15 +201,9 @@ export default function StatementRoom({
       if (fin) {
         // the cases stand where the points have drawn them, and give way to
         // the points again as everything scatters
-        const o = clamp((beat - (CASES - 0.14)) / 0.1) * (1 - clamp((beat - CASES - 0.04) / 0.12));
+        const o = clamp((beat - (CASES - 0.06)) / 0.06);
         fin.style.opacity = o.toFixed(3);
         fin.style.visibility = o < 0.02 ? 'hidden' : 'visible';
-        // each case rises out of its square of light, from the foot up
-        fin.querySelectorAll('li').forEach((li, k) => {
-          const rise = smooth(clamp((beat - (CASES - 0.12 + k * 0.03)) / 0.12));
-          (li as HTMLElement).style.clipPath = rise < 1 ? `inset(${((1 - rise) * 100).toFixed(1)}% 0 0 0)` : '';
-          (li as HTMLElement).style.transform = rise < 1 ? `translateY(${((1 - rise) * 24).toFixed(1)}px)` : '';
-        });
       }
     };
     const schedule = () => {
