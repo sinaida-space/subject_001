@@ -14,6 +14,9 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, type CSSPr
 // the letters are aria-hidden. `mark` is a phrase to light with a glint.
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>*#%+=~';
+// words that light first when a paragraph condenses out of light, so the
+// reader catches the paragraph's own vocabulary before the rest arrives
+const VIBE = ['light', 'sound', 'room', 'body', 'shared', 'memory', 'strangers', 'space', 'together', 'language', 'border'];
 
 export interface LettersHandle {
   /** enter 0..1 (1 = resolved), leave 0..1 (1 = gone) */
@@ -34,11 +37,12 @@ const StatementLetters = forwardRef<LettersHandle, { text: string; className?: s
 
     // words keep together, so lines break where the plain text would
     const words = useMemo(() => {
-      const out: { chars: string[]; marked: boolean }[] = [];
+      const out: { chars: string[]; marked: boolean; vibe: boolean }[] = [];
       const markAt = mark ? text.indexOf(mark) : -1;
       let at = 0;
       for (const w of text.split(' ')) {
-        out.push({ chars: [...w], marked: markAt >= 0 && at >= markAt && at < markAt + (mark?.length ?? 0) });
+        const bare = w.toLowerCase().replace(/[^a-z]/g, '');
+        out.push({ chars: [...w], marked: markAt >= 0 && at >= markAt && at < markAt + (mark?.length ?? 0), vibe: VIBE.includes(bare) });
         at += w.length + 1;
       }
       return out;
@@ -57,8 +61,10 @@ const StatementLetters = forwardRef<LettersHandle, { text: string; className?: s
           if (!decode && enter > 0 && !order.current) {
             const cx = window.innerWidth / 2, cy = window.innerHeight / 2, far = Math.hypot(cx, cy);
             order.current = spans.current.map((el, i) => {
+              // the vibe words first, whole and readable, then the rest from the middle out
+              if (el.dataset.v) return 0.04 + 0.12 * hash(i, 13);
               const r = el.getBoundingClientRect();
-              return 0.6 * (Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy) / far) + 0.25 * hash(i, 11);
+              return 0.3 + 0.45 * (Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy) / far) + 0.2 * hash(i, 11);
             });
           }
           spans.current.forEach((el, i) => {
@@ -118,6 +124,7 @@ const StatementLetters = forwardRef<LettersHandle, { text: string; className?: s
                       key={i}
                       ref={(el) => el && (spans.current[i] = el)}
                       data-c={c}
+                      data-v={w.vibe ? '1' : undefined}
                       className="inline-block text-center"
                       style={w.marked ? ({ '--i': gi } as CSSProperties) : undefined}
                     >

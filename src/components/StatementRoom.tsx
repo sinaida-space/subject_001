@@ -204,6 +204,12 @@ export default function StatementRoom({
         const o = clamp((beat - (CASES - 0.14)) / 0.1) * (1 - clamp((beat - CASES - 0.04) / 0.12));
         fin.style.opacity = o.toFixed(3);
         fin.style.visibility = o < 0.02 ? 'hidden' : 'visible';
+        // each case rises out of its square of light, from the foot up
+        fin.querySelectorAll('li').forEach((li, k) => {
+          const rise = smooth(clamp((beat - (CASES - 0.12 + k * 0.03)) / 0.12));
+          (li as HTMLElement).style.clipPath = rise < 1 ? `inset(${((1 - rise) * 100).toFixed(1)}% 0 0 0)` : '';
+          (li as HTMLElement).style.transform = rise < 1 ? `translateY(${((1 - rise) * 24).toFixed(1)}px)` : '';
+        });
       }
     };
     const schedule = () => {
@@ -218,6 +224,30 @@ export default function StatementRoom({
       window.removeEventListener('resize', schedule);
     };
   }, [wide, last]);
+
+  // the world can be turned by hand while it stands whole: drag with a mouse,
+  // or sideways with a finger (up and down stays the page's scroll)
+  function grabWorld(e: React.PointerEvent<HTMLDivElement>) {
+    if (roomBus.beat < 0.5 || roomBus.beat > 1.5) return;
+    if ((e.target as Element).closest('p, a, button')) return;
+    let x = e.clientX, y = e.clientY;
+    const touch = e.pointerType !== 'mouse';
+    const move = (m: PointerEvent) => {
+      roomBus.dragYaw += (m.clientX - x) * 0.006;
+      if (!touch) roomBus.dragPitch = clamp(roomBus.dragPitch + (m.clientY - y) * 0.006, -1.2, 1.2);
+      x = m.clientX;
+      y = m.clientY;
+      roomBus.emit();
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }
 
   if (!wide) {
     return (
@@ -241,7 +271,8 @@ export default function StatementRoom({
       <div
         ref={stageRef}
         className="sticky top-0 h-screen overflow-hidden"
-        style={{ perspective: `${PERSPECTIVE}px`, width: '100vw', marginLeft: 'calc(50% - 50vw)' }}
+        style={{ perspective: `${PERSPECTIVE}px`, width: '100vw', marginLeft: 'calc(50% - 50vw)', touchAction: 'pan-y' }}
+        onPointerDown={grabWorld}
       >
         <div className="relative mx-auto h-full max-w-6xl px-6">
           {blocks.map((b, i) =>

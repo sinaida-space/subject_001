@@ -21,6 +21,9 @@ export const roomBus = {
   visible: false,
   ready: false,
   tiles: [] as Box[],
+  /** the reader's own turn of the world, by mouse or touch: yaw and pitch, radians */
+  dragYaw: 0,
+  dragPitch: 0,
   /** where the star title's top stands at scroll 0, in CSS px */
   titleY: 0,
   listeners: new Set<() => void>(),
