@@ -411,7 +411,7 @@ export default function WorkCase() {
         </div>
         )}
       </main>
-      <ContactChannel question="Want something like this in your space?" />
+      <ContactChannel question="Still here? I like that." />
       <Footer />
     </div>
   );
