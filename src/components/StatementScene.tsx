@@ -168,7 +168,8 @@ const VERT = /* glsl */ `
     // and the whole picture turns a little towards the reader as it rises
     // the two ends reach towards each other while the reader scrolls, and sway
     // a little, the way the hands in the fresco almost meet
-    float nearEnd = chip > 0.5 ? 1.0 - smoothstep(0.0, 0.17 * uPW, aPic.x) : smoothstep(-0.16 * uPW, 0.0, aPic.x);
+    // only the axon reaches; the source stays where it is
+    float nearEnd = chip > 0.5 ? 0.0 : smoothstep(-0.16 * uPW, 0.0, aPic.x);
     vec2 pic = aPic.xy + nearEnd * vec2((chip > 0.5 ? -1.0 : 1.0) * uReach * 0.018 * uPW, 0.006 * uPW * sin(uRaw * 5.0 + chip * 2.0));
     // the neuron grows as the reader scrolls through paragraph 2: the nucleus
     // first, then each branch lights point by point outwards, in place
@@ -180,7 +181,7 @@ const VERT = /* glsl */ `
     vec3 picture = uPicAt + uShift + local;
     // a signal crosses from the axon's end to the circuit's pad
     float t = smoother((uSynT * 1.6 - aDelay) / 0.45);
-    vec2 sig = mix(aPic.xy + vec2(uReach * 0.018 * uPW, 0.0), aSynEnd.xy - vec2(uReach * 0.018 * uPW, 0.0), t);
+    vec2 sig = mix(aPic.xy + vec2(uReach * 0.018 * uPW, 0.0), aSynEnd.xy, t);
     sig.y += sin(t * 3.14159) * 0.03 * (fract(seed * 7.3) - 0.5);
     float signal = step(1.5, kind) * step(kind, 3.5);
     picture = mix(picture, uPicAt + uShift + rotY(vec3(sig.x, sig.y * c, -sig.y * sn), uYaw), signal);
@@ -240,7 +241,7 @@ const VERT = /* glsl */ `
     // alive: the nucleus breathes, impulses run out along the branches
     light *= 1.0 + neuron * m3 * (0.12 * sin(uTime * 0.9) * (1.0 - smoothstep(0.0, 0.1, grow)));
     light += neuron * m3 * sprout * 0.9 * exp(-pow((grow - fract(uTime * 0.18)) * 14.0, 2.0)) * (1.0 - m4);
-    vLight = light;
+    vLight = light * (1.0 + 0.25 * step(4.5, kind) * step(kind, 5.5) * (0.85 + 0.15 * sin(uTime * 2.4)));
     // red: some signals, and a few sparks inside the circuit
     vRed = synapse * step(2.5, kind) * step(kind, 3.5) + m3 * (1.0 - m5) * step(4.5, kind) * step(kind, 5.5);
     // brushed metal: a slow sheen along the circuit, so its greys shift as it rises
@@ -265,6 +266,9 @@ const VERT = /* glsl */ `
     float bead = 0.75 + 1.9 * pow(fract(seed * 13.7), 9.0) * (1.0 - chip * 0.6);
     size = mix(size, mix(3.0, 2.4, chip) * bead * uPx, m3);
     size = mix(size, 8.0 * uPx, synapse * signal);
+    // the red core glows as the white does: larger, softer, brighter
+    float redCore = step(4.5, kind) * step(kind, 5.5) * m3 * (1.0 - m4);
+    size *= 1.0 + 1.0 * redCore;
     size = mix(size, 2.2 * uPx, m5);
     size = mix(size, 2.4 * uPx, step(0.5, m5) * (1.0 - vStreak));
     size *= 1.0 + 2.5 * vStreak;
@@ -618,7 +622,9 @@ function buildPicture(rand: () => number, PW: number, PH: number) {
   // the two ends on a rising diagonal, the neuron below left, the circuit
   // above right, the way the two hands meet in the fresco
   const tip: [number, number] = [-gap / 2, 0.03 * PH];
-  const pad: [number, number] = [gap / 2, 0.08 * PH];
+  // the source's middle: the axon's tip touches the edge of its circle
+  // (radius gap / 2), and the signals land in its middle
+  const pad: [number, number] = [0, tip[1]];
   const step = PW * 0.003;
   const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5;
 
@@ -730,15 +736,18 @@ function buildPicture(rand: () => number, PW: number, PH: number) {
     const n = Math.max(8, Math.round((Math.PI * 2 * rad) / (step * 0.6)));
     for (let i = 0; i < n; i++) pts.push([x + Math.cos((i / n) * Math.PI * 2) * rad, y + Math.sin((i / n) * Math.PI * 2) * rad, 1, cgrow(x), kind]);
   };
-  // and a faint red haze in the gap itself, the place where they almost touch
-  for (let k = 0; k < 80; k++) pts.push([tip[0] + rand() * gap, pad[1] + gauss() * PW * 0.006, 1, 1, 5]);
+  // a red core of light inside the source, where the signals land
+  for (let k = 0; k < 24; k++) {
+    const a = rand() * Math.PI * 2, rr = Math.pow(rand(), 1.5) * gap * 0.22;
+    pts.push([pad[0] + Math.cos(a) * rr, pad[1] + Math.sin(a) * rr, 1, 1, 5]);
+  }
 
   // signals: from the axon's end across the gap to the pad
   const signals: [number, number, number, number, number, number][] = [];
   for (let k = 0; k < SIGNALS; k++) {
     const sy = tip[1] + gauss() * PW * 0.004;
     const ey = pad[1] + gauss() * PW * 0.004;
-    signals.push([tip[0], sy, pad[0] + PW * 0.002, ey, rand() * 1.1, k % 9 === 4 ? 3 : 2]);
+    signals.push([tip[0], sy, pad[0], ey, rand() * 1.1, k % 9 === 4 ? 3 : 2]);
   }
   return { pts, signals, soma, pad };
 }
@@ -1315,7 +1324,7 @@ function Story() {
     const picAt = material.uniforms.uPicAt.value as THREE.Vector3;
     const tiltEnd = tiltAt(CASES);
     const [px, py] = pic.pad;
-    const reachEnd = 0.018 * PW;
+    const reachEnd = 0;
     const shiftX = -(px - reachEnd + circuit.lamps[1][0]);
     const anchorEnd = new THREE.Vector3(px - reachEnd + shiftX, picAt.y + py * Math.cos(tiltEnd), picAt.z - py * Math.sin(tiltEnd));
     const lampWorld = circuit.lamps.map(([x, y]) => new THREE.Vector3(anchorEnd.x + x, anchorEnd.y, anchorEnd.z - (y + STRETCH)));
@@ -1501,7 +1510,7 @@ function Story() {
       // the battery sits where the pad is in the picture, reaching for the axon
       const [apx, apy] = dive.current.pad;
       const pt = material.uniforms.uTilt.value as number, py2 = material.uniforms.uYaw.value as number;
-      const reachX = (material.uniforms.uReach.value as number) * 0.018 * (material.uniforms.uPW.value as number);
+      const reachX = 0;
       (lu.uAnchor.value as THREE.Vector3)
         .set(apx - reachX, apy * Math.cos(pt), -apy * Math.sin(pt))
         .applyAxisAngle(new THREE.Vector3(0, 1, 0), py2)
@@ -1569,7 +1578,7 @@ function Story() {
     } else if (picAmt > worldAmt) {
       const { PH } = picSize.current;
       const tilt = tiltAt(b), yaw = material.uniforms.uYaw.value as number;
-      const ly = -0.035 * PH;
+      const [, ly] = dive.current.pad;
       const local = new THREE.Vector3(0, ly * Math.cos(tilt), -ly * Math.sin(tilt)).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
       from.copy(material.uniforms.uPicAt.value).add(shift).add(local);
       lm.uShafts.value = 1.0;
