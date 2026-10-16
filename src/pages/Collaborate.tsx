@@ -15,7 +15,7 @@ const ParticleField = lazy(() => import('@/components/ParticleField'));
 const PROCESS_STEPS = [
   { label: 'Brief', detail: 'You send the occasion and the space: a setlist with tempos and stems, or plans and photos, and what the room’s light does.' },
   { label: 'Concept', detail: 'A visual direction comes back for your feedback.' },
-  { label: 'Build', detail: 'Whatever the piece needs: pencil and paper, procedural graphics in TouchDesigner, or agentic coding. Tested before the show.' },
+  { label: 'Build', detail: 'Whatever the piece needs: pencil and paper, procedural graphics in TouchDesigner, or agentic coding.' },
   { label: 'Rehearsal', detail: 'Colours and timing tested against the venue’s light and rig before the show.' },
   { label: 'Handoff', detail: 'Before the live run: final tests, a contingency plan built on a risk check, and my support on the day.' },
   { label: 'Show', detail: 'Delivered ready to run, with a fallback for every file.' },
@@ -167,7 +167,7 @@ export default function Collaborate() {
         </div>
 
       </main>
-      <ContactChannel question="Have a stage, a space or a date in mind?" />
+      <ContactChannel question="Read this far? Then you probably have something in mind." />
       <Footer />
     </div>
   );
