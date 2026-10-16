@@ -96,6 +96,7 @@ const VERT = /* glsl */ `
   attribute vec4 aRing;   // the point's place on the world: angle round, latitude, its word's middle angle, its place in the word (cells from the middle)
   attribute vec3 aPic;    // its place in the picture: across, along (in its plane), side
   attribute vec3 aSynEnd; // for a signal: where it lands, in the picture's plane
+  attribute vec3 aCases;  // its place in the dithered squares of the cases
   attribute vec4 aMeta;   // seed, grow, glyph cell (0: not a letter), kind
   attribute float aDelay; // when a signal sets off, through the synapse's hold
   uniform float uBeat;
@@ -169,12 +170,13 @@ const VERT = /* glsl */ `
     // a little, the way the hands in the fresco almost meet
     float nearEnd = chip > 0.5 ? 1.0 - smoothstep(0.0, 0.17 * uPW, aPic.x) : smoothstep(-0.16 * uPW, 0.0, aPic.x);
     vec2 pic = aPic.xy + nearEnd * vec2((chip > 0.5 ? -1.0 : 1.0) * uReach * 0.018 * uPW, 0.006 * uPW * sin(uRaw * 5.0 + chip * 2.0));
-    // the neuron first gathers into one point at its soma, then grows out of it
-    // through light, each point leaving the soma at its own moment
-    // it grows as the reader scrolls through paragraph 2
-    float sprout = chip > 0.5 ? 1.0 : smoother((uRaw - 2.95 - grow * 0.5) / 0.14);
-    pic = mix(uSoma, pic, sprout);
-    vec3 local = rotY(vec3(pic.x, pic.y * c - depth * sn * sprout, -pic.y * sn - depth * c * sprout), uYaw);
+    // the neuron grows as the reader scrolls through paragraph 2: the nucleus
+    // first, then each branch lights point by point outwards, in place
+    float sprout = chip > 0.5 ? 1.0 : smoother((uRaw - 2.95 - grow * 0.5) / 0.1);
+    // and it lives: the branches sway a little, more towards their tips
+    float neuron = (1.0 - chip) * (1.0 - step(1.5, kind) * step(kind, 3.5));
+    pic += neuron * grow * 0.004 * uPW * vec2(sin(uTime * 0.55 + aPic.y * 9.0 + seed * 2.0), cos(uTime * 0.47 + aPic.x * 7.0));
+    vec3 local = rotY(vec3(pic.x, pic.y * c - depth * sn, -pic.y * sn - depth * c), uYaw);
     vec3 picture = uPicAt + uShift + local;
     // a signal crosses from the axon's end to the circuit's pad
     float t = smoother((uSynT * 1.6 - aDelay) / 0.45);
@@ -191,7 +193,9 @@ const VERT = /* glsl */ `
     // rise into the cases
     // after the synapse the picture lies down and the camera dives past it
     float m4 = smoother((uBeat - 4.35) / 0.4);
-    float m5 = 0.0;
+    // as the lamps reach the cases, the points stream in from behind the reader
+    // and fill the squares with a dither
+    float m5 = win(4.7, 4.96, seed);
     float m6 = 0.0;
 
     vec3 p = position;
@@ -199,6 +203,8 @@ const VERT = /* glsl */ `
     // on the way to the picture, points swing wide, so they come in on curves
     p = mix(p, picture, m3) + (dust * 0.9 + vec3(0.0, -0.6, 0.0)) * sin(3.14159 * m3);
     // space rushes past: points swing towards the reader on their way to the cases
+
+    p = mix(p, aCases, m5) + (dust * 1.2 + vec3(0.0, 0.0, 2.5 * fract(seed * 3.1))) * sin(3.14159 * m5);
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
@@ -215,7 +221,8 @@ const VERT = /* glsl */ `
     // each point lights up as it arrives
     float glint = mix(0.5 + 0.5 * fract(seed * 61.3), 0.75 + 0.45 * fract(seed * 61.3), chip);
     // the growing front is light itself
-    float front = chip > 0.5 ? 0.0 : exp(-pow((sprout - 0.5) * 3.2, 2.0)) * step(2.94, uRaw) * (1.0 - step(3.7, uRaw));
+    // the growing tip is a spark
+    float front = chip > 0.5 ? 0.0 : exp(-pow((sprout - 0.5) * 3.0, 2.0));
     // the beads twinkle a little at rest
     glint *= 0.82 + 0.18 * sin(uTime * (1.5 + 2.0 * fract(seed * 7.7)) + seed * 40.0);
     light = mix(light, glint, m3) + 1.6 * exp(-pow((m3 - 0.93) * 11.0, 2.0)) * step(0.01, m3) + 1.4 * front * m3;
@@ -223,12 +230,15 @@ const VERT = /* glsl */ `
     // and in along the traces, signals cross the gap and land
     float synapse = smoothstep(0.9, 1.0, m3) * (1.0 - m4);
     // on the traces, light runs inwards ahead of the camera
-    light *= 1.0 - m4;
+    light = mix(light * (1.0 - m4), 0.9, m5);
     float pulse = exp(-pow((grow - fract(uSynT * 2.0)) * 12.0, 2.0)) + exp(-pow((grow - fract(uSynT * 2.0 + 0.5)) * 12.0, 2.0));
     light += synapse * (1.0 - signal) * 0.9 * pulse * step(0.001, uSynT) * (1.0 - step(0.999, uSynT));
     light += synapse * signal * (0.9 * sin(t * 3.14159) + 0.7 * smoother((t - 0.9) / 0.1) * (1.0 - smoother((uSynT - 0.97) / 0.03)));
-    // gathered into one point the neuron would blind; it brightens as it grows
-    light *= mix(1.0, 0.1 + 0.9 * sprout, (1.0 - chip) * m3 * (1.0 - signal));
+    // a point shows only once its branch has grown to it
+    light *= mix(1.0, sprout, (1.0 - chip) * m3 * (1.0 - signal));
+    // alive: the nucleus breathes, impulses run out along the branches
+    light *= 1.0 + neuron * m3 * (0.12 * sin(uTime * 0.9) * (1.0 - smoothstep(0.0, 0.1, grow)));
+    light += neuron * m3 * sprout * 0.9 * exp(-pow((grow - fract(uTime * 0.18)) * 14.0, 2.0)) * (1.0 - m4);
     vLight = light;
     // red: some signals, and a few sparks inside the circuit
     vRed = synapse * step(2.5, kind) * step(kind, 3.5) + m3 * (1.0 - m5) * step(4.5, kind) * step(kind, 5.5);
@@ -242,7 +252,8 @@ const VERT = /* glsl */ `
 
     // the cases take over from the points, then the points take over from
     // the cases and go out into the sky
-    vVis = 1.0 - smoother((uBeat - 4.6) / 0.3);
+    // the cases take over from the points
+    vVis = 1.0 - smoother((uBeat - 4.97) / 0.05);
 
     // a letter keeps its true size on the world, as if printed on it, but
     // never fills the screen as it flies past
@@ -253,6 +264,7 @@ const VERT = /* glsl */ `
     size = mix(size, mix(3.0, 2.4, chip) * bead * uPx, m3);
     size = mix(size, 8.0 * uPx, synapse * signal);
     size = mix(size, 2.2 * uPx, m5);
+    size = mix(size, 2.4 * uPx, step(0.5, m5) * (1.0 - vStreak));
     size *= 1.0 + 2.5 * vStreak;
     gl_PointSize = size * mix(0.85 + 0.3 * min(vLight, 1.0), 1.0, vGlyphness);
   }
@@ -706,7 +718,8 @@ const LINE_VERT = /* glsl */ `
   attribute vec3 aA2;     // where the ends go as the lamps become the cases (in the room)
   attribute vec3 aB2;
   attribute vec2 aCorner; // along (0 at A, 1 at B), side (-1, 1)
-  attribute vec4 aLine;   // when it is drawn (0..1), lamp (0 none, 1), length, near the gap (0..1)
+  attribute vec4 aLine;   // when it is drawn (0..1), kind, length, near the gap (0..1)
+                          // kinds: 0 wire, 1-3 the lamps, 4 the switch's blade, 5 the power line, 6 the source
   uniform float uFrame;   // 0 in the picture's plane, 1 in the room
   uniform vec3 uPicAt;
   uniform float uTilt;
@@ -720,13 +733,21 @@ const LINE_VERT = /* glsl */ `
   uniform vec2 uPad;      // the circuit turns about the pad
   uniform float uTurn;    // its turn in the picture's plane: a rising diagonal, then straight ahead in the dive
   uniform float uMorph;   // lamps to cases
+  uniform float uSwitch;  // the blade's angle: open, then closed by the scroll
   varying vec2 vCorner;
+  varying float vKind;
   varying float vLine;
   varying float vLamp;
   varying float vAlong;
   ${COMMON_GLSL}
   vec3 place(vec3 e, vec3 e2) {
     if (uFrame > 0.5) return mix(e, e2, uMorph);
+    // the switch's blade swings about its pivot (its A end)
+    if (abs(aLine.y - 4.0) < 0.5) {
+      vec2 v = e.xy - aA.xy;
+      float bc = cos(uSwitch), bs = sin(uSwitch);
+      e.xy = aA.xy + vec2(v.x * bc - v.y * bs, v.x * bs + v.y * bc);
+    }
     float c = cos(uTilt), sn = sin(uTilt);
     // the lines run along x; the far end rides the stretch, then the whole
     // circuit turns about the pad
@@ -749,11 +770,13 @@ const LINE_VERT = /* glsl */ `
     vec4 mv = mix(ma, mb, aCorner.x);
     // a little longer than the wire, so the ends are round with light
     mv.xy += dir * (aCorner.x * 2.0 - 1.0) * uWidth * 0.5;
-    mv.xy += vec2(-dir.y, dir.x) * aCorner.y * uWidth;
+    float width = uWidth * (abs(aLine.y - 5.0) < 0.5 ? 2.4 : 1.0);
+    mv.xy += vec2(-dir.y, dir.x) * aCorner.y * width;
     gl_Position = projectionMatrix * mv;
     vCorner = aCorner;
     vLine = drawn > 0.0 ? 1.0 : 0.0;
     vLamp = aLine.y;
+    vKind = aLine.y;
     vAlong = aLine.x + aCorner.x * aLine.z * 0.02;
   }
 `;
@@ -763,10 +786,13 @@ const LINE_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uRaw;
   uniform float uLampOn;
+  uniform vec3 uLamps;   // each lamp's light, one after another
+  uniform float uPower;  // 0 while the switch is open, 1 once current flows
   uniform float uAlpha;
   varying vec2 vCorner;
   varying float vLine;
   varying float vLamp;
+  varying float vKind;
   varying float vAlong;
   ${BAYER_GLSL}
   void main() {
@@ -774,9 +800,12 @@ const LINE_FRAG = /* glsl */ `
     float q = vCorner.y;
     float core = exp(-q * q * 60.0);
     float halo = exp(-q * q * 4.0) * 0.35;
-    // current running along the wire, faster as the reader scrolls
-    float run = exp(-pow(fract(vAlong * 3.0 - uTime * 0.35 - uRaw * 0.9) - 0.5, 2.0) * 50.0);
-    float lit = vLamp * uLampOn * (0.85 + 0.15 * sin(uTime * 9.0 + vAlong * 40.0));
+    // current runs along the wires once the switch is closed, faster as the
+    // reader scrolls; the source pulses all the time
+    float run = uPower * exp(-pow(fract(vAlong * 3.0 - uTime * 0.35 - uRaw * 0.9) - 0.5, 2.0) * 50.0);
+    float source = abs(vKind - 6.0) < 0.5 ? 0.6 + 0.6 * sin(uTime * 2.4) : 0.0;
+    float which = vKind > 0.5 && vKind < 3.5 ? (vKind < 1.5 ? uLamps.x : vKind < 2.5 ? uLamps.y : uLamps.z) : 0.0;
+    float lit = which * (0.85 + 0.15 * sin(uTime * 9.0 + vAlong * 40.0)) + source;
     float a = (core * (0.75 + 0.6 * run) + halo * (0.6 + run + 2.0 * lit)) * uAlpha * (1.0 + 1.5 * lit);
     a = floor(a * 8.0 + bayer(gl_FragCoord.xy)) / 8.0;
     if (a <= 0.0) discard;
@@ -786,83 +815,69 @@ const LINE_FRAG = /* glsl */ `
 `;
 
 type V3 = [number, number, number];
-type Seg = { a: V3; b: V3; a2?: V3; b2?: V3; at: number; lamp?: boolean; near?: number };
+type Seg = { a: V3; b: V3; a2?: V3; b2?: V3; at: number; kind?: number; near?: number };
 
-/** the schematic: a textbook three-phase circuit, star to star with a
- * neutral, as circuit theory draws it. The synapse feeds the source; the
- * source is three EMFs (a circle with an arrow) whose ends meet in the star
- * point; lines A, B and C run to the load, three lamps (a circle with a
- * cross) whose far ends meet in the load's star point; the neutral N runs
- * from star point to star point. Drawn with the lines along x, in units of
- * the picture's width, from the pad by the gap. Everything from the lamps on
- * rides the stretch: in the dive the lines become long roads. */
+/** the circuit, one closed loop as a schematic draws it, read left to right:
+ * the source, a pulsing node by the gap where the axon reaches it (a battery,
+ * + and -); a thick power line from + to a knife switch, which the scroll
+ * closes (the moment of action: only then does current run on); a node that
+ * splits into three parallel branches, each with a lamp (a circle with a
+ * cross), her three projects; the branches join again and a return wire runs
+ * back to -. Drawn with the lines along x, in units of the picture's width,
+ * from the pad by the gap. Everything from the lamps on rides the stretch: in
+ * the dive the branches become long roads. */
 function buildCircuit(pad: [number, number], PW: number) {
   const segs: Seg[] = [];
   const U = PW;
   const ox = pad[0], oy = pad[1];
-  const P = (x: number, y: number, ride = 0): V3 => [ox + x * U, oy + y * U, ride * 1];
-  const at = (x: number) => Math.min(0.97, Math.max(0, x / 0.5));
-  const L = (x0: number, y0: number, x1: number, y1: number, opt: { r0?: number; r1?: number; lamp?: boolean } = {}) =>
-    segs.push({ a: P(x0, y0, opt.r0 ?? 0), b: P(x1, y1, opt.r1 ?? 0), at: at(Math.min(x0, x1)), lamp: opt.lamp, near: Math.max(0, 1 - Math.min(x0, x1) / 0.04) });
-  const circle = (cx: number, cy: number, rad: number, opt: { ride?: number; lamp?: boolean } = {}) => {
+  const P = (x: number, y: number, ride = 0): V3 => [ox + x * U, oy + y * U, ride];
+  type Opt = { r0?: number; r1?: number; kind?: number; at?: number };
+  const L = (x0: number, y0: number, x1: number, y1: number, opt: Opt = {}) =>
+    segs.push({ a: P(x0, y0, opt.r0 ?? 0), b: P(x1, y1, opt.r1 ?? 0), at: opt.at ?? 0, kind: opt.kind ?? 0, near: Math.max(0, 1 - Math.min(x0, x1) / 0.05) });
+  const circle = (cx: number, cy: number, rad: number, opt: Opt & { ride?: number } = {}) => {
     const n = 16;
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
-      L(cx + Math.cos(a0) * rad, cy + Math.sin(a0) * rad, cx + Math.cos(a1) * rad, cy + Math.sin(a1) * rad, { r0: opt.ride, r1: opt.ride, lamp: opt.lamp });
+      L(cx + Math.cos(a0) * rad, cy + Math.sin(a0) * rad, cx + Math.cos(a1) * rad, cy + Math.sin(a1) * rad, { r0: opt.ride, r1: opt.ride, kind: opt.kind, at: opt.at });
     }
   };
-  const dot = (x: number, y: number, ride = 0) => circle(x, y, 0.003, { ride });
-  // letters for the lines, drawn in strokes
-  const letter = (ch: string, x: number, y: number, h = 0.016) => {
-    const w = h * 0.6;
-    const S: Record<string, number[][]> = {
-      A: [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.22, 0.42, 0.78, 0.42]],
-      B: [[0, 0, 0, 1], [0, 1, 0.7, 1], [0.7, 1, 0.9, 0.8], [0.9, 0.8, 0.7, 0.55], [0, 0.55, 0.7, 0.55], [0.7, 0.55, 1, 0.3], [1, 0.3, 0.75, 0], [0.75, 0, 0, 0]],
-      C: [[1, 0.85, 0.75, 1], [0.75, 1, 0.25, 1], [0.25, 1, 0, 0.75], [0, 0.75, 0, 0.25], [0, 0.25, 0.25, 0], [0.25, 0, 0.75, 0], [0.75, 0, 1, 0.15]],
-      N: [[0, 0, 0, 1], [0, 1, 1, 0], [1, 0, 1, 1]],
-    };
-    for (const [x0, y0, x1, y1] of S[ch]) L(x + x0 * w, y + y0 * h, x + x1 * w, y + y1 * h);
-  };
-  // an ideal EMF: a circle across the wire with an arrow inside, upwards
-  const emf = (x: number, y0: number, y1: number) => {
-    const ym = (y0 + y1) / 2, r = 0.011;
-    L(x, y0, x, ym - r);
-    circle(x, ym, r);
-    L(x, ym - r * 0.7, x, ym + r * 0.7);
-    L(x, ym + r * 0.7, x - r * 0.35, ym + r * 0.25);
-    L(x, ym + r * 0.7, x + r * 0.35, ym + r * 0.25);
-    L(x, ym + r, x, y1);
-  };
-  const yA = 0.11, yB = 0.075, yC = 0.04, yN = -0.03;
-  const xs = [0.05, 0.085, 0.12];
-  // the synapse feeds the source: from the pad into the star point
-  L(0, 0, 0.0, yN);
-  L(0.0, yN, xs[0], yN);
-  // the source: three EMFs from the star point up to their lines
-  L(xs[0], yN, xs[2], yN);
-  dot(xs[0], yN);
-  emf(xs[0], yN, yA);
-  emf(xs[1], yN, yB);
-  emf(xs[2], yN, yC);
-  // the lines to the load, lamps at their ends
-  const lampX = 0.4, r = 0.016, starX = 0.45;
-  for (const [i, y] of [yA, yB, yC].entries()) {
-    L(xs[i], y, lampX - r, y, { r1: 1 });
-    circle(lampX, y, r, { ride: 1, lamp: true });
+  const top = 0.07, mid = 0.02, low = -0.03, back = -0.08;
+  const bx = 0.025; // the battery
+  const lampX = 0.4, r = 0.016;
+  // the source: a battery, long plate +, short plate -, pulsing
+  L(bx - 0.016, 0.03, bx + 0.016, 0.03, { kind: 6, at: 0 });
+  L(bx - 0.008, 0.016, bx + 0.008, 0.016, { kind: 6, at: 0 });
+  L(bx + 0.024, 0.04, bx + 0.034, 0.04, { kind: 6, at: 0 });
+  L(bx + 0.029, 0.035, bx + 0.029, 0.045, { kind: 6, at: 0 });
+  L(bx + 0.024, 0.008, bx + 0.034, 0.008, { kind: 6, at: 0 });
+  // from + a thick power line to the switch
+  L(bx, 0.03, bx, top, { at: 0.06 });
+  L(bx, top, 0.1, top, { kind: 5, at: 0.1 });
+  // the knife switch: a pivot, a blade (open until the scroll closes it), a contact
+  circle(0.1, top, 0.004, { at: 0.2 });
+  L(0.1, top, 0.155, top, { kind: 4, at: 0.22 });
+  circle(0.16, top, 0.004, { at: 0.24 });
+  // on to the node, and three branches in parallel
+  L(0.164, top, 0.22, top, { at: 0.3 });
+  L(0.22, top, 0.22, low, { at: 0.36 });
+  circle(0.22, top, 0.003, { at: 0.36 });
+  circle(0.22, mid, 0.003, { at: 0.36 });
+  for (const [i, y] of [top, mid, low].entries()) {
+    const k = i + 1;
+    L(0.22, y, lampX - r, y, { r1: 1, at: 0.42 });
+    circle(lampX, y, r, { ride: 1, kind: k, at: 0.6 });
     const d = r * 0.7071;
-    L(lampX - d, y - d, lampX + d, y + d, { r0: 1, r1: 1, lamp: true });
-    L(lampX - d, y + d, lampX + d, y - d, { r0: 1, r1: 1, lamp: true });
-    L(lampX + r, y, starX, y, { r0: 1, r1: 1 });
+    L(lampX - d, y - d, lampX + d, y + d, { r0: 1, r1: 1, kind: k, at: 0.62 });
+    L(lampX - d, y + d, lampX + d, y - d, { r0: 1, r1: 1, kind: k, at: 0.62 });
+    L(lampX + r, y, 0.46, y, { r0: 1, r1: 1, at: 0.7 });
   }
-  // the load's star point, and the neutral back to the source's
-  L(starX, yA, starX, yN, { r0: 1, r1: 1 });
-  dot(starX, yN, 1);
-  L(xs[2], yN, starX, yN, { r1: 1 });
-  letter('A', 0.17, yA + 0.006);
-  letter('B', 0.17, yB + 0.006);
-  letter('C', 0.17, yC + 0.006);
-  letter('N', 0.17, yN + 0.006);
-  const lamps = [yA, yB, yC].map((y) => P(lampX, y, 1));
+  // the branches join, and the return runs back to -
+  L(0.46, top, 0.46, back, { r0: 1, r1: 1, at: 0.76 });
+  circle(0.46, mid, 0.003, { ride: 1, at: 0.76 });
+  circle(0.46, low, 0.003, { ride: 1, at: 0.76 });
+  L(0.46, back, bx, back, { r0: 1, r1: 0, at: 0.82 });
+  L(bx, back, bx, 0.016, { at: 0.9 });
+  const lamps = [top, mid, low].map((y) => P(lampX, y, 1));
   return { segs, lamps };
 }
 
@@ -881,7 +896,7 @@ function lineGeometry(segs: Seg[]) {
       A2.set(sg.a2 ?? sg.a, v * 3);
       B2.set(sg.b2 ?? sg.b, v * 3);
       C.set(c, v * 2);
-      M.set([sg.at, sg.lamp ? 1 : 0, len, sg.near ?? 0], v * 4);
+      M.set([sg.at, sg.kind ?? 0, len, sg.near ?? 0], v * 4);
     });
     const b = i * 4;
     index.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
@@ -903,6 +918,22 @@ function diveAt(beat: number) {
   return smootherJs((beat - 4.05) / 0.85);
 }
 const STRETCH = 15; // how far the lamps travel down their roads, world units
+
+/** the cases in points: each square's outline, and a sparse dither inside */
+function sampleTiles(tiles: Box[]) {
+  const pts: [number, number][] = [];
+  const m = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (const t of tiles) {
+    for (let x = 0; x <= t.w; x += 2) pts.push([t.x + x, t.y], [t.x + x, t.y + t.h]);
+    for (let y = 0; y <= t.h; y += 2) pts.push([t.x, t.y + y], [t.x + t.w, t.y + y]);
+    for (let y = 3; y < t.h; y += 5) {
+      for (let x = 3; x < t.w; x += 5) {
+        if (m[((y / 5) & 3) * 4 + ((x / 5) & 3)] < 4) pts.push([t.x + x, t.y + y]);
+      }
+    }
+  }
+  return pts;
+}
 
 /** where the world's light comes from, as it forms (as in the shader) */
 function lightDir(form: number) {
@@ -1120,6 +1151,9 @@ function Story() {
           uTime: { value: 0 },
           uRaw: { value: 0 },
           uLampOn: { value: 0 },
+          uLamps: { value: new THREE.Vector3() },
+          uPower: { value: 0 },
+          uSwitch: { value: 0.6 },
           uAlpha: { value: 1 },
         },
         side: THREE.DoubleSide,
@@ -1258,6 +1292,9 @@ function Story() {
     dive.current.shiftX = shiftX;
     material.uniforms.uSoma.value.set(pic.soma[0], pic.soma[1]);
 
+    const cases = toN(tiles.length ? sampleTiles(tiles) : [[W / 2, H / 2]], rand);
+    const cas = new Float32Array(N * 3);
+    const casesAt = CAM_AT[CASES] - CAM_Z;
     const pos = new Float32Array(N * 3);
     const ringA = new Float32Array(N * 4);
     const picA = new Float32Array(N * 3);
@@ -1294,6 +1331,8 @@ function Story() {
         grow = pp[3];
         kind = pp[4];
       }
+      const [cx, cy] = plane.at(cases[i][0], cases[i][1]);
+      cas.set([cx, cy, casesAt], i * 3);
       meta.set([rand(), grow, glyph, kind], i * 4);
     }
     const g = new THREE.BufferGeometry();
@@ -1301,6 +1340,7 @@ function Story() {
     g.setAttribute('aRing', new THREE.BufferAttribute(ringA, 4));
     g.setAttribute('aPic', new THREE.BufferAttribute(picA, 3));
     g.setAttribute('aSynEnd', new THREE.BufferAttribute(synEnd, 3));
+    g.setAttribute('aCases', new THREE.BufferAttribute(cas, 3));
     g.setAttribute('aMeta', new THREE.BufferAttribute(meta, 4));
     g.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1));
     return { points: g, circuit: lineGeometry(circuit.segs), tiles: tileSegs.length ? lineGeometry(tileSegs) : null };
@@ -1415,7 +1455,16 @@ function Story() {
       // drawn out from the source as the reader scrolls the closing
       // paragraph, then the lamps light
       lu.uDraw.value = smootherJs((raw - 3.5) / 0.75);
-      lu.uLampOn.value = smootherJs((raw - 4.2) / 0.15);
+      // the switch closes, then current runs and the lamps light one by one
+      const closed = smootherJs((raw - 4.05) / 0.12);
+      lu.uSwitch.value = 0.6 * (1 - closed);
+      lu.uPower.value = smootherJs((raw - 4.15) / 0.06);
+      (lu.uLamps.value as THREE.Vector3).set(
+        smootherJs((raw - 4.2) / 0.06),
+        smootherJs((raw - 4.28) / 0.06),
+        smootherJs((raw - 4.36) / 0.06),
+      );
+      lu.uLampOn.value = 1;
       lu.uAlpha.value = 1 - smootherJs((u.value - 4.86) / 0.1);
       // a rising diagonal across the screen, then a quarter turn so the lines run ahead
       lu.uTurn.value = 0.32 + (Math.PI / 2 - 0.32) * smootherJs(dv / 0.4);
