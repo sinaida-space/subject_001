@@ -363,6 +363,61 @@ const STAR_FRAG = /* glsl */ `
   }
 `;
 
+// volumetric light: the frame is drawn once more into a small texture, and
+// this pass lets that light scatter in a slow, uneven haze (wide soft blur from
+// the texture's mip levels), pour out of one point in shafts (god rays: from
+// the synapse's gap, or more faintly from inside the world) and flash red where
+// a signal crosses. Laid over the frame additively, in dithered steps.
+const LIGHT_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+const LIGHT_FRAG = /* glsl */ `
+  uniform sampler2D tLight;
+  uniform vec2 uFrom;   // where the shafts start, in uv
+  uniform float uAmt;   // how much the light scatters
+  uniform float uShafts;
+  uniform float uFlash; // red at the source while a signal crosses
+  uniform float uBeat;
+  uniform float uAspect;
+  varying vec2 vUv;
+  ${BAYER_GLSL}
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  void main() {
+    vec2 uv = vUv;
+    // the haze: thicker in some places than others, drifting with the scroll
+    float haze = 0.45 + 0.55 * noise(uv * vec2(3.0 * uAspect, 3.0) + vec2(uBeat * 0.35, -uBeat * 0.2));
+    // scattering: the light spreads in three widths
+    vec3 glow = texture2D(tLight, uv, 1.0).rgb * 0.45 + texture2D(tLight, uv, 3.0).rgb * 0.7 + texture2D(tLight, uv, 5.0).rgb * 0.8;
+    // shafts: march towards the source, gathering light that leaks along the way
+    vec2 stepv = (uFrom - uv) / 28.0;
+    vec2 q = uv;
+    float decay = 1.0;
+    vec3 shafts = vec3(0.0);
+    for (int i = 0; i < 28; i++) {
+      q += stepv;
+      shafts += texture2D(tLight, q, 2.5).rgb * decay;
+      decay *= 0.93;
+    }
+    vec3 col = (glow * 0.55 + shafts * 0.07 * uShafts) * haze;
+    // the crossing: a small red core at the source
+    vec2 d = (uv - uFrom) * vec2(uAspect, 1.0);
+    col *= uAmt;
+    col += vec3(1.0, 0.16, 0.12) * uFlash * exp(-dot(d, d) * 900.0) * 0.6;
+    // whole steps of light, never a smooth gradient
+    col = floor(col * 7.0 + bayer(gl_FragCoord.xy)) / 7.0;
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
 const smootherJs = (x: number) => {
   const c = Math.min(1, Math.max(0, x));
   return c * c * c * (c * (c * 6 - 15) + 10);
@@ -657,6 +712,37 @@ function Story() {
   const [tiles, setTiles] = useState<Box[]>(roomBus.tiles);
   const clock = useRef({ time: 0, spin: 0, z: CAM_AT[0], speed: 0 });
   const glowMesh = useRef<THREE.Mesh>(null);
+  const picSize = useRef({ PW: 1, PH: 1 });
+  const { scene } = useThree();
+  // the light pass: a half-size, mipmapped copy of the frame, and one quad
+  const light = useMemo(() => {
+    const target = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: LIGHT_VERT,
+      fragmentShader: LIGHT_FRAG,
+      uniforms: {
+        tLight: { value: target.texture },
+        uFrom: { value: new THREE.Vector2(0.5, 0.5) },
+        uAmt: { value: 0 },
+        uShafts: { value: 1 },
+        uFlash: { value: 0 },
+        uBeat: { value: 0 },
+        uAspect: { value: 1 },
+      },
+      ...additive,
+    });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+    quad.frustumCulled = false;
+    const overlay = new THREE.Scene();
+    overlay.add(quad);
+    return { target, mat, overlay, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+  }, []);
+  useEffect(() => {
+    const dpr = gl.getPixelRatio();
+    light.target.setSize(Math.max(2, Math.round((size.width * dpr) / 2)), Math.max(2, Math.round((size.height * dpr) / 2)));
+    light.mat.uniforms.uAspect.value = size.width / Math.max(1, size.height);
+  }, [size.width, size.height, gl, light]);
+  useEffect(() => () => light.target.dispose(), [light]);
   useEffect(() => {
     document.fonts.ready.then(() => setReady(true));
     const sync = () => setTiles(roomBus.tiles);
@@ -818,6 +904,7 @@ function Story() {
 
     // the picture lies below the text, a little beyond paragraph 2
     const PW = visW * 0.88, PH = visH * 0.75;
+    picSize.current = { PW, PH };
     material.uniforms.uPicAt.value.set(0, -1.3, CAM_AT[PICTURE] - CAM_Z - 0.6);
     const pic = buildPicture(rand, PW, PH);
 
@@ -931,8 +1018,50 @@ function Story() {
     starMats.lines.uniforms.uTrail.value = trail;
     starMats.lines.uniforms.uLine.value = Math.min(0.7, trail * 0.35) + 0.0001;
     camera.position.set(0, 0, z);
+
+    // where the light pours from: the world's middle while it shines, the
+    // synapse's gap while the picture stands
+    const b = u.value;
+    const worldAmt = 0.35 * form * (1 - smootherJs((b - 1.55) / 0.3));
+    const picAmt = 0.5 * smootherJs((b - 2.35) / 0.5) * (1 - smootherJs((b - 4.1) / 0.45));
+    const lm = light.mat.uniforms;
+    lm.uAmt.value = worldAmt + picAmt;
+    lm.uBeat.value = b;
+    const from = new THREE.Vector3();
+    if (picAmt > worldAmt) {
+      const { PH } = picSize.current;
+      const tilt = tiltAt(b), yaw = material.uniforms.uYaw.value as number;
+      const ly = -0.04 * PH;
+      const local = new THREE.Vector3(0, ly * Math.cos(tilt), -ly * Math.sin(tilt)).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+      from.copy(material.uniforms.uPicAt.value).add(local);
+      lm.uShafts.value = 1.0;
+      // a red core while signals cross
+      const t = material.uniforms.uSynT.value as number;
+      lm.uFlash.value = smootherJs((t - 0.15) / 0.2) * (1 - smootherJs((t - 0.85) / 0.15));
+    } else {
+      from.copy(sphere.at);
+      lm.uShafts.value = 0.8;
+      lm.uFlash.value = 0;
+    }
+    camera.updateMatrixWorld();
+    from.project(camera);
+    lm.uFrom.value.set(from.x * 0.5 + 0.5, from.y * 0.5 + 0.5);
+
+    // the frame, then (while there is light to scatter) its light over it
+    gl.setRenderTarget(null);
+    gl.render(scene, camera);
+    if (lm.uAmt.value > 0.002) {
+      gl.setRenderTarget(light.target);
+      gl.clear();
+      gl.render(scene, camera);
+      gl.setRenderTarget(null);
+      const auto = gl.autoClear;
+      gl.autoClear = false;
+      gl.render(light.overlay, light.cam);
+      gl.autoClear = auto;
+    }
     if (moving || synMoving || alive || clock.current.speed > 0.05) invalidate();
-  });
+  }, 1);
 
   if (!geometry) return null;
   return (
