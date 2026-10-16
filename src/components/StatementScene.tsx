@@ -225,6 +225,8 @@ const VERT = /* glsl */ `
     float pulse = exp(-pow((grow - fract(uSynT * 2.0)) * 12.0, 2.0)) + exp(-pow((grow - fract(uSynT * 2.0 + 0.5)) * 12.0, 2.0));
     light += synapse * (1.0 - signal) * 0.9 * pulse * step(0.001, uSynT) * (1.0 - step(0.999, uSynT));
     light += synapse * signal * (0.9 * sin(t * 3.14159) + 0.7 * smoother((t - 0.9) / 0.1) * (1.0 - smoother((uSynT - 0.97) / 0.03)));
+    // gathered into one point the neuron would blind; it brightens as it grows
+    light *= mix(1.0, 0.1 + 0.9 * sprout, (1.0 - chip) * m3 * (1.0 - signal));
     vLight = light;
     // red: some signals, and a few sparks inside the circuit
     vRed = synapse * step(2.5, kind) * step(kind, 3.5) + m3 * (1.0 - m5) * step(4.5, kind) * step(kind, 5.5);
