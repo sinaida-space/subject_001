@@ -24,6 +24,8 @@ export const roomBus = {
   /** the reader's own turn of the world, by mouse or touch: yaw and pitch, radians */
   dragYaw: 0,
   dragPitch: 0,
+  /** the closing paragraph's lower edge on screen, CSS px, so the circuit fits under it */
+  textBottom: 0,
   /** where the star title's top stands at scroll 0, in CSS px */
   titleY: 0,
   listeners: new Set<() => void>(),

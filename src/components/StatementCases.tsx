@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import DitherReveal from '@/components/DitherReveal';
 import { DitherHeading, H2_CLASS } from '@/components/PageParts';
 import type { Project } from '@/data/projects';
+import { roomBus } from '@/lib/roomBus';
 
 // The Statement's cases, with her portrait hidden among them. Nothing shows it
 // at first: when the mouse rests anywhere in the block outside a case, a lens
@@ -172,8 +173,62 @@ function AsciiPortrait({ host }: { host: RefObject<HTMLElement> }) {
   return <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-10 h-full w-full" aria-hidden="true" />;
 }
 
-export default function StatementCases({ projects, portrait }: { projects: Project[]; portrait: boolean }) {
+// In the Statement room the case images are not simply shown: they appear
+// through the same ordered dither the points drew their squares in, cell by
+// cell, as the reader scrolls, so the story runs on without a cut. A small
+// mask per image, its cells opened in Bayer order.
+const BAYER8 = [
+  0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+  3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21,
+];
+const MASK_CELL = 3; // css px per dither cell
+
+function useDitherIn(host: RefObject<HTMLElement>, enabled: boolean) {
+  useEffect(() => {
+    const root = host.current;
+    if (!enabled || !root) return;
+    const tiles = [...root.querySelectorAll<HTMLElement>('[data-room-tile]')];
+    const cv = document.createElement('canvas');
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    let last = -1;
+    const draw = () => {
+      // only in the room (on a phone the cases simply stand in the column)
+      if (roomBus.beats <= 1) {
+        tiles.forEach((t) => (t.style.maskImage = t.style.webkitMaskImage = ''));
+        return;
+      }
+      // from the moment the points settle until the story rests on the cases
+      const p = Math.min(1, Math.max(0, (roomBus.beat - 4.84) / 0.14));
+      const q = Math.round(p * 64);
+      if (q === last) return;
+      last = q;
+      tiles.forEach((t) => {
+        if (q >= 64) {
+          t.style.maskImage = t.style.webkitMaskImage = '';
+          return;
+        }
+        const w = Math.max(1, Math.round(t.clientWidth / MASK_CELL)), h = Math.max(1, Math.round(t.clientHeight / MASK_CELL));
+        cv.width = w;
+        cv.height = h;
+        const img = ctx.createImageData(w, h);
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++) img.data[(y * w + x) * 4 + 3] = BAYER8[(y & 7) * 8 + (x & 7)] < q ? 255 : 0;
+        ctx.putImageData(img, 0, 0);
+        const url = `url(${cv.toDataURL()})`;
+        t.style.maskImage = t.style.webkitMaskImage = url;
+        t.style.maskSize = t.style.webkitMaskSize = '100% 100%';
+      });
+    };
+    draw();
+    roomBus.listeners.add(draw);
+    return () => void roomBus.listeners.delete(draw);
+  }, [host, enabled]);
+}
+
+export default function StatementCases({ projects, portrait, ditherIn = false }: { projects: Project[]; portrait: boolean; ditherIn?: boolean }) {
   const hostRef = useRef<HTMLElement>(null);
+  useDitherIn(hostRef, ditherIn);
   return (
     // as wide as three squares that fit the screen's height, so the heading,
     // the buttons and the cases share one edge on the left and one on the right

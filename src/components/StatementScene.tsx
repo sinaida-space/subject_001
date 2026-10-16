@@ -773,6 +773,7 @@ const LINE_VERT = /* glsl */ `
   uniform float uTurn;    // its turn in the picture's plane: a rising diagonal, then straight ahead in the dive
   uniform float uMorph;   // lamps to cases
   uniform float uSwitch;  // the blade's angle: open, then closed by the scroll
+  uniform float uScale;   // the sheet's size, fitted under the text
   varying vec2 vCorner;
   varying float vKind;
   varying float vLine;
@@ -789,6 +790,7 @@ const LINE_VERT = /* glsl */ `
     }
     // a sheet facing the reader, anchored at the battery by the gap; in the
     // dive it lies down (uTilt) and its upper part rides the stretch
+    e.xy *= uScale;
     float y = e.y + e.z * uStretch;
     return uAnchor + vec3(e.x, y * cos(uTilt), -y * sin(uTilt));
   }
@@ -822,6 +824,7 @@ const LINE_FRAG = /* glsl */ `
   uniform float uLampOn;
   uniform vec3 uLamps;   // each lamp's light, one after another
   uniform float uPower;  // 0 while the switch is open, 1 once current flows
+  uniform float uWave;   // the first impulse after the switch closes, as a place along the circuit
   uniform float uAlpha;
   varying vec2 vCorner;
   varying float vLine;
@@ -838,10 +841,17 @@ const LINE_FRAG = /* glsl */ `
     // reader scrolls; the source pulses all the time
     float run = uPower * exp(-pow(fract(vAlong * 3.0 - uTime * 0.35 - uRaw * 0.9) - 0.5, 2.0) * 50.0);
     float source = abs(vKind - 6.0) < 0.5 ? 0.6 + 0.6 * sin(uTime * 2.4) : 0.0;
-    float which = vKind > 0.5 && vKind < 3.5 ? (vKind < 1.5 ? uLamps.x : vKind < 2.5 ? uLamps.y : uLamps.z) : 0.0;
+    // lamps (1-3) and their filling of light (11-13), shown only once lit
+    float lampNo = vKind > 10.5 ? vKind - 10.0 : vKind;
+    float which = lampNo > 0.5 && lampNo < 3.5 ? (lampNo < 1.5 ? uLamps.x : lampNo < 2.5 ? uLamps.y : uLamps.z) : 0.0;
+    if (vKind > 10.5 && which < 0.02) discard;
     float lit = which * (0.85 + 0.15 * sin(uTime * 9.0 + vAlong * 40.0)) + source;
-    float a = (core * (0.75 + 0.6 * run) + halo * (0.6 + run + 2.0 * lit)) * uAlpha * (1.0 + 1.5 * lit);
-    a = floor(a * 8.0 + bayer(gl_FragCoord.xy)) / 8.0;
+    // the first impulse: a bright front running from the source to the lamps
+    run += 2.5 * exp(-pow((vAlong - uWave) * 22.0, 2.0));
+    float a = (core * (0.75 + 0.6 * run) + halo * (0.6 + run + 0.5 * lit)) * uAlpha * (1.0 + 0.5 * lit);
+    // the lamp's filling is a soft warm light, the cross stays readable through it
+    if (vKind > 10.5) a *= 0.14;
+    a = floor(a * 20.0 + bayer(gl_FragCoord.xy)) / 20.0;
     if (a <= 0.0) discard;
     vec3 col = mix(uColor, uWarm, clamp(lit, 0.0, 1.0));
     gl_FragColor = vec4(col * a, a);
@@ -852,15 +862,16 @@ type V3 = [number, number, number];
 type Seg = { a: V3; b: V3; a2?: V3; b2?: V3; at: number; kind?: number; near?: number };
 
 /** the circuit, one closed loop, drawn the way a textbook draws it: a
- * rectangle read clockwise. On the left side the source, a battery (long
- * plate +, short plate -), the pulsing node the axon reaches for; along the
- * top a thick power line to a knife switch, which the scroll closes (the
- * moment of action: only then does current run on); three lamps (a circle
- * with a cross), her three projects, as rungs between the top rail and the
- * bottom rail; the bottom rail returns to -. Solder dots mark every join.
- * Coordinates in units of the picture's width, from the battery's middle.
- * In the dive the sheet lies down and everything from the lamps up rides the
- * stretch, so the rungs become long roads. */
+ * rectangle read clockwise. The source is where the axon reaches: the
+ * textbook symbol of a source, a circle with + and -, drawn round the
+ * junction's own pulsing light. From + a thick power line runs up the left
+ * side and along the top to a knife switch, which the scroll closes (the
+ * moment of action: only then does current run on, and its first impulse
+ * reaches the lamps one by one); three lamps (a circle with a cross), her
+ * three projects, stand as rungs between the top rail and the bottom rail,
+ * which returns into -. Solder dots mark every join. Coordinates in units of
+ * the picture's width, from the junction. In the dive the sheet lies down and
+ * everything from the lamps up rides the stretch: the rungs become roads. */
 function buildCircuit(PW: number) {
   const segs: Seg[] = [];
   const U = PW;
@@ -869,54 +880,54 @@ function buildCircuit(PW: number) {
   const L = (x0: number, y0: number, x1: number, y1: number, opt: Opt = {}) =>
     segs.push({ a: P(x0, y0, opt.r0 ?? 0), b: P(x1, y1, opt.r1 ?? 0), at: opt.at ?? 0, kind: opt.kind ?? 0 });
   const circle = (cx: number, cy: number, rad: number, opt: Opt & { ride?: number } = {}) => {
-    const n = 24;
+    const n = Math.max(24, Math.round(rad * 2400));
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
       L(cx + Math.cos(a0) * rad, cy + Math.sin(a0) * rad, cx + Math.cos(a1) * rad, cy + Math.sin(a1) * rad, { r0: opt.ride, r1: opt.ride, kind: opt.kind, at: opt.at });
     }
   };
-  // a solder dot: a few rings, filled
   const dot = (x: number, y: number, ride = 0, at = 0) => {
     for (const rr of [0.0035, 0.0022, 0.001]) circle(x, y, rr, { ride, at });
   };
-  // the rectangle, its lower left corner at the pad by the gap, where the
-  // light of the junction pulses; the battery sits up the left side, clear of it
-  const left = 0, right = 0.34, bottom = 0, top = 0.17, by = 0.08;
-  const lampY = 0.085, r = 0.02;
+  const top = 0.12, bottom = -0.08, rs = 0.03;
+  const lampY = 0.02, r = 0.022;
   const rungs = [0.2, 0.27, 0.34];
-  // the battery: long plate +, short plate -, and their signs
-  L(left - 0.022, by + 0.008, left + 0.022, by + 0.008, { kind: 6, at: 0 });
-  L(left - 0.011, by - 0.008, left + 0.011, by - 0.008, { kind: 6, at: 0 });
-  L(left + 0.03, by + 0.016, left + 0.042, by + 0.016, { kind: 6, at: 0 });
-  L(left + 0.036, by + 0.01, left + 0.036, by + 0.022, { kind: 6, at: 0 });
-  L(left + 0.03, by - 0.014, left + 0.042, by - 0.014, { kind: 6, at: 0 });
-  // from + up the left side and along the top: the power line
-  L(left, by + 0.008, left, top, { r1: 1, at: 0.05 });
-  L(left, top, 0.08, top, { r0: 1, r1: 1, kind: 5, at: 0.12 });
+  const right = rungs[2];
+  // the source: a circle round the junction, + above, - below
+  circle(0, 0, rs, { kind: 6, at: 0 });
+  L(-0.007, 0.012, 0.007, 0.012, { kind: 6, at: 0 });
+  L(0, 0.005, 0, 0.019, { kind: 6, at: 0 });
+  L(-0.007, -0.012, 0.007, -0.012, { kind: 6, at: 0 });
+  // from + the power line, up the left side and along the top
+  L(0, rs, 0, top, { r1: 1, kind: 5, at: 0.06 });
+  L(0, top, 0.08, top, { r0: 1, r1: 1, kind: 5, at: 0.14 });
   // the knife switch: pivot, blade (open until the scroll closes it), contact
   dot(0.08, top, 1, 0.2);
   L(0.08, top, 0.135, top, { r0: 1, r1: 1, kind: 4, at: 0.22 });
-  circle(0.14, top, 0.005, { ride: 1, at: 0.24 });
+  circle(0.14, top, 0.005, { ride: 1, at: 0.25 });
   // the top rail, and three lamps as rungs down to the bottom rail
   L(0.145, top, right, top, { r0: 1, r1: 1, at: 0.3 });
   for (const [i, x] of rungs.entries()) {
     const k = i + 1;
+    const at = 0.36 + i * 0.07;
     if (i < 2) {
-      dot(x, top, 1, 0.36);
-      dot(x, bottom, 0, 0.8);
+      dot(x, top, 1, at);
+      dot(x, bottom, 0, 0.82);
     }
-    L(x, top, x, lampY + r, { r0: 1, r1: 1, at: 0.4 });
-    circle(x, lampY, r, { ride: 1, kind: k, at: 0.5 });
+    L(x, top, x, lampY + r, { r0: 1, r1: 1, at });
+    circle(x, lampY, r, { ride: 1, kind: k, at: at + 0.02 });
     const d = r * 0.7071;
-    L(x - d, lampY - d, x + d, lampY + d, { r0: 1, r1: 1, kind: k, at: 0.52 });
-    L(x - d, lampY + d, x + d, lampY - d, { r0: 1, r1: 1, kind: k, at: 0.52 });
-    L(x, lampY - r, x, bottom, { r0: 1, r1: 0, at: 0.6 });
+    L(x - d, lampY - d, x + d, lampY + d, { r0: 1, r1: 1, kind: k, at: at + 0.03 });
+    L(x - d, lampY + d, x + d, lampY - d, { r0: 1, r1: 1, kind: k, at: at + 0.03 });
+    // its filling of light, there only once it is lit
+    for (let f = 0.86; f > 0.05; f -= 0.1) circle(x, lampY, r * f, { ride: 1, kind: 10 + k, at: at + 0.03 });
+    L(x, lampY - r, x, bottom, { r0: 1, r1: 0, at: 0.62 });
   }
-  // the bottom rail returns to -
-  L(right, bottom, left, bottom, { at: 0.7 });
-  L(left, bottom, left, by - 0.008, { at: 0.85 });
+  // the bottom rail returns into -
+  L(right, bottom, 0, bottom, { at: 0.75 });
+  L(0, bottom, 0, -rs, { at: 0.9 });
   const lamps = rungs.map((x) => P(x, lampY, 1));
-  return { segs, lamps };
+  return { segs, lamps, top };
 }
 
 /** strips for a list of segments, as one geometry */
@@ -1021,7 +1032,7 @@ function Story() {
   const [tiles, setTiles] = useState<Box[]>(roomBus.tiles);
   const clock = useRef({ time: 0, t: 0, spin: 0, z: CAM_AT[0], speed: 0, drift: 0, raw: 0, yaw: 0, pitch: 0, travel: 0, flight: 0 });
   const glowMesh = useRef<THREE.Mesh>(null);
-  const dive = useRef({ shiftX: 0, pad: [0, 0] as [number, number] });
+  const dive = useRef({ shiftX: 0, pad: [0, 0] as [number, number], top: 1, fit: 1 });
   const picSize = useRef({ PW: 1, PH: 1 });
   const { scene } = useThree();
   // the light pass: a half-size, mipmapped copy of the frame, and one quad
@@ -1193,6 +1204,8 @@ function Story() {
           uLamps: { value: new THREE.Vector3() },
           uPower: { value: 0 },
           uSwitch: { value: 0.6 },
+          uScale: { value: 1 },
+          uWave: { value: -1 },
           uAlpha: { value: 1 },
         },
         side: THREE.DoubleSide,
@@ -1327,6 +1340,7 @@ function Story() {
       }
     });
     dive.current.pad = [px, py];
+    dive.current.top = circuit.top * PW;
     lineMats.circuit.uniforms.uPW.value = PW;
     dive.current.shiftX = shiftX;
     material.uniforms.uSoma.value.set(pic.soma[0], pic.soma[1]);
@@ -1501,15 +1515,30 @@ function Story() {
       // drawn out from the source as the reader scrolls the closing
       // paragraph, then the lamps light
       lu.uDraw.value = smootherJs((raw - 3.5) / 0.75);
-      // the switch closes, then current runs and the lamps light one by one
-      const closed = smootherJs((raw - 4.05) / 0.12);
+      // the switch closes; the first impulse runs from the source through it,
+      // and each lamp lights as the impulse reaches it
+      const closed = smootherJs((raw - 4.05) / 0.1);
       lu.uSwitch.value = 0.6 * (1 - closed);
-      lu.uPower.value = smootherJs((raw - 4.15) / 0.06);
+      lu.uPower.value = smootherJs((raw - 4.12) / 0.06);
+      const wave = raw < 4.12 ? -1 : 0.2 + (raw - 4.12) * 1.6;
+      lu.uWave.value = wave;
       (lu.uLamps.value as THREE.Vector3).set(
-        smootherJs((raw - 4.2) / 0.06),
-        smootherJs((raw - 4.28) / 0.06),
-        smootherJs((raw - 4.36) / 0.06),
+        smootherJs((wave - 0.38) / 0.04),
+        smootherJs((wave - 0.45) / 0.04),
+        smootherJs((wave - 0.52) / 0.04),
       );
+      // the sheet fits between the closing paragraph and the junction
+      if (roomBus.textBottom > 0) {
+        const anchor = lu.uAnchor.value as THREE.Vector3;
+        const screen = anchor.clone().project(camera);
+        const anchorPx = (1 - screen.y) * 0.5 * size.height;
+        const dist = Math.max(0.5, camera.position.z - anchor.z);
+        const pxPerUnit = size.height / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * dist);
+        const need = dive.current.top * pxPerUnit;
+        const fit = Math.min(1, Math.max(0.4, (anchorPx - roomBus.textBottom - 28) / Math.max(1, need)));
+        dive.current.fit = THREE.MathUtils.damp(dive.current.fit, fit, 6, delta);
+      }
+      lu.uScale.value = dive.current.fit + (1 - dive.current.fit) * smootherJs(dv / 0.35);
       lu.uLampOn.value = 1;
       lu.uAlpha.value = 1 - smootherJs((u.value - 4.86) / 0.1);
     }

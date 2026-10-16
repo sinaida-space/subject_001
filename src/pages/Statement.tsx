@@ -84,7 +84,7 @@ const Statement = () => {
             closingClass={ROOM_CLOSING_CLASS}
             accentParts={ACCENT_PARTS}
             accentMark="shared memory"
-            finale={<StatementCases projects={works} portrait={hover} />}
+            finale={<StatementCases projects={works} portrait={hover} ditherIn />}
           />
         ) : (
           <>
