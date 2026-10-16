@@ -57,6 +57,7 @@ const SPIN = 0.012; // the world's own turn, radians per second: barely there
 const RAYS = 34;
 const SIGNALS = 36;
 const STARS = 4200;
+const CRUISE = 1.6; // how fast the stars drift past while the reader rests, units per second
 
 /** the camera's depth at a moment of story time */
 function camAt(beat: number) {
@@ -85,9 +86,10 @@ const COMMON_GLSL = /* glsl */ `
 `;
 
 const VERT = /* glsl */ `
-  attribute vec2 aRing;   // the point's place on the world: angle round, latitude
+  attribute vec4 aRing;   // the point's place on the world: angle round, latitude, its word's middle angle, its place in the word (cells from the middle)
   attribute vec3 aPic;    // its place in the picture: across, along (in its plane), side
   attribute vec3 aSynEnd; // for a signal: where it lands, in the picture's plane
+  attribute vec3 aRun;    // its place on the traces the camera dives along to the cases
   attribute vec3 aCases;
   attribute vec4 aMeta;   // seed, grow, glyph cell (0: not a letter), kind
   attribute float aDelay; // when a signal sets off, through the synapse's hold
@@ -97,6 +99,11 @@ const VERT = /* glsl */ `
   uniform float uPx;
   uniform float uProj;
   uniform float uLetter;
+  uniform float uCells;   // how many glyph cells the atlas holds
+  uniform float uReach;   // how far the two ends have reached towards each other
+  uniform float uRaw;     // the scroll itself, for small motions that follow it
+  uniform float uPW;
+  uniform float uRunNear; // where the traces begin, as a depth
   uniform vec3 uSphereAt;
   uniform float uRadius;
   uniform vec3 uPicAt;
@@ -124,11 +131,15 @@ const VERT = /* glsl */ `
     float open = smoother((uBeat - 1.08) / 0.72);
     float theta = aRing.x + uSpin, phi = aRing.y;
     vec3 n = rotY(vec3(cos(phi) * cos(theta), sin(phi), -cos(phi) * sin(theta)), (1.0 - form) * 2.2);
-    // the flare: the shell swells outwards, mostly sideways, so the reader
-    // flies through its middle
-    float reach = 1.0 + 1.5 + 4.5 * fract(seed * 17.3);
-    vec3 outward = normalize(vec3(n.xy, n.z * 0.25) + vec3(1e-4));
-    vec3 world = uSphereAt + mix(n * uRadius, outward * uRadius * reach, open);
+    // the flare: whole words leave the shell together, swelling outwards,
+    // mostly sideways, so the reader flies through their middle and reads them
+    float wordTheta = aRing.z + uSpin;
+    vec3 wn = rotY(vec3(cos(phi) * cos(wordTheta), sin(phi), -cos(phi) * sin(wordTheta)), (1.0 - form) * 2.2);
+    float wordSeed = fract(sin(aRing.z * 91.3 + phi * 47.1) * 4375.85);
+    float reach = 2.5 + 4.5 * wordSeed;
+    vec3 outward = normalize(vec3(wn.xy, wn.z * 0.25) + vec3(1e-4));
+    vec3 flight = uSphereAt + outward * uRadius * reach + vec3(aRing.w * uLetter, 0.0, 0.0);
+    vec3 world = mix(uSphereAt + n * uRadius, flight, open);
     // dawn sweeps round from behind and settles at the upper left
     float la = 4.64 - 2.4 * form;
     vec3 L = normalize(vec3(cos(la) * 0.85, 0.45, sin(la) * 0.85));
@@ -146,11 +157,15 @@ const VERT = /* glsl */ `
     // the neuron has depth: its strands lie at different heights over the plane
     float depth = (fract(seed * 29.3) - 0.5) * 0.5 * (1.0 - chip);
     // and the whole picture turns a little towards the reader as it rises
-    vec3 local = rotY(vec3(aPic.x, aPic.y * c - depth * sn, -aPic.y * sn - depth * c), uYaw);
+    // the two ends reach towards each other while the reader scrolls, and sway
+    // a little, the way the hands in the fresco almost meet
+    float nearEnd = chip > 0.5 ? 1.0 - smoothstep(0.0, 0.17 * uPW, aPic.x) : smoothstep(-0.16 * uPW, 0.0, aPic.x);
+    vec2 pic = aPic.xy + nearEnd * vec2((chip > 0.5 ? -1.0 : 1.0) * uReach * 0.018 * uPW, 0.006 * uPW * sin(uRaw * 5.0 + chip * 2.0));
+    vec3 local = rotY(vec3(pic.x, pic.y * c - depth * sn, -pic.y * sn - depth * c), uYaw);
     vec3 picture = uPicAt + local;
     // a signal crosses from the axon's end to the circuit's pad
     float t = smoother((uSynT * 1.6 - aDelay) / 0.45);
-    vec2 sig = mix(aPic.xy, aSynEnd.xy, t);
+    vec2 sig = mix(aPic.xy + vec2(uReach * 0.018 * uPW, 0.0), aSynEnd.xy - vec2(uReach * 0.018 * uPW, 0.0), t);
     sig.y += sin(t * 3.14159) * 0.03 * (fract(seed * 7.3) - 0.5);
     float signal = step(1.5, kind) * step(kind, 3.5);
     picture = mix(picture, uPicAt + rotY(vec3(sig.x, sig.y * c, -sig.y * sn), uYaw), signal);
@@ -158,7 +173,11 @@ const VERT = /* glsl */ `
     float m1 = win(0.0, 0.95, seed);
     // the neuron gathers after paragraph 1, the circuit draws itself afterwards
     float m3 = chip > 0.5 ? win(3.06, 3.94, grow) : win(2.06, 2.96, grow * 0.8 + seed * 0.2);
-    float m5 = win(4.08, 4.88, seed);
+    // after the synapse: the points lie down as traces round the camera's path,
+    // the near ones first, and the camera dives along them; at their end they
+    // rise into the cases
+    float m4 = win(4.05, 4.5, clamp((-aRun.z + uRunNear) / 20.0, 0.0, 1.0));
+    float m5 = win(4.52, 4.9, seed);
     float m6 = win(5.08, 5.9, seed);
 
     vec3 p = position;
@@ -166,7 +185,8 @@ const VERT = /* glsl */ `
     // on the way to the picture, points swing wide, so they come in on curves
     p = mix(p, picture, m3) + (dust * 0.9 + vec3(0.0, -0.6, 0.0)) * sin(3.14159 * m3);
     // space rushes past: points swing towards the reader on their way to the cases
-    p = mix(p, aCases, m5) + (dust * 1.4 + vec3(0.0, 0.0, 3.0 * fract(seed * 3.1))) * sin(3.14159 * m5);
+    p = mix(p, aRun, m4) + dust * 0.3 * sin(3.14159 * m4);
+    p = mix(p, aCases, m5) + dust * 0.5 * sin(3.14159 * m5);
     p += (dust * 4.0 + vec3(0.0, 1.5, 3.0 * fract(seed * 5.3))) * m6;
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -175,7 +195,9 @@ const VERT = /* glsl */ `
     // letters on the world and in its flare, stars everywhere else
     float worldness = m1 * (1.0 - m3);
     vGlyphness = smoothstep(0.35, 0.9, m1) * (1.0 - m3) * letter;
-    vGlyph = glyph;
+    // whole, the world is fragments of script; in flight its words read
+    float fragment = 1.0 + floor(fract(seed * 53.1) * uCells);
+    vGlyph = open > 0.12 ? glyph : fragment;
     // only the letters write the world; the rest wait dark for the picture
     float light = mix(1.0, worldLight * letter, worldness);
     // in the picture: beads of light on the neuron, metal on the circuit;
@@ -184,7 +206,9 @@ const VERT = /* glsl */ `
     light = mix(light, glint, m3) + 1.6 * exp(-pow((m3 - 0.93) * 11.0, 2.0)) * step(0.01, m3);
     // while the reader scrolls through the synapse: pulses run down the axon
     // and in along the traces, signals cross the gap and land
-    float synapse = smoothstep(0.9, 1.0, m3) * (1.0 - m5);
+    float synapse = smoothstep(0.9, 1.0, m3) * (1.0 - m4);
+    // on the traces, light runs inwards ahead of the camera
+    light = mix(light, 0.7 + 0.6 * exp(-pow(fract(aRun.z * 0.15 + uRaw * 1.5) - 0.5, 2.0) * 40.0), m4 * (1.0 - m5));
     float pulse = exp(-pow((grow - fract(uSynT * 2.0)) * 12.0, 2.0)) + exp(-pow((grow - fract(uSynT * 2.0 + 0.5)) * 12.0, 2.0));
     light += synapse * (1.0 - signal) * 0.9 * pulse * step(0.001, uSynT) * (1.0 - step(0.999, uSynT));
     light += synapse * signal * (0.9 * sin(t * 3.14159) + 0.7 * smoother((t - 0.9) / 0.1) * (1.0 - smoother((uSynT - 0.97) / 0.03)));
@@ -329,16 +353,22 @@ const GLOW_FRAG = /* glsl */ `
   }
 `;
 
-// the stars the camera flies through: still while it rests, drawn out into
-// lines while it travels
+// the stars the camera flies through, always: they drift past even while a
+// paragraph holds, so the flight inwards never stops, and they draw out into
+// lines as the scroll speeds the camera up. They live in a box that travels
+// with the camera and wraps, so there is no end to them.
 const STAR_VERT = /* glsl */ `
   attribute float aSeed;
   attribute float aTail; // 0 the star, 1 the end of its trail
   uniform float uPx;
   uniform float uTrail;
+  uniform float uCamZ;
+  uniform float uDrift;
   varying float vA;
   void main() {
-    vec3 p = position - vec3(0.0, 0.0, aTail * uTrail * (0.6 + 0.8 * fract(aSeed * 3.7)));
+    // 80 units of stars, from 72 ahead of the camera to 8 behind it
+    float rel = mod(position.z - uCamZ + uDrift + 72.0, 80.0) - 72.0;
+    vec3 p = vec3(position.xy, uCamZ + rel) - vec3(0.0, 0.0, aTail * uTrail * (0.6 + 0.8 * fract(aSeed * 3.7)));
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float dist = -mv.z;
@@ -382,6 +412,7 @@ const LIGHT_FRAG = /* glsl */ `
   uniform float uShafts;
   uniform float uFlash; // red at the source while a signal crosses
   uniform float uBeat;
+  uniform float uRaw;
   uniform float uAspect;
   varying vec2 vUv;
   ${BAYER_GLSL}
@@ -407,7 +438,11 @@ const LIGHT_FRAG = /* glsl */ `
       shafts += texture2D(tLight, q, 2.5).rgb * decay;
       decay *= 0.93;
     }
-    vec3 col = (glow * 0.55 + shafts * 0.07 * uShafts) * haze;
+    // the shafts are not even: brighter bands sweep round the source with the scroll
+    vec2 rel = (uv - uFrom) * vec2(uAspect, 1.0);
+    float ang = atan(rel.y, rel.x);
+    float sweep = 0.55 + 0.45 * sin(ang * 7.0 + uRaw * 3.2) * sin(ang * 3.0 - uRaw * 1.7);
+    vec3 col = (glow * 0.55 + shafts * 0.07 * uShafts * sweep) * haze;
     // the crossing: a small red core at the source
     vec2 d = (uv - uFrom) * vec2(uAspect, 1.0);
     col *= uAmt;
@@ -432,6 +467,8 @@ function makeAtlas() {
   cv.width = cv.height = ATLAS * cell;
   const ctx = cv.getContext('2d');
   const sequence: number[] = [];
+  // for each cell of the sequence: its place in its word, and the word's length
+  const place: [number, number][] = [];
   if (ctx) {
     const font = `500 44px system-ui, 'Noto Sans', sans-serif`;
     let k = 1;
@@ -452,13 +489,14 @@ function makeAtlas() {
       for (let j = 0; j < n; j++, k++) {
         ctx.drawImage(strip, j * cell, 0, cell, cell, (k % ATLAS) * cell, Math.floor(k / ATLAS) * cell, cell, cell);
         sequence.push(k);
+        place.push([j, n]);
       }
     }
   }
   const tex = new THREE.CanvasTexture(cv);
   tex.minFilter = THREE.LinearFilter;
   tex.magFilter = THREE.LinearFilter;
-  return { tex, sequence };
+  return { tex, sequence, place, cells: sequence.length };
 }
 
 // deterministic noise, so every visit shows the same scene
@@ -581,7 +619,7 @@ function buildPicture(rand: () => number, PW: number, PH: number) {
   }
 
   // ── the circuit: growth runs in from the right edge to the pad
-  const right = 0.62 * PW;
+  const right = 0.5 * PW;
   const cgrow = (x: number) => Math.min(1, Math.max(0, 1 - (x - pad[0]) / (right - pad[0])));
   // a trace is a metal strip: two close edges, so it reads as metal, not a dotted line
   const line = (x0: number, y0: number, x1: number, y1: number, s = step * 0.7, half = PW * 0.0012) => {
@@ -600,39 +638,70 @@ function buildPicture(rand: () => number, PW: number, PH: number) {
   // the pad, a ring with a filled core
   ring(pad[0] + PW * 0.007, pad[1], PW * 0.007);
   for (let i = 0; i < 90; i++) pts.push([pad[0] + PW * 0.007 + gauss() * PW * 0.003, pad[1] + gauss() * PW * 0.003, 1, 1, 0]);
-  // two bundles of traces from the right, bending at 45 degrees into one bus
-  const traces = 15;
-  const busX = 0.12 * PW;
-  for (let k = 0; k < traces; k++) {
-    const from = k < traces / 2 ? -0.4 + k * 0.035 : 0.12 + (k - traces / 2) * 0.035;
-    const y0 = from * PH;
-    const yb = pad[1] + (k - (traces - 1) / 2) * PW * 0.0042;
-    const xa = 0.44 * PW - Math.abs(k - (traces - 1) / 2) * PW * 0.008;
-    const dy = yb - y0;
-    line(right, y0, xa, y0);
-    line(xa, y0, xa - Math.abs(dy), yb);
-    line(xa - Math.abs(dy), yb, busX + (k % 3) * PW * 0.01, yb);
-    if (k !== Math.floor(traces / 2)) ring(busX + (k % 3) * PW * 0.01 - PW * 0.003, yb, PW * 0.0022);
-  }
-  // the one that goes on to the pad
-  line(busX, pad[1], pad[0] + PW * 0.014, pad[1]);
-  // a chip on the upper bundle, pins on two sides
-  const icX = 0.3 * PW, icY = 0.28 * PH, icW = 0.06 * PW, icH = 0.07 * PW;
-  for (const [a, b, c, d] of [[-1, -1, 1, -1], [-1, 1, 1, 1], [-1, -1, -1, 1], [1, -1, 1, 1]]) line(icX + a * icW, icY + b * icH, icX + c * icW, icY + d * icH);
-  for (let k = 0; k < 8; k++) {
-    const y = icY - icH + ((k + 0.5) / 8) * icH * 2;
-    line(icX - icW - PW * 0.012, y, icX - icW, y);
-    line(icX + icW, y, icX + icW + PW * 0.012, y);
-  }
-  // vertical rails at the far right, dense with vias
-  for (let k = 0; k < 5; k++) {
-    const x = (0.5 + k * 0.02) * PW;
-    line(x, -0.45 * PH, x, 0.45 * PH, step);
-    for (let j = 0; j < 9; j++) ring(x, (-0.4 + j * 0.1) * PH, PW * 0.002);
-  }
-  // red sparks inside the circuit, thickest near where it meets the neuron
-  for (let k = 0; k < 160; k++) {
-    const x = busX + Math.pow(rand(), 1.8) * (0.48 * PW), y = pad[1] + gauss() * 0.22 * PH;
+  // the schematic of a nerve cell's membrane, the way circuit theory draws it
+  // (Hodgkin and Huxley): between the inside and the outside, in parallel, a
+  // capacitor for the membrane and, for each kind of ion channel, a
+  // resistance in series with its battery. The machine's way of seeing the
+  // cell it reaches for.
+  const top = 0.2 * PH, bottom = -0.24 * PH;
+  const x0 = 0.15 * PW, x1 = 0.47 * PW;
+  line(x0, top, x1, top);
+  line(x0, bottom, x1, bottom);
+  const w = PW * 0.015; // half the width of a symbol
+  const zigzag = (x: number, y0: number, y1: number) => {
+    const n = 6, a = w * 0.6;
+    let px = x, py = y0;
+    for (let i = 1; i <= n; i++) {
+      const y = y0 + ((y1 - y0) * i) / n;
+      const nx = i === n ? x : x + (i % 2 ? a : -a);
+      line(px, py, nx, y);
+      px = nx;
+      py = y;
+    }
+  };
+  const plates = (x: number, y: number, wide: number, narrow: number, gap: number) => {
+    line(x - wide, y + gap / 2, x + wide, y + gap / 2);
+    line(x - narrow, y - gap / 2, x + narrow, y - gap / 2);
+  };
+  const branch = (x: number, kind: 'c' | 'g' | 'gv') => {
+    const midY = (top + bottom) / 2;
+    if (kind === 'c') {
+      // the membrane: a capacitor
+      line(x, top, x, midY + w * 0.25);
+      plates(x, midY, w, w, w * 0.5);
+      line(x, midY - w * 0.25, x, bottom);
+      return;
+    }
+    // a channel: its resistance (variable for sodium and potassium), then its battery
+    const rTop = top - 0.06 * PH, rBot = midY + 0.04 * PH;
+    line(x, top, x, rTop);
+    zigzag(x, rTop, rBot);
+    if (kind === 'gv') {
+      // the arrow across: this resistance changes with the voltage
+      line(x - w * 1.1, rBot - 0.01 * PH, x + w * 1.1, rTop + 0.01 * PH);
+      line(x + w * 1.1, rTop + 0.01 * PH, x + w * 0.55, rTop + 0.01 * PH);
+      line(x + w * 1.1, rTop + 0.01 * PH, x + w * 1.0, rTop + 0.045 * PH);
+    }
+    const bY = midY - 0.07 * PH;
+    line(x, rBot, x, bY + w * 0.3);
+    plates(x, bY, w * 1.1, w * 0.55, w * 0.6);
+    line(x, bY - w * 0.3, x, bottom);
+  };
+  branch(0.2 * PW, 'c');
+  branch(0.29 * PW, 'gv');
+  branch(0.38 * PW, 'gv');
+  branch(0.46 * PW, 'g');
+  // where the wires join the rails, a dot
+  for (const x of [0.2, 0.29, 0.38, 0.46]) for (const y of [top, bottom]) for (let i = 0; i < 26; i++) pts.push([x * PW + gauss() * PW * 0.002, y + gauss() * PW * 0.002, 1, cgrow(x * PW), 0]);
+  // the outside goes to ground
+  line(x1, bottom, x1, bottom - 0.05 * PH);
+  for (let k = 0; k < 3; k++) line(x1 - w * (1 - k * 0.3), bottom - 0.05 * PH - k * w * 0.35, x1 + w * (1 - k * 0.3), bottom - 0.05 * PH - k * w * 0.35);
+  // the inside reaches out: one wire from the inner rail to the pad by the gap
+  line(x0, top, x0, pad[1]);
+  line(x0, pad[1], pad[0] + PW * 0.014, pad[1]);
+  // red sparks along the wire that reaches out, thickest by the gap
+  for (let k = 0; k < 60; k++) {
+    const x = pad[0] + Math.pow(rand(), 1.8) * (x0 - pad[0]), y = pad[1] + gauss() * 0.01 * PH;
     pts.push([x, y, 1, cgrow(x), 5]);
   }
   // and a faint red haze in the gap itself, the place where they almost touch
@@ -664,6 +733,48 @@ function sampleTiles(tiles: Box[]) {
   return pts;
 }
 
+/** the traces the camera dives along after the synapse: lines on a floor, a
+ * ceiling and two walls round its path, each jogging at 45 degrees now and
+ * then the way a circuit's traces do, from just past the synapse to the cases */
+function buildRun(rand: () => number, near: number, far: number) {
+  const lines: [number, number, number][][] = [];
+  const surfaces: [number, number, boolean][] = []; // fixed coordinate, spread, vertical (a wall)
+  for (let k = 0; k < 6; k++) surfaces.push([-1.6, -3.0 + k * 1.2, false]);
+  for (let k = 0; k < 3; k++) surfaces.push([1.9, -2.0 + k * 2.0, false]);
+  for (let k = 0; k < 2; k++) surfaces.push([k === 0 ? -3.6 : 3.6, -0.4, true]);
+  for (const [fixed, start, wall] of surfaces) {
+    const line: [number, number, number][] = [];
+    let a = start, z = near;
+    while (z > far) {
+      const run = 1.5 + rand() * 4;
+      line.push([a, fixed, z], [a, fixed, z - run]);
+      z -= run;
+      // a jog: across as far as it goes deeper
+      const jog = (rand() - 0.5) * 0.9;
+      line.push([a, fixed, z], [a + jog, fixed, z - Math.abs(jog)]);
+      a += jog;
+      z -= Math.abs(jog);
+    }
+    lines.push(line.map(([u, f, zz]) => (wall ? [f, u, zz] : [u, f, zz])));
+  }
+  // as one list of segments, sampled evenly
+  const segs: [number[], number[]][] = [];
+  for (const l of lines) for (let i = 0; i + 1 < l.length; i += 2) segs.push([l[i], l[i + 1]]);
+  const lens = segs.map(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]));
+  const total = lens.reduce((x, y) => x + y, 0);
+  return (t: number) => {
+    let d = t * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (d <= lens[i]) {
+        const [p, q] = segs[i], f = d / (lens[i] || 1);
+        return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
+      }
+      d -= lens[i];
+    }
+    return segs[segs.length - 1][1];
+  };
+}
+
 /** where the world's light comes from, as it forms (as in the shader) */
 function lightDir(form: number) {
   const la = 4.64 - 2.4 * form;
@@ -679,7 +790,7 @@ function tiltAt(beat: number) {
 /** the stars on the camera's path: a long tube round it, none on the axis */
 function makeStars() {
   const rand = rng(41);
-  const far = CAM_AT[BEATS] - 30, near = CAM_AT[0] + 4;
+  const far = -80, near = 0;
   const pos = new Float32Array(STARS * 3), seed = new Float32Array(STARS);
   const linePos = new Float32Array(STARS * 6), lineSeed = new Float32Array(STARS * 2), tail = new Float32Array(STARS * 2);
   for (let i = 0; i < STARS; i++) {
@@ -710,7 +821,7 @@ function Story() {
   const { camera, invalidate, gl, size } = useThree();
   const [ready, setReady] = useState(false);
   const [tiles, setTiles] = useState<Box[]>(roomBus.tiles);
-  const clock = useRef({ time: 0, spin: 0, z: CAM_AT[0], speed: 0 });
+  const clock = useRef({ time: 0, spin: 0, z: CAM_AT[0], speed: 0, drift: 0, raw: 0 });
   const glowMesh = useRef<THREE.Mesh>(null);
   const picSize = useRef({ PW: 1, PH: 1 });
   const { scene } = useThree();
@@ -727,6 +838,7 @@ function Story() {
         uShafts: { value: 1 },
         uFlash: { value: 0 },
         uBeat: { value: 0 },
+        uRaw: { value: 0 },
         uAspect: { value: 1 },
       },
       ...additive,
@@ -763,6 +875,11 @@ function Story() {
           uPx: { value: gl.getPixelRatio() },
           uProj: { value: 1 },
           uLetter: { value: 0.1 },
+          uCells: { value: atlas.cells },
+          uReach: { value: 0 },
+          uRaw: { value: 0 },
+          uPW: { value: 1 },
+          uRunNear: { value: -(CAM_AT[SYNAPSE] - 1.5) },
           uSphereAt: { value: new THREE.Vector3() },
           uRadius: { value: 1 },
           uPicAt: { value: new THREE.Vector3() },
@@ -812,7 +929,14 @@ function Story() {
       new THREE.ShaderMaterial({
         vertexShader: STAR_VERT,
         fragmentShader: STAR_FRAG,
-        uniforms: { uPx: { value: gl.getPixelRatio() }, uTrail: { value: 0 }, uLine: { value: line }, uColor: { value: new THREE.Color('#f2efe9') } },
+        uniforms: {
+          uPx: { value: gl.getPixelRatio() },
+          uTrail: { value: 0 },
+          uLine: { value: line },
+          uCamZ: { value: CAM_AT[0] },
+          uDrift: { value: 0 },
+          uColor: { value: new THREE.Color('#f2efe9') },
+        },
         ...additive,
       });
     return { points: make(0), lines: make(0.0001) };
@@ -883,7 +1007,7 @@ function Story() {
     material.uniforms.uLetter.value = letter;
 
     // the lines of script round the world, each ring as many cells as fit
-    const ring: [number, number, number][] = []; // theta, phi, glyph
+    const ring: [number, number, number, number, number][] = []; // theta, phi, glyph, word's middle theta, place from the middle
     const seq = atlas.sequence;
     const rows = Math.max(6, Math.floor((Math.PI * radius * 0.86) / (letter * 1.6)));
     for (let j = 0; j < rows; j++) {
@@ -891,7 +1015,14 @@ function Story() {
       const count = Math.floor((2 * Math.PI * radius * Math.cos(phi)) / letter);
       const offset = Math.floor(rand() * seq.length);
       // increasing theta runs left to right across the front (theta = 3pi/2)
-      for (let k = 0; k < count; k++) ring.push([Math.PI / 2 + ((k + 0.5) * 2 * Math.PI) / count, phi, seq[(k + offset) % seq.length]]);
+      const dt = (2 * Math.PI) / count;
+      for (let k = 0; k < count; k++) {
+        const q = (k + offset) % seq.length;
+        const [at, len] = atlas.place[q];
+        const th = Math.PI / 2 + (k + 0.5) * dt;
+        const mid = (len - 1) / 2;
+        ring.push([th, phi, seq[q], th + (mid - at) * dt, at - mid]);
+      }
     }
     // which points write the world: an even pick from all over the title
     const order = Array.from({ length: N }, (_, i) => i);
@@ -905,14 +1036,17 @@ function Story() {
     // the picture lies below the text, a little beyond paragraph 2
     const PW = visW * 0.88, PH = visH * 0.75;
     picSize.current = { PW, PH };
+    material.uniforms.uPW.value = PW;
     material.uniforms.uPicAt.value.set(0, -1.3, CAM_AT[PICTURE] - CAM_Z - 0.6);
     const pic = buildPicture(rand, PW, PH);
 
     const pos = new Float32Array(N * 3);
-    const ringA = new Float32Array(N * 2);
+    const ringA = new Float32Array(N * 4);
     const picA = new Float32Array(N * 3);
     const synEnd = new Float32Array(N * 3);
     const cas = new Float32Array(N * 3);
+    const run = new Float32Array(N * 3);
+    const runAt = buildRun(rand, CAM_AT[SYNAPSE] - 1.5, CAM_AT[CASES] - CAM_Z - 1);
     const meta = new Float32Array(N * 4);
     const delay = new Float32Array(N);
     const golden = Math.PI * (3 - Math.sqrt(5));
@@ -922,13 +1056,14 @@ function Story() {
       pos.set([wx, wy, 0], i * 3);
       let glyph = 0;
       if (role[i] >= 0) {
-        const [th, ph, g] = ring[role[i]];
-        ringA.set([th, ph], i * 2);
+        const [th, ph, g, mid, at] = ring[role[i]];
+        ringA.set([th, ph, mid, at], i * 4);
         glyph = g;
       } else {
         // the rest sit evenly on the sphere, unseen (Fibonacci)
         const y = 1 - (2 * (i + 0.5)) / N;
-        ringA.set([Math.PI / 2 + ((golden * i) % (Math.PI * 2)), Math.asin(y) * 0.95], i * 2);
+        const th = Math.PI / 2 + ((golden * i) % (Math.PI * 2));
+        ringA.set([th, Math.asin(y) * 0.95, th, 0], i * 4);
       }
       // the picture: the first points carry the signals, the rest draw it
       let kind = 0, grow = 0;
@@ -947,13 +1082,15 @@ function Story() {
       }
       const [cx, cy] = plane.at(cases[i][0], cases[i][1]);
       cas.set([cx, cy, casesZ], i * 3);
+      run.set(runAt(rand()), i * 3);
       meta.set([rand(), grow, glyph, kind], i * 4);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('aRing', new THREE.BufferAttribute(ringA, 2));
+    g.setAttribute('aRing', new THREE.BufferAttribute(ringA, 4));
     g.setAttribute('aPic', new THREE.BufferAttribute(picA, 3));
     g.setAttribute('aSynEnd', new THREE.BufferAttribute(synEnd, 3));
+    g.setAttribute('aRun', new THREE.BufferAttribute(run, 3));
     g.setAttribute('aCases', new THREE.BufferAttribute(cas, 3));
     g.setAttribute('aMeta', new THREE.BufferAttribute(meta, 4));
     g.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1));
@@ -994,7 +1131,6 @@ function Story() {
       clock.current.time += dt;
       clock.current.spin += dt * SPIN * (1 - open);
     }
-    material.uniforms.uSpin.value = clock.current.spin;
     material.uniforms.uTilt.value = tiltAt(u.value);
     material.uniforms.uYaw.value = 0.32 * (1 - smootherJs((u.value - 2.2) / 1.8));
     const flare = Math.sin(Math.PI * open);
@@ -1005,7 +1141,14 @@ function Story() {
     rayMat.uniforms.uGlow.value = settle * 2.4 * (1 + 0.8 * flare);
     rayMat.uniforms.uOpen.value = open;
     rayMat.uniforms.uTime.value = clock.current.time;
-    rayMat.uniforms.uTurn.value = (1 - form) * 2.2 + clock.current.spin;
+    clock.current.raw = THREE.MathUtils.damp(clock.current.raw, roomBus.raw, 6, delta);
+    const raw = clock.current.raw;
+    // the rays turn with the scroll as well as on their own
+    rayMat.uniforms.uTurn.value = (1 - form) * 2.2 + clock.current.spin + raw * 0.45;
+    material.uniforms.uSpin.value = clock.current.spin + raw * 0.45;
+    material.uniforms.uRaw.value = raw;
+    // the axon and the last wire reach for each other through the synapse's hold
+    material.uniforms.uReach.value = smootherJs((raw - SYNAPSE + 0.6) / 1.1);
     rayMat.uniforms.uLight.value.copy(lightDir(form));
 
     // fly towards the paragraph in focus, straight ahead; the stars draw out
@@ -1014,7 +1157,13 @@ function Story() {
     const speed = Math.abs(z - clock.current.z) / Math.max(dt, 1e-3);
     clock.current.z = z;
     clock.current.speed = THREE.MathUtils.damp(clock.current.speed, speed, 8, delta);
-    const trail = Math.min(4, clock.current.speed * 0.05);
+    // a steady cruise inwards, faster while the camera itself travels
+    clock.current.drift += dt * CRUISE;
+    const trail = Math.min(4, (clock.current.speed + CRUISE) * 0.05);
+    for (const m of [starMats.points, starMats.lines]) {
+      m.uniforms.uCamZ.value = z;
+      m.uniforms.uDrift.value = clock.current.drift;
+    }
     starMats.lines.uniforms.uTrail.value = trail;
     starMats.lines.uniforms.uLine.value = Math.min(0.7, trail * 0.35) + 0.0001;
     camera.position.set(0, 0, z);
@@ -1025,10 +1174,17 @@ function Story() {
     const worldAmt = 0.35 * form * (1 - smootherJs((b - 1.55) / 0.3));
     const picAmt = 0.5 * smootherJs((b - 2.35) / 0.5) * (1 - smootherJs((b - 4.1) / 0.45));
     const lm = light.mat.uniforms;
-    lm.uAmt.value = worldAmt + picAmt;
+    // a burst of light as the traces rise into the cases
+    const casesAmt = 0.5 * Math.exp(-Math.pow((b - 4.84) / 0.12, 2));
+    lm.uAmt.value = worldAmt + picAmt + casesAmt;
     lm.uBeat.value = b;
+    lm.uRaw.value = raw;
     const from = new THREE.Vector3();
-    if (picAmt > worldAmt) {
+    if (casesAmt > Math.max(picAmt, worldAmt)) {
+      from.set(0, 0, CAM_AT[CASES] - CAM_Z);
+      lm.uShafts.value = 0.7;
+      lm.uFlash.value = 0;
+    } else if (picAmt > worldAmt) {
       const { PH } = picSize.current;
       const tilt = tiltAt(b), yaw = material.uniforms.uYaw.value as number;
       const ly = -0.04 * PH;
@@ -1060,7 +1216,8 @@ function Story() {
       gl.render(light.overlay, light.cam);
       gl.autoClear = auto;
     }
-    if (moving || synMoving || alive || clock.current.speed > 0.05) invalidate();
+    // the flight never stops while the room is on screen
+    if (roomBus.visible) invalidate();
   }, 1);
 
   if (!geometry) return null;

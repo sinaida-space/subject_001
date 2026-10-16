@@ -32,6 +32,21 @@ const BEATS = 6;
 const CASES = 5;
 // vh of scroll per beat
 const BEAT_VH = 210;
+// how long the move from each beat to the next lasts, in beats: the title
+// goes quickly, and the cases hold, then scatter fast, so the page never
+// stands on an empty sky
+const WEIGHTS = [0.7, 1, 1, 1, 1, 0.6];
+const TOTAL = WEIGHTS.reduce((a, b) => a + b, 0);
+/** scroll progress 0..1 to beats, each beat as long as its weight */
+function beatsOf(f: number) {
+  let d = f * TOTAL;
+  for (let k = 0; k < BEATS; k++) {
+    const w = WEIGHTS[k] ?? 1;
+    if (d <= w) return k + d / w;
+    d -= w;
+  }
+  return BEATS;
+}
 // share of each beat that holds still: the paragraph stands, the scene rests;
 // the rest of the beat is the move to the next one
 const HOLD = 0.55;
@@ -47,7 +62,7 @@ function story(raw: number) {
   const k = Math.floor(raw);
   if (k >= BEATS) return BEATS;
   // the last move, into the sky, has nothing to hold
-  const hold = k === 0 ? TITLE_HOLD : k === BEATS - 1 ? HOLD * 0.6 : HOLD;
+  const hold = k === 0 ? TITLE_HOLD : k === BEATS - 1 ? 0.6 : HOLD;
   return k + smooth(clamp((raw - k - hold) / (1 - hold)));
 }
 
@@ -144,7 +159,7 @@ export default function StatementRoom({
       // the story starts with the page's first scroll, not when the room
       // reaches the top: the title comes apart as the Back link leaves
       const end = Math.max(1, r.bottom + window.scrollY - window.innerHeight);
-      const raw = clamp(window.scrollY / end) * BEATS;
+      const raw = beatsOf(clamp(window.scrollY / end));
       const beat = story(raw);
       const visible = r.top < window.innerHeight && r.bottom > 0;
       if (raw !== roomBus.raw || visible !== roomBus.visible) {
@@ -220,7 +235,7 @@ export default function StatementRoom({
   }
 
   return (
-    <div ref={trackRef} className="relative" style={{ height: `${BEATS * BEAT_VH + 100}vh` }}>
+    <div ref={trackRef} className="relative" style={{ height: `${TOTAL * BEAT_VH + 100}vh` }}>
       <StatementScene />
       {/* the stage is the whole screen wide, out of the page's column */}
       <div

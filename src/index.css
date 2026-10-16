@@ -1272,3 +1272,11 @@ html[data-mode="lite"] .molecule-breath { animation: none; opacity: 0.5; }
 @media (prefers-reduced-motion: reduce) {
   .room-glint [data-c], .room-spark { animation: none; }
 }
+
+/* Footer's small print: on a phone it keeps the 16px floor, on a wide screen
+   it steps down to the question's size beside it. */
+@media (min-width: 768px) {
+  .footer-fine.text-\[12px\] {
+    font-size: 12px !important;
+  }
+}
