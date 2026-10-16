@@ -333,25 +333,9 @@ const Licensing = () => {
               Press and writing&nbsp;above.
             </p>
           </TextSection>
-          <TextSection title={<>Asking</>}>
-
-            <p>
-              Licensing questions, exhibition requests, and anything the table above marks
-              as all rights reserved: write to me through the{' '}
-              <a
-                href="/collaborate"
-                className="text-primary-legible underline underline-offset-2 hover:text-accent transition-colors"
-              >
-                collaboration&nbsp;page
-              </a>
-              . Tell me what you want to use and where it will&nbsp;appear. Most answers
-              are&nbsp;yes.
-            </p>
-
-            <p className="clinical-label !mt-16 text-foreground/60">
-              Last updated {LAST_UPDATED}
-            </p>
-          </TextSection>
+          <p className="clinical-label mt-16 text-foreground/60">
+            Last updated {LAST_UPDATED}
+          </p>
         </div>
       </main>
       <ContactChannel question="Have an idea or a thought to share?" />
