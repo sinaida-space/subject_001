@@ -20,6 +20,8 @@ export const roomBus = {
   beats: 1,
   visible: false,
   finalBox: null as FinalBox | null,
+  /** where the star title's top stands at scroll 0, in CSS px */
+  titleY: 0,
   listeners: new Set<() => void>(),
   emit() {
     this.listeners.forEach((l) => l());

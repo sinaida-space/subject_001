@@ -355,7 +355,7 @@ function Story() {
       sampleText((ctx) => {
         ctx.font = `${titlePx}px 'Geist Pixel', monospace`;
         ctx.textBaseline = 'top';
-        ctx.fillText('STATEMENT', W * 0.05, H * 0.2);
+        ctx.fillText('STATEMENT', W * 0.05, Math.max(H * 0.2, roomBus.titleY));
       }, W, H, 3),
       rand,
     );

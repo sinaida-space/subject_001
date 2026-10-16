@@ -15,12 +15,24 @@ const PERSPECTIVE = 900;
 // one empty beat before the first paragraph: the word becomes the world first
 const LEAD = 1;
 // vh of scroll per beat: room for the scene to change between paragraphs
-const BEAT_VH = 85;
+const BEAT_VH = 210;
+// share of each beat that holds still: the paragraph stands, the scene rests;
+// the rest of the beat is the move to the next one
+const HOLD = 0.55;
 // where the paragraphs sit: one left column, so the scene owns the right
 const LEFT = 0.05;
 const TOP = 0.24;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (x: number) => x * x * (3 - 2 * x);
+
+/** scroll (in beats) to story time: each beat holds on its whole number, then
+ * moves to the next one; the text and the scene both follow story time */
+function story(raw: number, beats: number) {
+  const k = Math.floor(raw);
+  if (k >= beats) return beats;
+  return k + smooth(clamp((raw - k - HOLD) / (1 - HOLD)));
+}
 
 export default function StatementRoom({
   blocks,
@@ -52,6 +64,9 @@ export default function StatementRoom({
       const node = nodeRefs.current[last];
       const p = node?.querySelector('p');
       if (!node || !p) return;
+      // the star title sits just under the Back link, where the page begins
+      const track = trackRef.current;
+      if (track) roomBus.titleY = track.getBoundingClientRect().top + window.scrollY + 20;
       const cs = getComputedStyle(p);
       roomBus.finalBox = {
         x: node.offsetLeft + p.offsetLeft,
@@ -79,7 +94,7 @@ export default function StatementRoom({
       if (!track) return;
       const r = track.getBoundingClientRect();
       const span = Math.max(1, r.height - window.innerHeight);
-      const beat = clamp(-r.top / span) * beats;
+      const beat = story(clamp(-r.top / span) * (beats + HOLD), beats);
       const visible = r.top < window.innerHeight && r.bottom > 0;
       if (beat !== roomBus.beat || visible !== roomBus.visible) {
         roomBus.beat = beat;
@@ -127,7 +142,7 @@ export default function StatementRoom({
   }
 
   return (
-    <div ref={trackRef} className="relative" style={{ height: `${beats * BEAT_VH + 100}vh` }}>
+    <div ref={trackRef} className="relative" style={{ height: `${(beats + HOLD) * BEAT_VH + 100}vh` }}>
       <StatementScene />
       <div className="sticky top-0 h-screen overflow-hidden" style={{ perspective: `${PERSPECTIVE}px` }}>
         {blocks.map((b, i) => (
