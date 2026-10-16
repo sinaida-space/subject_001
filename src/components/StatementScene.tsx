@@ -175,7 +175,7 @@ const VERT = /* glsl */ `
     float sprout = chip > 0.5 ? 1.0 : smoother((uRaw - 2.95 - grow * 0.5) / 0.1);
     // and it lives: the branches sway a little, more towards their tips
     float neuron = (1.0 - chip) * (1.0 - step(1.5, kind) * step(kind, 3.5));
-    pic += neuron * grow * 0.004 * uPW * vec2(sin(uTime * 0.55 + aPic.y * 9.0 + seed * 2.0), cos(uTime * 0.47 + aPic.x * 7.0));
+    pic += neuron * min(grow, 1.0) * 0.004 * uPW * vec2(sin(uTime * 0.55 + aPic.y * 9.0 + seed * 2.0), cos(uTime * 0.47 + aPic.x * 7.0));
     vec3 local = rotY(vec3(pic.x, pic.y * c - depth * sn, -pic.y * sn - depth * c), uYaw);
     vec3 picture = uPicAt + uShift + local;
     // a signal crosses from the axon's end to the circuit's pad
@@ -195,7 +195,7 @@ const VERT = /* glsl */ `
     float m4 = smoother((uBeat - 4.35) / 0.4);
     // as the lamps reach the cases, the points stream in from behind the reader
     // and fill the squares with a dither
-    float m5 = win(4.7, 4.96, seed);
+    float m5 = win(4.58, 4.97, seed);
     float m6 = 0.0;
 
     vec3 p = position;
@@ -230,7 +230,8 @@ const VERT = /* glsl */ `
     // and in along the traces, signals cross the gap and land
     float synapse = smoothstep(0.9, 1.0, m3) * (1.0 - m4);
     // on the traces, light runs inwards ahead of the camera
-    light = mix(light * (1.0 - m4), 0.9, m5);
+    // the squares of dither are drawn in light: bright as they land, then settling
+    light = mix(light * (1.0 - m4), 1.0 + 1.2 * exp(-pow((m5 - 0.92) * 9.0, 2.0)), m5);
     float pulse = exp(-pow((grow - fract(uSynT * 2.0)) * 12.0, 2.0)) + exp(-pow((grow - fract(uSynT * 2.0 + 0.5)) * 12.0, 2.0));
     light += synapse * (1.0 - signal) * 0.9 * pulse * step(0.001, uSynT) * (1.0 - step(0.999, uSynT));
     light += synapse * signal * (0.9 * sin(t * 3.14159) + 0.7 * smoother((t - 0.9) / 0.1) * (1.0 - smoother((uSynT - 0.97) / 0.03)));
@@ -253,7 +254,7 @@ const VERT = /* glsl */ `
     // the cases take over from the points, then the points take over from
     // the cases and go out into the sky
     // the cases take over from the points
-    vVis = 1.0 - smoother((uBeat - 4.97) / 0.05);
+    vVis = 1.0 - smoother((uBeat - 4.985) / 0.04);
 
     // a letter keeps its true size on the world, as if printed on it, but
     // never fills the screen as it flies past
@@ -647,9 +648,50 @@ function buildPicture(rand: () => number, PW: number, PH: number) {
     if (depth > 0) {
       strand(px, py, a + 0.4 + rand() * 0.35, len * 0.72, width * 0.7, depth - 1, g0 + 0.22);
       strand(px, py, a - 0.4 - rand() * 0.35, len * 0.72, width * 0.7, depth - 1, g0 + 0.22);
+    } else tips.push([px, py, a]);
+  };
+  const tips: [number, number, number][] = [];
+  for (const ang of [1.75, 2.35, 2.95, 3.55, 4.2]) strand(soma[0], soma[1], ang + (rand() - 0.5) * 0.2, PW * 0.1, PW * 0.004, 2, 0);
+  // it goes on developing while the reader scrolls the closing paragraph:
+  // new shoots from its tips (growth 1.2 to 2.2), then new connections, arcs
+  // reaching from tip to tip from both ends and meeting (growth 2 to 3)
+  const shoot = (x: number, y: number, ang: number, len: number, g0: number, g1: number) => {
+    const steps = Math.max(6, Math.round(len / step));
+    let px = x, py = y, a = ang;
+    for (let i = 0; i < steps; i++) {
+      a += (rand() - 0.5) * 0.3;
+      px += (Math.cos(a) * len) / steps;
+      py += (Math.sin(a) * len) / steps;
+      const g = g0 + ((g1 - g0) * i) / steps;
+      for (let k = 0; k < 2; k++) pts.push([px + gauss() * PW * 0.0015, py + gauss() * PW * 0.0015, 0, g, 0]);
+      if (rand() < 0.08) bead(px, py, g, PW * 0.003, 6);
     }
   };
-  for (const ang of [1.75, 2.35, 2.95, 3.55, 4.2]) strand(soma[0], soma[1], ang + (rand() - 0.5) * 0.2, PW * 0.1, PW * 0.004, 2, 0);
+  const late = tips.slice().sort(() => rand() - 0.5).slice(0, 14);
+  late.forEach(([x, y, a], k) => {
+    const g0 = 1.2 + (k / late.length) * 0.6;
+    shoot(x, y, a + (rand() - 0.5) * 0.8, PW * (0.03 + rand() * 0.04), g0, g0 + 0.4);
+  });
+  let links = 0;
+  for (let i = 0; i < tips.length && links < 9; i++) {
+    for (let j = i + 1; j < tips.length && links < 9; j++) {
+      const [x0, y0] = tips[i], [x1, y1] = tips[j];
+      const d = Math.hypot(x1 - x0, y1 - y0);
+      if (d < PW * 0.03 || d > PW * 0.11 || rand() < 0.6) continue;
+      // an arc bowed to one side, grown from both ends towards its middle
+      const mx = (x0 + x1) / 2 + ((y1 - y0) / d) * d * 0.25, my = (y0 + y1) / 2 - ((x1 - x0) / d) * d * 0.25;
+      const n = Math.round(d / step) * 2;
+      const g0 = 2.0 + (links / 9) * 0.6;
+      for (let s2 = 0; s2 <= n; s2++) {
+        const t = s2 / n, u = 1 - t;
+        const x = u * u * x0 + 2 * u * t * mx + t * t * x1, y = u * u * y0 + 2 * u * t * my + t * t * y1;
+        pts.push([x + gauss() * PW * 0.001, y + gauss() * PW * 0.001, 0, g0 + 0.4 * (1 - Math.abs(t - 0.5) * 2), 0]);
+      }
+      // where they meet, a spark
+      bead(mx * 0.5 + (x0 + x1) * 0.25, my * 0.5 + (y0 + y1) * 0.25, g0 + 0.42, PW * 0.004, 18);
+      links++;
+    }
+  }
   // the axon, sagging a little like an arm held out, beaded along its length
   const ctrl: [number, number] = [-0.2 * PW, -0.16 * PH];
   const axonSteps = Math.round((PW * 0.3) / step);
@@ -687,11 +729,6 @@ function buildPicture(rand: () => number, PW: number, PH: number) {
     const n = Math.max(8, Math.round((Math.PI * 2 * rad) / (step * 0.6)));
     for (let i = 0; i < n; i++) pts.push([x + Math.cos((i / n) * Math.PI * 2) * rad, y + Math.sin((i / n) * Math.PI * 2) * rad, 1, cgrow(x), kind]);
   };
-  // red sparks by the gap, where the source meets the wire
-  for (let k = 0; k < 60; k++) {
-    const x = pad[0] + Math.pow(rand(), 1.8) * 0.06 * PW, y = pad[1] + gauss() * 0.008 * PH;
-    pts.push([x, y, 1, cgrow(x), 5]);
-  }
   // and a faint red haze in the gap itself, the place where they almost touch
   for (let k = 0; k < 80; k++) pts.push([tip[0] + rand() * gap, pad[1] + gauss() * PW * 0.006, 1, 1, 5]);
 
@@ -730,7 +767,8 @@ const LINE_VERT = /* glsl */ `
   uniform float uPW;
   uniform float uDraw;
   uniform float uWidth;
-  uniform vec2 uPad;      // the circuit turns about the pad
+  uniform vec2 uPad;
+  uniform vec3 uAnchor;   // the battery's place in the room
   uniform float uTurn;    // its turn in the picture's plane: a rising diagonal, then straight ahead in the dive
   uniform float uMorph;   // lamps to cases
   uniform float uSwitch;  // the blade's angle: open, then closed by the scroll
@@ -748,15 +786,10 @@ const LINE_VERT = /* glsl */ `
       float bc = cos(uSwitch), bs = sin(uSwitch);
       e.xy = aA.xy + vec2(v.x * bc - v.y * bs, v.x * bs + v.y * bc);
     }
-    float c = cos(uTilt), sn = sin(uTilt);
-    // the lines run along x; the far end rides the stretch, then the whole
-    // circuit turns about the pad
-    vec2 q = vec2(e.x + e.z * uStretch, e.y) - uPad;
-    float tc = cos(uTurn), ts = sin(uTurn);
-    q = vec2(q.x * tc - q.y * ts, q.x * ts + q.y * tc) + uPad;
-    float x = q.x - aLine.w * uReach * 0.018 * uPW;
-    float y = q.y;
-    return uPicAt + uShift + rotY(vec3(x, y * c, -y * sn), uYaw);
+    // a sheet facing the reader, anchored at the battery by the gap; in the
+    // dive it lies down (uTilt) and its upper part rides the stretch
+    float y = e.y + e.z * uStretch;
+    return uAnchor + vec3(e.x, y * cos(uTilt), -y * sin(uTilt));
   }
   void main() {
     // drawn out from the source: this strip's share of the drawing so far
@@ -798,8 +831,8 @@ const LINE_FRAG = /* glsl */ `
   void main() {
     if (vLine < 0.5 || uAlpha <= 0.0) discard;
     float q = vCorner.y;
-    float core = exp(-q * q * 60.0);
-    float halo = exp(-q * q * 4.0) * 0.35;
+    float core = exp(-q * q * 40.0);
+    float halo = exp(-q * q * 5.0) * 0.4;
     // current runs along the wires once the switch is closed, faster as the
     // reader scrolls; the source pulses all the time
     float run = uPower * exp(-pow(fract(vAlong * 3.0 - uTime * 0.35 - uRaw * 0.9) - 0.5, 2.0) * 50.0);
@@ -817,67 +850,71 @@ const LINE_FRAG = /* glsl */ `
 type V3 = [number, number, number];
 type Seg = { a: V3; b: V3; a2?: V3; b2?: V3; at: number; kind?: number; near?: number };
 
-/** the circuit, one closed loop as a schematic draws it, read left to right:
- * the source, a pulsing node by the gap where the axon reaches it (a battery,
- * + and -); a thick power line from + to a knife switch, which the scroll
- * closes (the moment of action: only then does current run on); a node that
- * splits into three parallel branches, each with a lamp (a circle with a
- * cross), her three projects; the branches join again and a return wire runs
- * back to -. Drawn with the lines along x, in units of the picture's width,
- * from the pad by the gap. Everything from the lamps on rides the stretch: in
- * the dive the branches become long roads. */
-function buildCircuit(pad: [number, number], PW: number) {
+/** the circuit, one closed loop, drawn the way a textbook draws it: a
+ * rectangle read clockwise. On the left side the source, a battery (long
+ * plate +, short plate -), the pulsing node the axon reaches for; along the
+ * top a thick power line to a knife switch, which the scroll closes (the
+ * moment of action: only then does current run on); three lamps (a circle
+ * with a cross), her three projects, as rungs between the top rail and the
+ * bottom rail; the bottom rail returns to -. Solder dots mark every join.
+ * Coordinates in units of the picture's width, from the battery's middle.
+ * In the dive the sheet lies down and everything from the lamps up rides the
+ * stretch, so the rungs become long roads. */
+function buildCircuit(PW: number) {
   const segs: Seg[] = [];
   const U = PW;
-  const ox = pad[0], oy = pad[1];
-  const P = (x: number, y: number, ride = 0): V3 => [ox + x * U, oy + y * U, ride];
+  const P = (x: number, y: number, ride = 0): V3 => [x * U, y * U, ride];
   type Opt = { r0?: number; r1?: number; kind?: number; at?: number };
   const L = (x0: number, y0: number, x1: number, y1: number, opt: Opt = {}) =>
-    segs.push({ a: P(x0, y0, opt.r0 ?? 0), b: P(x1, y1, opt.r1 ?? 0), at: opt.at ?? 0, kind: opt.kind ?? 0, near: Math.max(0, 1 - Math.min(x0, x1) / 0.05) });
+    segs.push({ a: P(x0, y0, opt.r0 ?? 0), b: P(x1, y1, opt.r1 ?? 0), at: opt.at ?? 0, kind: opt.kind ?? 0 });
   const circle = (cx: number, cy: number, rad: number, opt: Opt & { ride?: number } = {}) => {
-    const n = 16;
+    const n = 24;
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
       L(cx + Math.cos(a0) * rad, cy + Math.sin(a0) * rad, cx + Math.cos(a1) * rad, cy + Math.sin(a1) * rad, { r0: opt.ride, r1: opt.ride, kind: opt.kind, at: opt.at });
     }
   };
-  const top = 0.07, mid = 0.02, low = -0.03, back = -0.08;
-  const bx = 0.025; // the battery
-  const lampX = 0.4, r = 0.016;
-  // the source: a battery, long plate +, short plate -, pulsing
-  L(bx - 0.016, 0.03, bx + 0.016, 0.03, { kind: 6, at: 0 });
-  L(bx - 0.008, 0.016, bx + 0.008, 0.016, { kind: 6, at: 0 });
-  L(bx + 0.024, 0.04, bx + 0.034, 0.04, { kind: 6, at: 0 });
-  L(bx + 0.029, 0.035, bx + 0.029, 0.045, { kind: 6, at: 0 });
-  L(bx + 0.024, 0.008, bx + 0.034, 0.008, { kind: 6, at: 0 });
-  // from + a thick power line to the switch
-  L(bx, 0.03, bx, top, { at: 0.06 });
-  L(bx, top, 0.1, top, { kind: 5, at: 0.1 });
-  // the knife switch: a pivot, a blade (open until the scroll closes it), a contact
-  circle(0.1, top, 0.004, { at: 0.2 });
-  L(0.1, top, 0.155, top, { kind: 4, at: 0.22 });
-  circle(0.16, top, 0.004, { at: 0.24 });
-  // on to the node, and three branches in parallel
-  L(0.164, top, 0.22, top, { at: 0.3 });
-  L(0.22, top, 0.22, low, { at: 0.36 });
-  circle(0.22, top, 0.003, { at: 0.36 });
-  circle(0.22, mid, 0.003, { at: 0.36 });
-  for (const [i, y] of [top, mid, low].entries()) {
+  // a solder dot: a few rings, filled
+  const dot = (x: number, y: number, ride = 0, at = 0) => {
+    for (const rr of [0.0035, 0.0022, 0.001]) circle(x, y, rr, { ride, at });
+  };
+  // the rectangle, its lower left corner at the pad by the gap, where the
+  // light of the junction pulses; the battery sits up the left side, clear of it
+  const left = 0, right = 0.34, bottom = 0, top = 0.17, by = 0.08;
+  const lampY = 0.085, r = 0.02;
+  const rungs = [0.2, 0.27, 0.34];
+  // the battery: long plate +, short plate -, and their signs
+  L(left - 0.022, by + 0.008, left + 0.022, by + 0.008, { kind: 6, at: 0 });
+  L(left - 0.011, by - 0.008, left + 0.011, by - 0.008, { kind: 6, at: 0 });
+  L(left + 0.03, by + 0.016, left + 0.042, by + 0.016, { kind: 6, at: 0 });
+  L(left + 0.036, by + 0.01, left + 0.036, by + 0.022, { kind: 6, at: 0 });
+  L(left + 0.03, by - 0.014, left + 0.042, by - 0.014, { kind: 6, at: 0 });
+  // from + up the left side and along the top: the power line
+  L(left, by + 0.008, left, top, { r1: 1, at: 0.05 });
+  L(left, top, 0.08, top, { r0: 1, r1: 1, kind: 5, at: 0.12 });
+  // the knife switch: pivot, blade (open until the scroll closes it), contact
+  dot(0.08, top, 1, 0.2);
+  L(0.08, top, 0.135, top, { r0: 1, r1: 1, kind: 4, at: 0.22 });
+  circle(0.14, top, 0.005, { ride: 1, at: 0.24 });
+  // the top rail, and three lamps as rungs down to the bottom rail
+  L(0.145, top, right, top, { r0: 1, r1: 1, at: 0.3 });
+  for (const [i, x] of rungs.entries()) {
     const k = i + 1;
-    L(0.22, y, lampX - r, y, { r1: 1, at: 0.42 });
-    circle(lampX, y, r, { ride: 1, kind: k, at: 0.6 });
+    if (i < 2) {
+      dot(x, top, 1, 0.36);
+      dot(x, bottom, 0, 0.8);
+    }
+    L(x, top, x, lampY + r, { r0: 1, r1: 1, at: 0.4 });
+    circle(x, lampY, r, { ride: 1, kind: k, at: 0.5 });
     const d = r * 0.7071;
-    L(lampX - d, y - d, lampX + d, y + d, { r0: 1, r1: 1, kind: k, at: 0.62 });
-    L(lampX - d, y + d, lampX + d, y - d, { r0: 1, r1: 1, kind: k, at: 0.62 });
-    L(lampX + r, y, 0.46, y, { r0: 1, r1: 1, at: 0.7 });
+    L(x - d, lampY - d, x + d, lampY + d, { r0: 1, r1: 1, kind: k, at: 0.52 });
+    L(x - d, lampY + d, x + d, lampY - d, { r0: 1, r1: 1, kind: k, at: 0.52 });
+    L(x, lampY - r, x, bottom, { r0: 1, r1: 0, at: 0.6 });
   }
-  // the branches join, and the return runs back to -
-  L(0.46, top, 0.46, back, { r0: 1, r1: 1, at: 0.76 });
-  circle(0.46, mid, 0.003, { ride: 1, at: 0.76 });
-  circle(0.46, low, 0.003, { ride: 1, at: 0.76 });
-  L(0.46, back, bx, back, { r0: 1, r1: 0, at: 0.82 });
-  L(bx, back, bx, 0.016, { at: 0.9 });
-  const lamps = [top, mid, low].map((y) => P(lampX, y, 1));
+  // the bottom rail returns to -
+  L(right, bottom, left, bottom, { at: 0.7 });
+  L(left, bottom, left, by - 0.008, { at: 0.85 });
+  const lamps = rungs.map((x) => P(x, lampY, 1));
   return { segs, lamps };
 }
 
@@ -983,7 +1020,7 @@ function Story() {
   const [tiles, setTiles] = useState<Box[]>(roomBus.tiles);
   const clock = useRef({ time: 0, t: 0, spin: 0, z: CAM_AT[0], speed: 0, drift: 0, raw: 0, yaw: 0, pitch: 0, travel: 0, flight: 0 });
   const glowMesh = useRef<THREE.Mesh>(null);
-  const dive = useRef({ shiftX: 0 });
+  const dive = useRef({ shiftX: 0, pad: [0, 0] as [number, number] });
   const picSize = useRef({ PW: 1, PH: 1 });
   const { scene } = useThree();
   // the light pass: a half-size, mipmapped copy of the frame, and one quad
@@ -1144,6 +1181,7 @@ function Story() {
           uDraw: { value: 0 },
           uWidth: { value: width },
           uPad: { value: new THREE.Vector2() },
+          uAnchor: { value: new THREE.Vector3() },
           uTurn: { value: 0 },
           uMorph: { value: 0 },
           uColor: { value: new THREE.Color(frame ? '#f2efe9' : '#c4c8cf') },
@@ -1159,7 +1197,7 @@ function Story() {
         side: THREE.DoubleSide,
         ...additive,
       });
-    return { circuit: make(0, 0.018, 0.08), tiles: make(1, 0.022, 0.25) };
+    return { circuit: make(0, 0.03, 0.08), tiles: make(1, 0.022, 0.25) };
   }, []);
 
   // the world keeps to the right of the text column, whole on any width
@@ -1257,16 +1295,16 @@ function Story() {
     material.uniforms.uPW.value = PW;
     material.uniforms.uPicAt.value.set(0, -1.3, CAM_AT[PICTURE] - CAM_Z - 0.6);
     const pic = buildPicture(rand, PW, PH);
-    const circuit = buildCircuit(pic.pad, PW);
-    // where the lamps stand at the end of the dive: the circuit turned a
-    // quarter so its lines run straight ahead, lying flat, stretched far, the
-    // middle lamp straight ahead
+    const circuit = buildCircuit(PW);
+    // where the lamps stand at the end of the dive: the sheet lying flat, its
+    // rungs stretched far ahead, the middle lamp straight ahead
     const picAt = material.uniforms.uPicAt.value as THREE.Vector3;
     const tiltEnd = tiltAt(CASES);
     const [px, py] = pic.pad;
-    const turned = circuit.lamps.map(([x, y]) => [px - (y - py), py + (x + STRETCH - px)] as const);
-    const shiftX = -turned[1][0];
-    const lampWorld = turned.map(([x, y]) => new THREE.Vector3(x + shiftX, picAt.y + y * Math.cos(tiltEnd), picAt.z - y * Math.sin(tiltEnd)));
+    const reachEnd = 0.018 * PW;
+    const shiftX = -(px - reachEnd + circuit.lamps[1][0]);
+    const anchorEnd = new THREE.Vector3(px - reachEnd + shiftX, picAt.y + py * Math.cos(tiltEnd), picAt.z - py * Math.sin(tiltEnd));
+    const lampWorld = circuit.lamps.map(([x, y]) => new THREE.Vector3(anchorEnd.x + x, anchorEnd.y, anchorEnd.z - (y + STRETCH)));
     // each lamp becomes a small square of light, which grows into its case
     const casesZ = CAM_AT[CASES] - CAM_Z;
     const tileSegs: Seg[] = [];
@@ -1287,7 +1325,7 @@ function Story() {
         });
       }
     });
-    lineMats.circuit.uniforms.uPad.value.set(px, py);
+    dive.current.pad = [px, py];
     lineMats.circuit.uniforms.uPW.value = PW;
     dive.current.shiftX = shiftX;
     material.uniforms.uSoma.value.set(pic.soma[0], pic.soma[1]);
@@ -1445,10 +1483,17 @@ function Story() {
     }
     {
       const lu = lineMats.circuit.uniforms;
-      lu.uPicAt.value.copy(material.uniforms.uPicAt.value);
-      lu.uTilt.value = material.uniforms.uTilt.value;
-      lu.uYaw.value = material.uniforms.uYaw.value;
-      lu.uShift.value.copy(shift);
+      // the battery sits where the pad is in the picture, reaching for the axon
+      const [apx, apy] = dive.current.pad;
+      const pt = material.uniforms.uTilt.value as number, py2 = material.uniforms.uYaw.value as number;
+      const reachX = (material.uniforms.uReach.value as number) * 0.018 * (material.uniforms.uPW.value as number);
+      (lu.uAnchor.value as THREE.Vector3)
+        .set(apx - reachX, apy * Math.cos(pt), -apy * Math.sin(pt))
+        .applyAxisAngle(new THREE.Vector3(0, 1, 0), py2)
+        .add(material.uniforms.uPicAt.value)
+        .add(shift);
+      // the sheet faces the reader, and lies down only in the dive
+      lu.uTilt.value = (Math.PI / 2) * smootherJs(dv / 0.35);
       // the roads lengthen only once the picture lies flat
       lu.uStretch.value = STRETCH * smootherJs((dv - 0.25) / 0.75);
       lu.uReach.value = material.uniforms.uReach.value;
@@ -1466,14 +1511,12 @@ function Story() {
       );
       lu.uLampOn.value = 1;
       lu.uAlpha.value = 1 - smootherJs((u.value - 4.86) / 0.1);
-      // a rising diagonal across the screen, then a quarter turn so the lines run ahead
-      lu.uTurn.value = 0.32 + (Math.PI / 2 - 0.32) * smootherJs(dv / 0.4);
     }
     {
       const lu = lineMats.tiles.uniforms;
       // the lamps' squares light where the lamps are, then grow into the cases
-      lu.uDraw.value = smootherJs((u.value - 4.76) / 0.08) * 1.5;
-      lu.uMorph.value = smootherJs((u.value - 4.84) / 0.14);
+      lu.uDraw.value = smootherJs((u.value - 4.72) / 0.06) * 1.5;
+      lu.uMorph.value = smootherJs((u.value - 4.78) / 0.12);
       lu.uAlpha.value = 1 - smootherJs((u.value - 4.99) / 0.12);
     }
 
@@ -1484,7 +1527,7 @@ function Story() {
     const picAmt = 0.5 * smootherJs((b - 2.35) / 0.5) * (1 - smootherJs((b - 4.1) / 0.45));
     const lm = light.mat.uniforms;
     // a burst of light as the traces rise into the cases
-    const casesAmt = 0.5 * Math.exp(-Math.pow((b - 4.84) / 0.12, 2));
+    const casesAmt = 0.7 * Math.exp(-Math.pow((b - 4.93) / 0.09, 2));
     lm.uAmt.value = worldAmt + picAmt + casesAmt;
     lm.uBeat.value = b;
     lm.uRaw.value = raw;

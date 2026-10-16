@@ -201,7 +201,7 @@ export default function StatementRoom({
       if (fin) {
         // the cases stand where the points have drawn them, and give way to
         // the points again as everything scatters
-        const o = clamp((beat - (CASES - 0.06)) / 0.06);
+        const o = clamp((beat - (CASES - 0.03)) / 0.03);
         fin.style.opacity = o.toFixed(3);
         fin.style.visibility = o < 0.02 ? 'hidden' : 'visible';
       }
