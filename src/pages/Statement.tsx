@@ -51,9 +51,6 @@ const Statement = () => {
   const works = FEATURED_WORKS.slice(0, 3);
 
   const interactive = mode === 'full';
-  // the portrait opens only under a mouse
-  const hover = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
   return (
     <div className="relative min-h-screen bg-background text-foreground">
       {mode === 'full' && (
@@ -86,7 +83,7 @@ const Statement = () => {
             accentMark="shared memory"
             accentGather={[['light'], ['sound'], ['memory']]}
             gather={{ 2: ['soul', 'systems'], 3: ['human', 'machine'] }}
-            finale={<StatementCases projects={works} portrait={hover} ditherIn />}
+            finale={<StatementCases projects={works} ditherIn />}
           />
         ) : (
           <>

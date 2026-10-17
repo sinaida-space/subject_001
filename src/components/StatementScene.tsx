@@ -633,7 +633,8 @@ function buildPicture(rand: () => number, PW: number, PH: number) {
   const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5;
 
   // ── the neuron: strands of light, thick near the soma, beaded all along
-  const soma: [number, number] = [-0.38 * PW, -0.26 * PH];
+  // far enough in that its widest branches stay inside the frame
+  const soma: [number, number] = [-0.27 * PW, -0.12 * PH];
   const bead = (x: number, y: number, g: number, rad: number, n: number) => {
     for (let i = 0; i < n; i++) {
       const a = rand() * Math.PI * 2, rr = Math.pow(rand(), 0.7) * rad;
@@ -704,7 +705,7 @@ function buildPicture(rand: () => number, PW: number, PH: number) {
     }
   }
   // the axon, sagging a little like an arm held out, beaded along its length
-  const ctrl: [number, number] = [-0.2 * PW, -0.16 * PH];
+  const ctrl: [number, number] = [-0.14 * PW, -0.06 * PH];
   const axonSteps = Math.round((PW * 0.3) / step);
   for (let i = 0; i <= axonSteps; i++) {
     const t = i / axonSteps, u = 1 - t;
@@ -719,7 +720,7 @@ function buildPicture(rand: () => number, PW: number, PH: number) {
   // its end, a small bright hand of light
   bead(tip[0], tip[1], 1, PW * 0.007, 120);
   // scan lines resting by the neuron, as if the picture were being read
-  for (const [y, x0, x1] of [[-0.16, -0.44, -0.3], [-0.18, -0.42, -0.34], [-0.22, -0.3, -0.16], [-0.24, -0.24, -0.1]]) {
+  for (const [y, x0, x1] of [[-0.02, -0.33, -0.19], [-0.04, -0.31, -0.23], [-0.08, -0.19, -0.05], [-0.1, -0.13, 0.01]]) {
     for (let x = x0 * PW; x < x1 * PW; x += PW * 0.012) pts.push([x, y * PH, 0, 0.6, 6]);
   }
 
