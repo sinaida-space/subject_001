@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import HeartbeatPlaceholder from '@/components/HeartbeatPlaceholder';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import StarTitle, { LiteTitle } from '@/components/StarTitle';
@@ -209,6 +210,10 @@ export default function AboutSection() {
           <div className="md:col-start-4 md:col-span-9 md:row-start-2">
             <Reveal delay={100}>
               <BioRows />
+              {/* one quiet step deeper for whoever About convinced */}
+              <Link to="/statement" className="clinical-label inline-block mt-8 text-primary-legible hover:text-accent transition-colors duration-300 cursor-none">
+                Read the statement →
+              </Link>
             </Reveal>
           </div>
         </div>
