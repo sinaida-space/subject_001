@@ -194,23 +194,19 @@
     background: radial-gradient(circle at center, hsl(var(--background)), hsl(var(--background) / 0.85));
   }
 
-  /* Lite: the page as a wall a projector shines on. One warm, slightly
-     brighter field high on the left and edges a few percent dimmer, felt
-     rather than seen. Static and fixed, no blend modes: one composited layer,
-     free on any phone. The body lets the root background through so the
-     light sits between the two. */
-  html[data-mode="lite"] body {
-    background: transparent;
-  }
-  html[data-mode="lite"] body::before {
+  /* Lite: a light gaussian grain over the whole picture, multiplied in, so it
+     sits in the paper and the ink alike (2026-10-18). One static 256px tile
+     on a fixed layer: nothing moves, nothing redraws on scroll. */
+  html[data-mode="lite"] body::after {
     content: '';
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 80;
     pointer-events: none;
-    background:
-      radial-gradient(110% 85% at 32% 24%, hsl(38 70% 99.5% / 0.9) 0%, hsl(38 50% 98.5% / 0.45) 38%, transparent 72%),
-      radial-gradient(150% 130% at 50% 45%, transparent 58%, hsl(30 10% 20% / 0.05) 100%);
+    background: url('/grain-lite.png') repeat;
+    background-size: 256px 256px;
+    mix-blend-mode: multiply;
+    opacity: 0.55;
   }
 
   /* Tinted arrow cursor — a plain OS-style pointer recolored in the site's

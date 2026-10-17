@@ -74,7 +74,7 @@ export default function Header() {
       return;
     }
     setTimeout(() => {
-      landOn(href);
+      landOn(href, true);
     }, menuOpen ? 300 : 0); // wait for the mobile menu to fade out first
   };
 
