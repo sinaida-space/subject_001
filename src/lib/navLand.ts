@@ -1,5 +1,5 @@
-// Header and footer links on the home page fly to a section very fast (see
-// flyTo); arriving from another page jumps. A section with a better landing than its top (the tesseract's first
+// Header and footer links on the home page reach a section through a scan
+// (see ditherThrough); arriving from another page jumps. A section with a better landing than its top (the tesseract's first
 // pane facing you) registers where that is.
 
 type Land = () => number | null;
@@ -24,8 +24,8 @@ export function landOn(hash: string, fly = false): boolean {
   const jump = () => window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (landPreview() === 'fade') fadeThrough(jump);
-  else if (fly && !still && landPreview() === 'dither') ditherThrough(jump);
-  else if (fly && !still) flyTo(y);
+  else if (fly && !still && landPreview() === 'fly') flyTo(y);
+  else if (fly && !still) ditherThrough(jump, y > window.scrollY);
   else jump();
   return true;
 }
@@ -62,9 +62,9 @@ function flyTo(y: number) {
 // Preview flag for the landing (#198 follow-up): ?land=calm lands where the
 // section's star word is whole, ?land=fade does the same through a short dip
 // to black. No flag keeps the old jump to the section top.
-export function landPreview(): 'calm' | 'fade' | 'dither' | null {
+export function landPreview(): 'calm' | 'fade' | 'fly' | null {
   const v = new URLSearchParams(window.location.search).get('land');
-  return v === 'calm' || v === 'fade' || v === 'dither' ? v : null;
+  return v === 'calm' || v === 'fade' || v === 'fly' ? v : null;
 }
 
 // The page dips into the void, moves while nothing is visible, and comes back.
@@ -83,15 +83,38 @@ function fadeThrough(jump: () => void) {
   }, 280);
 }
 
-// The page dissolves into an ordered dither of the ground colour, moves while
-// covered, and resolves back (?land=dither, 2026-10-18). A canvas at a quarter
-// of the screen, scaled up without smoothing, so each Bayer cell is a 4px dot:
-// the site's own fade, cheap enough for any phone.
+// The landing (2026-10-18): a scan. An ordered dither of the ground colour
+// sweeps across the screen in the direction of travel, led by one red line,
+// the way a tracking camera reads a body line by line; the page moves while
+// covered and the same scan clears it. A canvas at a quarter of the screen,
+// scaled up without smoothing, so each Bayer cell is a 4px dot: the site's
+// own fade, cheap enough for any phone.
 const DOT = 4;
-const DITHER_IN = 240;
-const DITHER_OUT = 320;
-const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function ditherThrough(jump: () => void) {
+const SCAN_IN = 300;
+const SCAN_OUT = 380;
+const SPREAD = 0.35; // how deep the dithered edge of the scan is, in screens
+const EDGE = 0.012; // the red line's depth, in screens
+const BAYER8 = (() => {
+  const m: number[] = [];
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    let v = 0, xx = x, yy = y ^ x;
+    for (let bit = 0; bit < 3; bit++) {
+      v = (v << 2) | (((yy & 1) << 1) | (xx & 1));
+      xx >>= 1; yy >>= 1;
+    }
+    m.push((v + 0.5) / 64);
+  }
+  return m;
+})();
+function rgbOf(css: string): [number, number, number] {
+  const probe = document.createElement('div');
+  probe.style.color = css;
+  document.body.appendChild(probe);
+  const m = getComputedStyle(probe).color.match(/\d+/g) ?? ['5', '5', '5'];
+  probe.remove();
+  return [Number(m[0]), Number(m[1]), Number(m[2])];
+}
+function ditherThrough(jump: () => void, down: boolean) {
   const w = Math.ceil(window.innerWidth / DOT), h = Math.ceil(window.innerHeight / DOT);
   const c = document.createElement('canvas');
   c.width = w;
@@ -101,37 +124,43 @@ function ditherThrough(jump: () => void) {
   document.body.appendChild(c);
   const ctx = c.getContext('2d');
   if (!ctx) { c.remove(); jump(); return; }
-  // the ground colour, read once from the live theme
-  const probe = document.createElement('div');
-  probe.style.color = 'hsl(var(--background))';
-  document.body.appendChild(probe);
-  const [r, g, b] = (getComputedStyle(probe).color.match(/\d+/g) ?? ['5', '5', '5']).map(Number);
-  probe.remove();
+  const [r, g, b] = rgbOf('hsl(var(--background))');
+  const [rr, rg, rb] = rgbOf('hsl(var(--primary-legible))');
   const img = ctx.createImageData(w, h);
   const d = img.data;
-  const paint = (cover: number) => {
-    const t = cover * 16;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4;
-      d[i] = r; d[i + 1] = g; d[i + 2] = b;
-      d[i + 3] = BAYER4[(y & 3) * 4 + (x & 3)] < t ? 255 : 0;
+  // front: where the scan has got to, 0..1+SPREAD along the travel; cover
+  // (true) fills behind the front, clear (false) empties behind it
+  const paint = (front: number, cover: boolean) => {
+    for (let y = 0; y < h; y++) {
+      const along = down ? y / h : 1 - y / h;
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const past = front - along; // > 0: the scan has passed this dot
+        const thr = BAYER8[(y & 7) * 8 + (x & 7)] * SPREAD;
+        let on = cover ? past > thr : past <= thr;
+        const red = past > 0 && past < EDGE;
+        if (red) on = true;
+        d[i] = red ? rr : r; d[i + 1] = red ? rg : g; d[i + 2] = red ? rb : b;
+        d[i + 3] = on ? 255 : 0;
+      }
     }
     ctx.putImageData(img, 0, 0);
   };
-  const run = (dur: number, from: number, to: number, done: () => void) => {
+  const run = (dur: number, cover: boolean, done: () => void) => {
     const t0 = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - t0) / dur);
-      paint(from + (to - from) * t);
+      const e = cover ? t * t : 1 - (1 - t) * (1 - t);
+      paint(e * (1 + SPREAD + EDGE), cover);
       if (t < 1) requestAnimationFrame(step);
       else done();
     };
     requestAnimationFrame(step);
   };
-  run(DITHER_IN, 0, 1, () => {
+  run(SCAN_IN, true, () => {
     jump();
     // two frames for the new place to paint under the cover
-    requestAnimationFrame(() => requestAnimationFrame(() => run(DITHER_OUT, 1, 0, () => c.remove())));
+    requestAnimationFrame(() => requestAnimationFrame(() => run(SCAN_OUT, false, () => c.remove())));
   });
 }
 
