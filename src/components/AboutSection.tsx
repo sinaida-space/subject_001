@@ -212,7 +212,7 @@ export default function AboutSection() {
               <BioRows />
               {/* one quiet step deeper for whoever About convinced */}
               <div className="md:grid md:grid-cols-[minmax(8rem,1fr)_3fr] md:gap-6">
-                <Link to="/statement" className="clinical-label inline-block mt-6 md:col-start-2 justify-self-start text-foreground/65 hover:text-primary-legible transition-colors duration-300 cursor-none">
+                <Link to="/statement" className="clinical-label inline-block mt-12 md:mt-16 md:col-start-2 justify-self-start text-foreground/65 hover:text-primary-legible transition-colors duration-300 cursor-none">
                   Read the statement →
                 </Link>
               </div>
