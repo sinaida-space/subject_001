@@ -211,7 +211,7 @@ export default function AboutSection() {
             <Reveal delay={100}>
               <BioRows />
               {/* one quiet step deeper for whoever About convinced */}
-              <Link to="/statement" className="clinical-label inline-block mt-8 text-primary-legible hover:text-accent transition-colors duration-300 cursor-none">
+              <Link to="/statement" className="clinical-label inline-block mt-8 text-foreground/65 hover:text-primary-legible transition-colors duration-300 cursor-none">
                 Read the statement →
               </Link>
             </Reveal>
