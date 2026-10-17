@@ -425,7 +425,7 @@ export const PROJECTS: Project[] = [
           { label: 'Many ways in', detail: 'Keyboard, mouse, touch, game controller or bare hands. Captions describe sounds and music, and flicker and glitch can be switched off.' },
           { label: 'Private by default', detail: 'No analytics and no accounts. The camera image is processed on the visitor’s device and never leaves it.' },
         ],
-        footer: '> idea and experience design: Sinaida Krivchenko · SOULS: UVALISS',
+        footer: '> idea, experience design & game mechanics: Sinaida Krivchenko · SOULS: UVALISS',
       },
       contributors: [{ name: 'Alisa Feer (UVALISS)', url: 'https://uvaliss.ru/', type: 'Person' }],
       testimonial: {
@@ -440,7 +440,7 @@ export const PROJECTS: Project[] = [
       },
       creditsPeople: [
         {
-          role: 'Idea and experience design',
+          role: 'Idea, experience design, game mechanics and agentic coding',
           name: 'Sinaida Krivchenko',
           url: 'https://sinaida.eu/statement/',
           bio: 'Sinaida Krivchenko creates responsive visual systems where light, sound, movement and human presence become a shared experience.',
@@ -823,7 +823,7 @@ export const PROJECTS: Project[] = [
         {
           heading: 'How it was made',
           paragraphs: [
-            'Sinaida has used ChatGPT since January 2023, and\u00A0her work with machine learning goes back further: at\u00A0university she trained perceptrons and\u00A0built predictive algorithms that sorted cases for\u00A0a\u00A0cervical cancer screening system. Since January 2026 she codes with AI agents through an\u00A0orchestrator she built herself, [Mahler](https://github.com/sinaida-space/mahler-the-orchestrator). It\u00A0splits the\u00A0work, writes the\u00A0specs and\u00A0routes each task to\u00A0the\u00A0model that fits it. The\u00A0repository of\u00A0this tool keeps its plan, with every task assigned to\u00A0a\u00A0named\u00A0model.',
+            'Sinaida has used ChatGPT since January 2023, and\u00A0her work with machine learning goes back further: at\u00A0university she trained perceptrons and\u00A0built predictive algorithms that sorted cases for\u00A0a\u00A0cervical cancer screening system. Since January 2026 she has coded with\u00A0AI agents, and\u00A0over that time she built tools to\u00A0streamline the\u00A0process. One of\u00A0them is\u00A0[Mahler](https://github.com/sinaida-space/mahler-the-orchestrator), an\u00A0orchestrator that splits the\u00A0work, writes the\u00A0specs and\u00A0routes each task to\u00A0the\u00A0model that fits it. The\u00A0repository of\u00A0this tool keeps its plan, with every task assigned to\u00A0a\u00A0named\u00A0model.',
             'Her years in\u00A0General Electric’s IT\u00A0Leadership Program (2012–2015, rotations across countries and\u00A0businesses) taught her to\u00A0build systems where many hands deliver one result. Now the\u00A0hands are AI agents. The\u00A0thinking that sets the\u00A0system, its rules and\u00A0its taste stays human, and\u00A0so\u00A0does what the\u00A0work is\u00A0about: bodies, perception, rest,\u00A0weather.',
             'The\u00A0interface grew in\u00A0layers: the\u00A0audio engine first, then flat windows in\u00A0the\u00A0style of\u00A0this site with Geist Pixel as\u00A0the\u00A0only typeface, a\u00A0terminal-style welcome screen and\u00A0a\u00A0guide. Version 1.2.0 came two days after the\u00A0repository was\u00A0created.',
           ],
