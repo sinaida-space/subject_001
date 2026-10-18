@@ -15,6 +15,7 @@ import { CaseDiveControls, ProcessFloor, RelatedWorks } from '@/components/dive/
 import { markHomeReturn } from '@/lib/homeScroll';
 import { withProjectNames } from '@/lib/projectNames';
 import { DitherHeading, DrawnRule } from '@/components/PageParts';
+import { PracticeChips } from '@/components/PracticeChips';
 
 const ParticleField = lazy(() => import('@/components/ParticleField'));
 
@@ -97,10 +98,9 @@ export default function WorkCase() {
   const intro = cs.intro ?? (project.blurb ? [project.blurb] : []);
 
   // one entry per line, so a list never breaks mid-separator
-  // Role first: the tools are tools, not a claim of engineering craft (studio#1).
+  // Role first, never a claim of engineering craft (studio#1).
   const facts: [string, string[]][] = [['Role', [project.role ?? DEFAULT_ROLE]]];
   if (cs.contributors?.length) facts.push(['With', cs.contributors.map((c) => c.name)]);
-  if (project.tools?.length) facts.push(['Tools', project.tools]);
 
   // Case pages form a loop, in PROJECTS order, so a reader who reaches the
   // end of one case always has somewhere to go besides back.
@@ -208,6 +208,14 @@ export default function WorkCase() {
                     </dd>
                   </div>
                 ))}
+                {/* practice tags as links to their pages (studio#70) */}
+                <div className="relative grid grid-cols-[7rem_1fr] gap-4 py-3 font-mono text-[17px] leading-[1.3]">
+                  <DrawnRule className="top-0" />
+                  <dt className="uppercase text-foreground/60">Practice</dt>
+                  <dd>
+                    <PracticeChips ids={project.practices} className="" />
+                  </dd>
+                </div>
                 <DrawnRule className="bottom-0" />
               </dl>
             )}
