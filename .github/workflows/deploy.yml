@@ -29,10 +29,18 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          # Vite 8 needs Node 20.19+ or 22.12+; Node 20 is past end of life.
+          node-version: 22
+          cache: npm
 
+      # npm ci installs exactly what package-lock.json pins.
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      # Fails the deploy on a critical advisory. Raise to high once the
+      # Tailwind 4 migration removes the braces/chokidar chain.
+      - name: Audit dependencies
+        run: npm audit --audit-level=critical
 
       # `npm run build` already materializes every SPA route as a real static
       # page (scripts/prerender-routes.mjs, chained after `vite build`): it
