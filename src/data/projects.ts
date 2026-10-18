@@ -286,7 +286,7 @@ export const PROJECTS: Project[] = [
       intro: [
         'It began as a conversation between two artists, each searching for her own way forward. Alisa Feer painted the first answer: a lit figure standing in a field of eyes, all the judging gazes that can throw a person off her own path, held still in acrylic on a single A4 sheet.',
         'Sinaida translated that painting into a field you can walk. A soul-shaped figure moves through poppies and meets fifty questions along the way, all of them about the feeling of selfhood, none of them answerable by anyone but the person asking. The interface recalls old computers, which slows a person down enough to look.',
-        'The work exists twice. As a web experience it is finished and live, playable now in any browser, with optional bare-hand control through the camera: palm to steer, fist to dive, pinch to pick. Hand tracking runs in the browser with Google’s MediaPipe; the camera image stays on the device and nothing is recorded. Only the tracking files come from outside, from jsDelivr and Google, once the camera starts. As an installation it is a proposal: a room lit red, a projector, the same field at the scale of a wall. Prototyped in Prague, 2026.',
+        'The work exists twice. As a web experience it is finished and live, playable now in any browser, with optional bare-hand control through the camera: palm to steer, fist to dive, pinch to pick. Hand tracking runs in the browser with Google’s MediaPipe; the camera image stays on the device and nothing is recorded. Only the tracking files come from outside, from third-party CDNs, once the camera starts. As an installation it is a proposal: a room lit red, a projector, the same field at the scale of a wall. Prototyped in Prague, 2026.',
       ],
       heroCta: { label: 'Enter the website', url: 'https://the-eyes-chico.sinaida.eu/' },
       stat: {
@@ -527,7 +527,7 @@ export const PROJECTS: Project[] = [
       stat: {
         value: '0',
         heading: 'Camera frames that leave the device',
-        body: 'Hand tracking runs in the browser with Google’s MediaPipe. No camera image and no audio leave the device, and there is no account. The browser only downloads the tracking files from Google and jsDelivr.',
+        body: 'Hand tracking runs in the browser with Google’s MediaPipe. No camera image and no audio leave the device, and there is no account. The browser only downloads the tracking files from third-party CDNs.',
       },
       media: [
         {
@@ -605,7 +605,7 @@ export const PROJECTS: Project[] = [
       stat: {
         value: '0',
         heading: 'Camera frames that leave the device',
-        body: 'Pose tracking runs in\u00A0the\u00A0page. No image is\u00A0recorded or\u00A0sent. The\u00A0only network calls download the\u00A0tracking library and\u00A0model from jsDelivr and\u00A0Google, and\u00A0only if\u00A0you choose\u00A0the\u00A0camera.',
+        body: 'Pose tracking runs in\u00A0the\u00A0page. No image is\u00A0recorded or\u00A0sent. The\u00A0only network calls download the\u00A0tracking library and\u00A0model from third-party CDNs, and\u00A0only if\u00A0you choose\u00A0the\u00A0camera.',
       },
       sections: [
         {
@@ -758,7 +758,7 @@ export const PROJECTS: Project[] = [
           { label: 'The premise', detail: 'A\u00A0stereogram withholds depth from some viewers. Reverse it: the\u00A0image adapts\u00A0to\u00A0the\u00A0viewer.' },
           { label: 'Head-coupled projection', detail: 'A\u00A0virtual eye in\u00A0front of\u00A0the\u00A0screen, every point projected through it. Pure math, unit\u00A0tested.' },
           { label: 'Anamorphic points', detail: 'Question text sampled into points and\u00A0placed along sightlines from a\u00A0reveal eye, readable from one angle\u00A0only.' },
-          { label: 'Tracking', detail: 'On-device face and\u00A0hand landmarks. The\u00A0first stable face becomes neutral. MediaPipe loads from jsDelivr and\u00A0Google only when the\u00A0camera\u00A0starts.' },
+          { label: 'Tracking', detail: 'On-device face and\u00A0hand landmarks. The\u00A0first stable face becomes neutral. MediaPipe loads from third-party CDNs only when the\u00A0camera\u00A0starts.' },
           { label: 'Frame budget', detail: 'The\u00A0renderer watches its own frame cost and\u00A0sheds detail, frame rate and\u00A0glow before it\u00A0drops\u00A0the\u00A0experience.' },
         ],
         footer: '> concept & artwork: Sinaida Krivchenko · Apache 2.0 code, CC BY-NC-ND 4.0 artwork',
