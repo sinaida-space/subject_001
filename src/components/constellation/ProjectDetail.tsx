@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { PROJECTS, KIND_LABEL, type Project } from '@/data/projects';
-import { PracticeChips, MadeLine } from '@/components/PracticeChips';
+import { MadeLine } from '@/components/PracticeChips';
+import WorkFacts from '@/components/WorkFacts';
 import type { FocusOrigin } from '@/lib/constellationBus';
 import { createCardBuild } from './cardBuild';
 import type { Dialect } from '@/lib/diveBus';
@@ -83,8 +84,8 @@ function Readout({ project }: { project: Project }) {
               <p className="font-mono uppercase leading-snug tracking-[0.12em] text-foreground/55" style={{ fontSize: 16 }}>
                 {project.tagline}
               </p>
-              <PracticeChips ids={project.practices} />
-              <MadeLine project={project} />
+              {project.made && <MadeLine project={project} />}
+              <WorkFacts project={project} className="mt-2" />
             </div>
           </div>
         )}
