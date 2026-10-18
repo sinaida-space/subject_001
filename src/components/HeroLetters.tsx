@@ -227,7 +227,7 @@ export default function HeroLetters() {
     document.addEventListener('visibilitychange', onVis);
     return () => {
       off();
-      window.removeEventListener('blur', off);
+      window.removeEventListener('blur-sm', off);
       document.removeEventListener('visibilitychange', onVis);
     };
   }, []);
@@ -263,7 +263,7 @@ export default function HeroLetters() {
 
   return (
     <section
-      className="relative z-10 h-[100svh] select-none [-webkit-touch-callout:none]"
+      className="relative z-10 h-svh select-none [-webkit-touch-callout:none]"
       onTouchStart={holdTunnel}
       onTouchMove={moveTunnel}
       onTouchEnd={releaseTunnel}
