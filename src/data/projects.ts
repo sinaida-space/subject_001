@@ -512,7 +512,7 @@ export const PROJECTS: Project[] = [
       stat: {
         value: '0',
         heading: 'Camera frames that leave the device',
-        body: 'Hand tracking runs in the browser with Google’s MediaPipe. No camera image and no audio leave the device, and there is no account. The browser only downloads the tracking files from Google and jsDelivr. Privacy was decided first, before any other part of the architecture.',
+        body: 'Hand tracking runs in the browser with Google’s MediaPipe. No camera image and no audio leave the device, and there is no account. The browser only downloads the tracking files from Google and jsDelivr.',
       },
       media: [
         {
@@ -823,8 +823,8 @@ export const PROJECTS: Project[] = [
         {
           heading: 'How it was made',
           paragraphs: [
-            'Sinaida has used ChatGPT since January 2023, and\u00A0her work with machine learning goes back further: at\u00A0university she trained perceptrons and\u00A0built predictive algorithms that sorted cases for\u00A0a\u00A0cervical cancer screening system. In\u00A0January 2026 she took up agentic coding, and\u00A0a\u00A0whole working system has grown around it since: her own orchestrator, [Mahler](https://github.com/sinaida-space/mahler-the-orchestrator), which splits the\u00A0work, writes the\u00A0specs and\u00A0routes each task to\u00A0the\u00A0model that fits it, and\u00A0a\u00A0pipeline that carries every project from the\u00A0first idea to\u00A0a\u00A0public release. She tries each new model as\u00A0it\u00A0arrives and\u00A0keeps what earns its\u00A0place. The\u00A0repository of\u00A0this tool keeps its plan, with every task assigned to\u00A0a\u00A0named\u00A0model.',
-            'Her years in\u00A0General Electric’s IT\u00A0Leadership Program (2012–2015, rotations across countries and\u00A0businesses) taught her to\u00A0build systems where many hands deliver one result. Now the\u00A0hands are AI agents. The\u00A0thinking that sets the\u00A0system, its rules and\u00A0its taste stays human, and\u00A0so\u00A0does what the\u00A0work is\u00A0about: bodies, perception, rest,\u00A0weather.',
+            'Sinaida has used ChatGPT since January 2023, and\u00A0her work with machine learning goes back further: at\u00A0university she trained perceptrons and\u00A0built predictive algorithms that sorted cases for\u00A0a\u00A0cervical cancer screening system. In\u00A0January 2026 she took up agentic coding, and\u00A0a\u00A0whole working system has grown around it since: her own orchestrator, [Mahler](https://github.com/sinaida-space/mahler-the-orchestrator), which splits the\u00A0work, writes the\u00A0specs and\u00A0routes each task to\u00A0the\u00A0model that fits it, and\u00A0a\u00A0pipeline that carries every project from the\u00A0first idea to\u00A0a\u00A0public release. The\u00A0repository of\u00A0this tool keeps its plan, with every task assigned to\u00A0a\u00A0named\u00A0model.',
+            'Her years in\u00A0General Electric’s IT\u00A0Leadership Program (2012–2015, rotations across countries and\u00A0businesses) taught her to\u00A0build systems where many hands deliver one result. Today those hands are AI agents, and\u00A0she sets their direction, rules and\u00A0taste. An\u00A0idea becomes a\u00A0working public tool within days, and\u00A0her attention stays on\u00A0what the\u00A0work is\u00A0about: bodies, perception, rest,\u00A0weather.',
             'The\u00A0interface grew in\u00A0layers: the\u00A0audio engine first, then flat windows in\u00A0the\u00A0style of\u00A0this site with Geist Pixel as\u00A0the\u00A0only typeface, a\u00A0terminal-style welcome screen and\u00A0a\u00A0guide. Version 1.2.0 came two days after the\u00A0repository was\u00A0created.',
           ],
         },
