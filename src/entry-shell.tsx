@@ -5,10 +5,12 @@
 // invisible. Never shipped to the browser.
 
 import { renderToStaticMarkup } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom';
+import { Route, Routes, StaticRouter } from 'react-router-dom';
 import Header from '@/components/Header';
 import HeroLetters from '@/components/HeroLetters';
 import { RenderModeProvider } from '@/hooks/useRenderMode';
+import WorkCase from '@/pages/WorkCase';
+import { PROJECTS } from '@/data/projects';
 
 export { resolveRenderMode } from '@/lib/resolveRenderMode';
 
@@ -28,6 +30,23 @@ export function renderShell(): string {
             <div style={{ height: '100vh' }} aria-hidden="true" />
           </main>
         </div>
+      </StaticRouter>
+    </RenderModeProvider>,
+  );
+}
+
+// Case pages (studio#16): the whole case renders at build time, so the hero
+// still is in the HTML and LCP no longer waits for the main bundle. Same
+// swap as the homepage: createRoot replaces it with identical markup.
+export const caseIds = PROJECTS.filter((p) => p.caseStudy).map((p) => p.id);
+
+export function renderCase(id: string): string {
+  return renderToStaticMarkup(
+    <RenderModeProvider initialMode="full">
+      <StaticRouter location={`/work/${id}/`}>
+        <Routes>
+          <Route path="/work/:slug" element={<WorkCase />} />
+        </Routes>
       </StaticRouter>
     </RenderModeProvider>,
   );

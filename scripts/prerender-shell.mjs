@@ -17,6 +17,9 @@
 //
 // 3. dist/404.html is written here, from the homepage before the hero goes
 //    in, which is why the deploy workflow no longer copies index.html.
+//
+// 4. Every case page gets its full static render (renderCase), for the
+//    same reason: the hero still paints before the app bundle runs.
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs';
@@ -26,7 +29,7 @@ import { pathToFileURL } from 'node:url';
 const DIST = 'dist';
 const SHELL_DIR = 'dist-shell';
 
-const { renderShell, resolveRenderMode } = await import(
+const { renderShell, renderCase, caseIds, resolveRenderMode } = await import(
   pathToFileURL(join(SHELL_DIR, 'entry-shell.js')).href
 );
 
@@ -60,6 +63,7 @@ function notFoundHead(html) {
 }
 
 let pages = 0;
+let cases = 0;
 for (const file of htmlFiles(DIST).filter((f) => !f.endsWith('404.html'))) {
   let html = readFileSync(file, 'utf8');
   if (!html.includes('<div id="root">')) continue;
@@ -75,9 +79,16 @@ for (const file of htmlFiles(DIST).filter((f) => !f.endsWith('404.html'))) {
     html = mustReplace(html, '<div id="root"></div>', `<div id="root">${renderShell()}</div>`, 'empty #root', file);
   }
 
+  // 4. Case pages get their full static render (studio#16).
+  const caseId = caseIds.find((id) => file === join(DIST, 'work', id, 'index.html'));
+  if (caseId) {
+    html = mustReplace(html, '<div id="root"></div>', `<div id="root">${renderCase(caseId)}</div>`, 'empty #root', file);
+    cases++;
+  }
+
   writeFileSync(file, html);
   pages++;
 }
 
 rmSync(SHELL_DIR, { recursive: true, force: true });
-console.log(`prerender-shell: boot script on ${pages} page(s), static hero on dist/index.html`);
+console.log(`prerender-shell: boot script on ${pages} page(s), static hero on dist/index.html, static render on ${cases} case page(s)`);
