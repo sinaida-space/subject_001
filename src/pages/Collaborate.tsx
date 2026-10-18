@@ -17,7 +17,7 @@ const PROCESS_STEPS = [
   { label: 'Concept', detail: 'A visual direction comes back for your feedback.' },
   { label: 'Build', detail: 'Whatever the piece needs: pencil and paper, procedural graphics in TouchDesigner, or agentic coding.' },
   { label: 'Rehearsal', detail: 'Colours and timing tested against the venue’s light and rig before the show.' },
-  { label: 'Handoff', detail: 'Before the live run: final tests, a contingency plan built on a risk check, and my support on the day.' },
+  { label: 'Handoff', detail: 'Before the live run: final tests and a contingency plan built on a risk check. Support on the day is agreed for each project.' },
   { label: 'Show', detail: 'Delivered ready to run, with a fallback for every file.' },
 ];
 
