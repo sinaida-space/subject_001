@@ -37,10 +37,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Fails the deploy on a critical advisory. Raise to high once the
-      # Tailwind 4 migration removes the braces/chokidar chain.
+      # Fails the deploy on a high or critical advisory.
       - name: Audit dependencies
-        run: npm audit --audit-level=critical
+        run: npm audit --audit-level=high
 
       # `npm run build` already materializes every SPA route as a real static
       # page (scripts/prerender-routes.mjs, chained after `vite build`): it
