@@ -115,7 +115,7 @@ export default function Collaborate() {
             I come up with the idea, the concept, and the way to make it into a system. The process
             may include whatever the piece needs, from drawing by hand to AI-native production.
             I care about integrity and a smooth experience, so every work adjusts to its environment.
-            Each project ships with a rider, a contingency plan and my support.
+            Each project ships with a rider and a contingency plan. On-site support is agreed for each project.
           </p>
           <RuledRows rows={PROCESS_STEPS.map((step) => ({ label: step.label, value: step.detail }))} wide={false} />
         </PageSection>
