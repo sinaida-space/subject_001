@@ -3,8 +3,8 @@
     "collect": {
       "staticDistDir": "./dist",
       "url": [
-        "http://localhost/index.html",
-        "http://localhost/work/the-eyes-chico/index.html"
+        "http://localhost/",
+        "http://localhost/work/the-eyes-chico/"
       ],
       "numberOfRuns": 3,
       "settings": { "onlyCategories": ["performance", "accessibility", "best-practices", "seo"] }
