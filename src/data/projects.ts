@@ -265,7 +265,7 @@ export const PROJECTS: Project[] = [
     kind: 'installation',
     tagline: 'Acrylic painting turned playable web experience & projection installation · with Alisa Feer',
     blurb:
-      'A collaboration with artist Alisa Feer. Her acrylic painting became a digital field that exists twice: as a projection installation and as a web experience you steer with your hands through the camera, tracked on-device. It is made for one viewer at a time and asks questions about selfhood.',
+      'A collaboration with artist Alisa Feer. Her acrylic painting became a digital field, shown as a projection installation and as a web experience you steer with your hands through the camera, tracked on-device. It is made for one viewer at a time and asks questions about selfhood.',
     practices: ['gesture', 'interactive-web', 'projection', 'collaborations'],
     skills: ['interactive-installations', 'body-tracking', 'perception-media'],
     url: 'https://the-eyes-chico.sinaida.eu/',
@@ -286,7 +286,7 @@ export const PROJECTS: Project[] = [
       intro: [
         'It began as a conversation between two artists, each searching for her own way forward. Alisa Feer painted the first answer: a lit figure standing in a field of eyes, all the judging gazes that can throw a person off her own path, held still in acrylic on a single A4 sheet.',
         'Sinaida translated that painting into a field you can walk. A soul-shaped figure moves through poppies and meets fifty questions along the way, all of them about the feeling of selfhood, none of them answerable by anyone but the person asking. The interface recalls old computers, which slows a person down enough to look.',
-        'The work exists twice. As a web experience it is finished and live, playable now in a modern browser, with optional bare-hand control through the camera: palm to steer, fist to dive, pinch to pick. Hand tracking runs in the browser with Google’s MediaPipe; the camera image stays on the device and nothing is recorded. Only the tracking files come from outside, from third-party CDNs, once the camera starts. As an installation it is a proposal: a room lit red, a projector, the same field at the scale of a wall. Prototyped in Prague, 2026.',
+        'THE EYES CHICO is a web experience and an installation. The web experience is finished and live in a modern browser, with optional bare-hand control through the camera: palm to steer, fist to dive, pinch to pick. Hand tracking runs in the browser with Google’s MediaPipe; the camera image stays on the device and nothing is recorded. Only the tracking files come from outside, from third-party CDNs, once the camera starts. The installation is a proposal: a room lit red, a projector, the same field at the scale of a wall. Prototyped in Prague, 2026.',
       ],
       heroCta: { label: 'Enter the website', url: 'https://the-eyes-chico.sinaida.eu/' },
       stat: {
