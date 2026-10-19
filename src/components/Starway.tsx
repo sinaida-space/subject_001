@@ -161,6 +161,9 @@ function StarwayStill({ nights }: { nights: Night[] }) {
   );
 }
 
+// how far the site's own sky dims while the flight runs
+const VEIL = 0.9;
+
 function StarwayFlight({ nights }: { nights: Night[] }) {
   const egg = useEgg();
   const section = useRef<HTMLElement>(null);
@@ -168,6 +171,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
   const intro = useRef<HTMLDivElement>(null);
   const outro = useRef<HTMLDivElement>(null);
   const light = useRef<HTMLDivElement>(null);
+  const veil = useRef<HTMLDivElement>(null);
   const thread = useRef<SVGLineElement>(null);
   const label = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -237,6 +241,9 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
       bus.progress = p;
       if (intro.current) intro.current.style.opacity = String(Math.max(0, 1 - p / 0.12));
       if (outro.current) outro.current.style.opacity = String(Math.max(0, (p - 0.86) / 0.12));
+      // the lights go down in the hall: the site's sky dims under the ninety
+      // nights as the flight starts, and comes back as it ends
+      if (veil.current) veil.current.style.opacity = String(VEIL * Math.min(1, p / 0.12, (1 - p) / 0.12));
       bus.onRender?.();
     };
     const schedule = () => {
@@ -334,6 +341,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
   return (
     <section ref={section} aria-labelledby="starway-title" className="relative z-10 h-[360vh]">
       <div ref={stage} className="sticky top-0 h-[100svh] overflow-hidden">
+        <div ref={veil} aria-hidden className="pointer-events-none absolute inset-0 bg-background opacity-0" />
         {near && (
           <Suspense fallback={null}>
             <StarwayScene nights={nights} bus={bus} />
