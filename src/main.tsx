@@ -1,7 +1,9 @@
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 // Must be evaluated before render: it reads the static shell React replaces.
 import "./lib/staticShell";
 import App from "./App.tsx";
+import { hydration } from "./lib/hydration";
+import { routeChunks } from "./lib/routeChunks";
 import "./index.css";
 
 // A reload starts at the top, so the hero → About gate plays from its start
@@ -10,7 +12,21 @@ import "./index.css";
 // themselves (Index), so nothing relies on the browser's restoration.
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
-createRoot(document.getElementById("root")!).render(<App />);
+// Case pages arrive fully rendered at build time (studio#16). React adopts
+// that markup instead of replacing it, so the hero image already on screen
+// stays the LCP element. The case chunk is loaded first and passed in
+// directly, so hydration never suspends on it. ?depth=2 renders the process
+// floor, which the build-time render (always depth 1) does not contain.
+const root = document.getElementById("root")!;
+const isCase = /^\/work\/[^/.]+\/?$/.test(location.pathname) && !new URLSearchParams(location.search).has("depth");
+if (isCase && root.firstElementChild) {
+  routeChunks.work().then(({ default: WorkCase }) => {
+    hydration.active = true;
+    hydrateRoot(root, <App hydrate workCase={WorkCase} />);
+  });
+} else {
+  createRoot(root).render(<App />);
+}
 
 // Easter egg hint for anyone who opens devtools. Printed once per load.
 const TEXT = "color:#d8d8d8;font:13px/1.6 monospace";

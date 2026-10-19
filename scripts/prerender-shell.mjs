@@ -19,7 +19,9 @@
 //    in, which is why the deploy workflow no longer copies index.html.
 //
 // 4. Every case page gets its full static render (renderCase), for the
-//    same reason: the hero still paints before the app bundle runs.
+//    same reason: the hero still paints before the app bundle runs. There
+//    React hydrates the markup (hydrateRoot in main.tsx) instead of
+//    replacing it.
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs';

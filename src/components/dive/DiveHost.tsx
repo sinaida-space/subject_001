@@ -58,6 +58,7 @@ function pickMode(): DiveMode {
 }
 
 const histIdx = () => {
+  if (typeof window === 'undefined') return 0; // build-time case render
   const i = (window.history.state as { idx?: unknown } | null)?.idx;
   return typeof i === 'number' ? i : 0;
 };

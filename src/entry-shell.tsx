@@ -4,8 +4,9 @@
 // pages/Index.tsx (wrapper, header, hero) so the swap to the live app is
 // invisible. Never shipped to the browser.
 
-import { renderToStaticMarkup } from 'react-dom/server';
-import { Route, Routes, StaticRouter } from 'react-router-dom';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
+import { StaticRouter } from 'react-router-dom';
+import { AppRoutes } from '@/App';
 import Header from '@/components/Header';
 import HeroLetters from '@/components/HeroLetters';
 import { RenderModeProvider } from '@/hooks/useRenderMode';
@@ -36,17 +37,17 @@ export function renderShell(): string {
 }
 
 // Case pages (studio#16): the whole case renders at build time, so the hero
-// still is in the HTML and LCP no longer waits for the main bundle. Same
-// swap as the homepage: createRoot replaces it with identical markup.
+// still is in the HTML and LCP no longer waits for the main bundle. Unlike
+// the homepage, main.tsx hydrates this markup instead of replacing it, so it
+// is the app's own tree (AppRoutes, as App renders it) through renderToString,
+// with the hydration markers React needs.
 export const caseIds = PROJECTS.filter((p) => p.caseStudy).map((p) => p.id);
 
 export function renderCase(id: string): string {
-  return renderToStaticMarkup(
+  return renderToString(
     <RenderModeProvider initialMode="full">
       <StaticRouter location={`/work/${id}/`}>
-        <Routes>
-          <Route path="/work/:slug" element={<WorkCase />} />
-        </Routes>
+        <AppRoutes workCase={WorkCase} />
       </StaticRouter>
     </RenderModeProvider>,
   );

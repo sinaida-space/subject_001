@@ -6,6 +6,7 @@ import DataLeftBehind from './DataLeftBehind';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { CITY, cityBus, span, type CityHover } from '@/lib/city';
 import { ditherMask } from '@/lib/ditherMask';
+import { hydration } from '@/lib/hydration';
 
 type Item = { label: string; to?: string; href?: string; download?: boolean; toggle?: boolean };
 
@@ -149,7 +150,8 @@ export default function Footer() {
   const brandRef = useRef<HTMLDivElement>(null);
   const columnsRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const [roomy, setRoomy] = useState(() => typeof window !== 'undefined' && window.matchMedia(HELD).matches);
+  // false while hydrating: the build-time render has no media queries
+  const [roomy, setRoomy] = useState(() => !hydration.active && typeof window !== 'undefined' && window.matchMedia(HELD).matches);
   // every page closes with Contact, so every page, in both modes, holds the last
   // screen and dollies out of it like the home page; the galaxy flight and the
   // city under the footer stay full mode
@@ -158,6 +160,7 @@ export default function Footer() {
   useEffect(() => {
     const mq = window.matchMedia(HELD);
     const on = () => setRoomy(mq.matches);
+    on();
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);

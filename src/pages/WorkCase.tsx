@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { projectById, PROJECTS } from '@/data/projects';
 import VideoEmbed from '@/components/VideoEmbed';
@@ -78,6 +78,11 @@ export default function WorkCase() {
   const project = projectById(slug ?? '');
   const cs = project?.caseStudy;
   const [heroLoaded, setHeroLoaded] = useState(false);
+  // The starfield mounts after the first commit: the build-time render
+  // (studio#16) cannot resolve its lazy chunk, and a boundary left
+  // unresolved there would make hydration client-render it.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const { mode } = useRenderMode();
   // DEPTH 02 (#119): the process floor lives on the same route
   const [search] = useSearchParams();
@@ -108,7 +113,7 @@ export default function WorkCase() {
     <div className="relative min-h-screen bg-background">
       {/* Same starfield as the homepage, dialed way down — a subtle sense of
           continuity behind a page that's mostly here to be read. */}
-      {mode === 'full' && (
+      {mode === 'full' && mounted && (
         <Suspense fallback={null}>
           <ParticleField />
         </Suspense>
