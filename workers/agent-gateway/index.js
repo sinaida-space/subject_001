@@ -286,15 +286,18 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
 
-    // This server has no sign-in. MCP clients still probe the OAuth paths;
-    // a plain 404 tells them so. Left to GitHub Pages, POST /register gets a
-    // 405, which clients read as a broken sign-in service and give up.
-    if (NO_AUTH_PATHS.has(url.pathname) || url.pathname.startsWith('/.well-known/oauth-protected-resource')) {
-      return new Response('Not Found', { status: 404, headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8' } });
-    }
-
     if (url.pathname === '/mcp') {
       return handleMcp(request);
+    }
+
+    // GitHub Pages only reads files: it answers every other method with a 405,
+    // which clients read as "something is here but broken". MCP clients probe
+    // OAuth registration (POST /register) and give up on a 405. This server has
+    // no sign-in and nothing else to write to, so every non-read request and
+    // every OAuth path gets a plain 404 here and never reaches the origin.
+    const isRead = request.method === 'GET' || request.method === 'HEAD';
+    if (!isRead || NO_AUTH_PATHS.has(url.pathname) || url.pathname.startsWith('/.well-known/oauth-protected-resource')) {
+      return new Response('Not Found', { status: 404, headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8' } });
     }
 
     if (url.pathname === '/.well-known/api-catalog') {
