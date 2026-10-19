@@ -2,7 +2,7 @@
 //
 // agent-gateway fronts the whole site, so its invocation count mixes people
 // and agents. Running /mcp here, on the more specific route sinaida.eu/mcp,
-// keeps this script's count to MCP calls only; the constellation tool reads
+// keeps this script's count to MCP calls only; the starway tool reads
 // that count back from Cloudflare's analytics. Everything else gets a 404.
 
 import { handleMcp, CORS } from './mcp.js';

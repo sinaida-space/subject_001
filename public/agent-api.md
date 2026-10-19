@@ -9,7 +9,7 @@ of scraping the HTML.
 - Protocol: [modelcontextprotocol.io](https://modelcontextprotocol.io/)
 - Tools: `get_bio`, `list_projects`, `get_project`, `get_contact`
 - `list_skills`: my open skills for agents, linked to their GitHub repos
-- `constellation`: one star per day for the last nights, brighter on days
+- `starway`: one star per day for the last nights, brighter on days
   when more agents called this server; draw the sky yourself
 - MCP Apps (interactive views in clients that support them):
   `show_works` opens a gallery of the works with video and live links;

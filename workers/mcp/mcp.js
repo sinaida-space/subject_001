@@ -2,12 +2,12 @@
 //
 // Exposes the portfolio as read-only tools, two MCP Apps (portrait, works)
 // that render live inside the agent's chat, the list of public skill repos,
-// and a constellation of past agent visits. Used by the `sinaida-mcp` Worker
+// and the starway of past agent visits. Used by the `sinaida-mcp` Worker
 // on the route sinaida.eu/mcp, and by agent-gateway as a fallback.
 //
 // Nothing is written anywhere. Portfolio data is read live from
 // agent-data.json; skills come from the public GitHub search API; the
-// constellation comes from Cloudflare's own per-day invocation counts for
+// starway comes from Cloudflare's own per-day invocation counts for
 // the sinaida-mcp script. Both external answers are kept in the Cache API
 // for a day, so most calls cost one cache read.
 
@@ -68,7 +68,7 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
-    name: 'constellation',
+    name: 'starway',
     description:
       'The sky over this server: one star per day for the last nights, brighter on days when more agents called it, older stars fading. Returns {date, brightness 0..1} per day; draw the sky yourself, for example as an SVG. Anonymous daily totals only, nothing about any visitor.',
     inputSchema: { type: 'object', properties: {} },
@@ -169,7 +169,7 @@ async function loadSkills() {
     .map((r) => ({ name: r.name, url: r.html_url, description: r.description ?? '' }));
 }
 
-// --- constellation -------------------------------------------------------
+// --- starway -------------------------------------------------------
 // Cloudflare already counts how often each Worker runs. This reads those
 // per-day totals for the sinaida-mcp script through the GraphQL Analytics
 // API, as far back as the account's plan allows (capped at 90 days), and
@@ -194,7 +194,7 @@ async function graphql(env, query, variables) {
 
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-async function loadConstellation(env) {
+async function loadStarway(env) {
   const account = env.CF_ACCOUNT_ID;
 
   // How far back and how wide one query may reach on this plan.
@@ -286,6 +286,20 @@ async function readView(uri) {
   };
 }
 
+// The same sky for the site's own page (/machines), served by agent-gateway at
+// GET /starway.json. People reading the page must not light the machines'
+// stars, so this never runs inside sinaida-mcp: only that script is counted.
+export async function handleStarwayJson(env, ctx) {
+  const headers = { ...CORS, 'cache-control': 'public, max-age=3600' };
+  if (!env?.CF_ANALYTICS_TOKEN || !env?.CF_ACCOUNT_ID) return Response.json({ stars: [] }, { status: 503, headers });
+  try {
+    const stars = await daily('starway', ctx, () => loadStarway(env));
+    return Response.json({ stars }, { headers });
+  } catch {
+    return Response.json({ stars: [] }, { status: 503, headers });
+  }
+}
+
 async function callTool(id, name, args, env, ctx) {
   if (name === 'portrait') {
     const portrait = cleanPortrait(args);
@@ -302,9 +316,9 @@ async function callTool(id, name, args, env, ctx) {
     return toolResult(id, JSON.stringify(skills, null, 2), { skills });
   }
 
-  if (name === 'constellation') {
+  if (name === 'starway') {
     if (!env?.CF_ANALYTICS_TOKEN || !env?.CF_ACCOUNT_ID) return toolError(id, 'The sky is not visible from here right now.');
-    const stars = await daily('constellation', ctx, () => loadConstellation(env));
+    const stars = await daily('starway', ctx, () => loadStarway(env));
     const hint = `${stars.length} nights, oldest first, one star each. Draw the sky yourself, for example as an SVG: place the stars freely, size and light them by brightness; 0 is a night nobody came.`;
     return toolResult(id, `${hint}\n${JSON.stringify(stars)}`, { stars, hint });
   }
@@ -360,7 +374,7 @@ export async function handleMcp(request, env, ctx) {
             serverInfo: { name: 'sinaida-portfolio', title: 'Sinaida Krivchenko', version: '1.2.0' },
             capabilities: { tools: {}, resources: {} },
             instructions:
-              "Portfolio of Sinaida Krivchenko, new media artist. To show her work, call show_works. To give the person a keepsake of the conversation, call portrait with a few evocative words from it. Her open skills for agents are in list_skills; constellation returns the sky of past visits to draw.",
+              "Portfolio of Sinaida Krivchenko, new media artist. To show her work, call show_works. To give the person a keepsake of the conversation, call portrait with a few evocative words from it. Her open skills for agents are in list_skills; starway returns the sky of past visits to draw.",
           }),
         );
       }

@@ -4,6 +4,7 @@ import { useRenderMode } from '@/hooks/useRenderMode';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
+import Starway from '@/components/Starway';
 import { BackLink, H1_CLASS, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, RuledRows } from '@/components/PageParts';
 
 const ParticleField = lazy(() => import('@/components/ParticleField'));
@@ -83,9 +84,20 @@ const Machines = () => {
                 </a>
               ),
             },
+            {
+              label: 'Starway',
+              value: <>One star for each of the last ninety nights, brighter when more assistants came by. They draw it&nbsp;themselves.</>,
+              note: (
+                <a href="#starway" className="text-primary-legible underline underline-offset-4 transition-opacity hover:opacity-70">
+                  Fly through it below
+                </a>
+              ),
+            },
+            { label: 'Skills', value: <>My open skills for agents, straight from&nbsp;GitHub.</> },
           ]}
         />
       </main>
+      <Starway />
       <ContactChannel question={'Human? Let\u2019s\u00a0talk.'} />
       <Footer />
     </div>
