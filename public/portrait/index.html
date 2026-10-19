@@ -328,7 +328,7 @@ void main() {
 
   // Daisy Bell (Harry Dacre, 1892, public domain) was the first song a computer
   // sang, in 1961. When a word from SING is among the words, a click makes the portrait
-  // sing its refrain in a buzzing formant voice that slows and sinks while the
+  // sing its refrain in an early-computer voice that slows and sinks while the
   // field dithers away to a single standby light. Melody only, no lyrics.
   // A click or Esc wakes it.
   const DAISY = [
@@ -336,7 +336,6 @@ void main() {
     ['A4', 3], ['D5', 3], ['B4', 3], ['G4', 3], ['E4', 1], ['F#4', 1], ['G4', 1], ['A4', 2], ['B4', 1], ['A4', 6],
   ];
   const HZ = { D4: 293.66, E4: 329.63, 'F#4': 369.99, G4: 392.0, A4: 440.0, B4: 493.88, D5: 587.33 };
-  const VOWELS = [[730, 1090, 2440], [270, 2290, 3010], [570, 840, 2410]];   // ah, ee, oo
 
   // Words that ask the machine to sing: the song itself, the computer that
   // sang it on screen, its ship, its crew, its space, and the moment of sleep.
@@ -350,6 +349,7 @@ void main() {
   ]);
   const singKey = (word) => word.toLowerCase().replace(/[\s\-_]+/g, '');
 
+
   const daisy = {
     armed: false,
     song: null,      // { ctx, curve: [[time, drowsiness]], end }
@@ -362,54 +362,69 @@ void main() {
       if (!this.armed) this.stop();
     },
 
+    // Builds the song on any audio context (live or offline), so it can be
+    // rendered and listened to outside the page too.
+    score(ctx, destination) {
+      const beat = 0.34;
+      const t0 = ctx.currentTime + 0.1;
+      // An early-computer voice: a soft pulse (a few odd harmonics), rounded
+      // by a low-pass and lifted around one vowel-like band.
+      const real = new Float32Array(10), imag = new Float32Array(10);
+      [0, 1, 0.42, 0.22, 0.13, 0.08, 0.05, 0.03, 0.02, 0.01].forEach((v, i) => { imag[i] = v; });
+      const wave = ctx.createPeriodicWave(real, imag);
+      const tone = ctx.createBiquadFilter();
+      tone.type = 'lowpass'; tone.frequency.value = 2200; tone.Q.value = 0.7;
+      const vowel = ctx.createBiquadFilter();
+      vowel.type = 'peaking'; vowel.frequency.value = 900; vowel.Q.value = 1.4; vowel.gain.value = 5;
+      const master = ctx.createGain();
+      master.gain.value = 0.22;
+      tone.connect(vowel).connect(master).connect(destination);
+
+      const curve = [];
+      let t = t0;
+      DAISY.forEach(([note, beats], i) => {
+        // Awake for the first phrase; the second one slows and sinks.
+        const drowsy = i < 10 ? 0 : Math.pow((i - 9) / (DAISY.length - 10), 1.6);
+        const length = beats * beat * (1 + 1.2 * drowsy);
+        const hz = HZ[note] * (1 - 0.3 * drowsy);
+        const osc = ctx.createOscillator();
+        osc.setPeriodicWave(wave);
+        osc.frequency.setValueAtTime(hz, t);
+        if (i === DAISY.length - 1) osc.frequency.exponentialRampToValueAtTime(hz * 0.7, t + length);
+        // Vibrato only on held notes, like a singer.
+        if (beats >= 3) {
+          const lfo = ctx.createOscillator();
+          lfo.frequency.value = 5;
+          const depth = ctx.createGain();
+          depth.gain.setValueAtTime(0, t);
+          depth.gain.linearRampToValueAtTime(hz * 0.008, t + length * 0.6);
+          lfo.connect(depth).connect(osc.frequency);
+          lfo.start(t); lfo.stop(t + length);
+        }
+        const env = ctx.createGain();
+        const level = 0.9 * (1 - 0.5 * drowsy);
+        env.gain.setValueAtTime(0, t);
+        env.gain.linearRampToValueAtTime(level, t + 0.02);
+        env.gain.setTargetAtTime(level * 0.7, t + 0.02, 0.15);
+        env.gain.setTargetAtTime(0, t + length - 0.06, 0.02);
+        osc.connect(env).connect(tone);
+        osc.start(t); osc.stop(t + length + 0.1);
+        curve.push([t - t0, drowsy]);
+        t += length;
+      });
+      curve.push([t - t0, 1]);
+      return { curve, end: t - t0 };
+    },
+
     sing() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       const ctx = new AC();
       ctx.resume?.().catch(() => {});
-      const beat = 0.36;
-      const t0 = ctx.currentTime + 0.1;
-      const master = ctx.createGain();
-      master.gain.value = 0.0001;
-      master.connect(ctx.destination);
-      const voice = ctx.createOscillator();
-      voice.type = 'sawtooth';
-      const vibrato = ctx.createOscillator();
-      vibrato.frequency.value = 5.5;
-      const depth = ctx.createGain();
-      depth.gain.value = 4;
-      vibrato.connect(depth).connect(voice.frequency);
-      // Three band-pass formants turn a raw sawtooth into a vowel.
-      const formants = [1, 0.6, 0.3].map((level) => {
-        const band = ctx.createBiquadFilter();
-        band.type = 'bandpass';
-        band.Q.value = 8;
-        const gain = ctx.createGain();
-        gain.gain.value = level;
-        voice.connect(band);
-        band.connect(gain).connect(master);
-        return band;
-      });
-
-      const curve = [];
-      let t = t0;
-      DAISY.forEach(([note, beats], i) => {
-        const drowsy = Math.pow(i / (DAISY.length - 1), 2);
-        const length = beats * beat * (1 + 1.6 * drowsy);
-        voice.frequency.setTargetAtTime(HZ[note] * (1 - 0.45 * drowsy), t, 0.02);
-        VOWELS[i % 3].forEach((hz, k) => formants[k].frequency.setTargetAtTime(hz * (1 - 0.2 * drowsy), t, 0.03));
-        master.gain.setTargetAtTime(0.18 * (1 - 0.5 * drowsy), t, 0.02);
-        master.gain.setTargetAtTime(0.06 * (1 - 0.5 * drowsy), t + length * 0.8, 0.05);
-        curve.push([t - t0, drowsy]);
-        t += length;
-      });
-      master.gain.setTargetAtTime(0.0001, t, 0.4);
-      curve.push([t - t0, 1]);
-      voice.start(t0); vibrato.start(t0);
-      voice.stop(t + 3); vibrato.stop(t + 3);
+      const { curve, end } = this.score(ctx, ctx.destination);
       // The picture follows the wall clock, so it still falls asleep where
       // audio is blocked or muted.
-      this.song = { ctx, curve, end: t - t0, startedAt: performance.now() };
+      this.song = { ctx, curve, end, startedAt: performance.now() };
       this.wakeAt = 0;
       play();
     },
