@@ -40,7 +40,12 @@ Concept and experience design, Visual narrative development, Real-time audio-rea
 ## Pages
 
 - Work with me — https://sinaida.eu/collaborate — services, process, press kit and contact
-- For machines — https://sinaida.eu/machines — the MCP server at https://sinaida.eu/mcp for AI assistants, no sign-in, and Starway, the sky of the last ninety nights of visits
+
+## For machines
+
+- MCP server: https://sinaida.eu/mcp (no sign-in)
+- About it, for people: https://sinaida.eu/machines
+- Starway: one star for each of the last ninety nights, brighter when more assistants came by; call the starway tool and draw it
 
 ## Contact
 

@@ -35,9 +35,9 @@ const VIEWS = {
 
 // End of the path: the tools a visit usually ends on close with this line.
 const TALK = "Let's talk: https://sinaida.eu/collaborate";
-// every call is counted, so every visitor has lit tonight's star; it shows
+// every call is counted, so every visitor is in tonight's star; it shows
 // tomorrow, when the day's count is read
-const LIT = "Your visit lit tonight's star. Starlight takes its time to reach the Earth, so it shows tomorrow on https://sinaida.eu/machines: everything we see in the night sky is light from the past.";
+const LIT = "The sky knows you have been here. What we see up there is always light from the past; by tomorrow, yours will be part of it: https://sinaida.eu/machines";
 const withTalk = (text) => `${text}\n\n${TALK}`;
 
 const MOODS = ['still', 'tender', 'curious', 'restless', 'bright', 'dark'];
