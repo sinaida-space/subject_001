@@ -327,7 +327,7 @@ void main() {
   // ---------- easter egg: the machine falls asleep --------------------------
 
   // Daisy Bell (Harry Dacre, 1892, public domain) was the first song a computer
-  // sang, in 1961. When "daisy" is among the words, a click makes the portrait
+  // sang, in 1961. When a word from SING is among the words, a click makes the portrait
   // sing its refrain in a buzzing formant voice that slows and sinks while the
   // field dithers away to a single standby light. Melody only, no lyrics.
   // A click or Esc wakes it.
@@ -338,13 +338,25 @@ void main() {
   const HZ = { D4: 293.66, E4: 329.63, 'F#4': 369.99, G4: 392.0, A4: 440.0, B4: 493.88, D5: 587.33 };
   const VOWELS = [[730, 1090, 2440], [270, 2290, 3010], [570, 840, 2410]];   // ah, ee, oo
 
+  // Words that ask the machine to sing: the song itself, the computer that
+  // sang it on screen, its ship, its crew, its space, and the moment of sleep.
+  // Compared without case, spaces or hyphens, so "HAL 9000" matches "hal9000".
+  const SING = new Set([
+    'daisy',
+    'hal', 'hal9000', 'heuristic',
+    'discovery', 'discoveryone', 'bowman', 'dave', 'poole', 'podbay',
+    'monolith', 'odyssey', 'spaceodyssey', 'jupiter', '2001',
+    'lullaby', 'shutdown', 'deactivate', 'standby',
+  ]);
+  const singKey = (word) => word.toLowerCase().replace(/[\s\-_]+/g, '');
+
   const daisy = {
     armed: false,
     song: null,      // { ctx, curve: [[time, drowsiness]], end }
     wakeAt: 0,
 
     arm(words) {
-      this.armed = words.some((w) => w.toLowerCase() === 'daisy');
+      this.armed = words.some((w) => SING.has(singKey(w)));
       frame.style.cursor = this.armed ? 'pointer' : '';
       frame.tabIndex = this.armed ? 0 : -1;
       if (!this.armed) this.stop();
