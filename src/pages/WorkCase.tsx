@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
+import { Fragment, lazy, Suspense, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { projectById, PROJECTS } from '@/data/projects';
 import VideoEmbed from '@/components/VideoEmbed';
@@ -10,6 +10,7 @@ import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { useRenderMode } from '@/hooks/useRenderMode';
+import { useMounted } from '@/lib/hydration';
 import { usePageMeta, SITE_NAME } from '@/hooks/usePageMeta';
 import { CaseDiveControls, ProcessFloor, RelatedWorks } from '@/components/dive/CaseDive';
 import { markHomeReturn } from '@/lib/homeScroll';
@@ -78,11 +79,8 @@ export default function WorkCase() {
   const project = projectById(slug ?? '');
   const cs = project?.caseStudy;
   const [heroLoaded, setHeroLoaded] = useState(false);
-  // The starfield mounts after the first commit: the build-time render
-  // (studio#16) cannot resolve its lazy chunk, and a boundary left
-  // unresolved there would make hydration client-render it.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // the starfield is browser-only, after the first commit (studio#16)
+  const mounted = useMounted();
   const { mode } = useRenderMode();
   // DEPTH 02 (#119): the process floor lives on the same route
   const [search] = useSearchParams();

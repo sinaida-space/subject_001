@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 // ── Case pages hydrate their build-time render (studio#16) ──
 // main.tsx sets `active` right before hydrateRoot. React adopts the app
 // shell first and the content inside App's <Suspense> in a later pass, so
@@ -26,4 +28,15 @@ export const hydration = {
 export function afterHydration(fn: () => void): void {
   if (hydration.active) void done.then(fn);
   else fn();
+}
+
+/** false on the first render, true from the first commit on. For parts that
+ * exist only in the browser (lazy WebGL layers): a build-time render cannot
+ * resolve their chunk, and a boundary left unresolved there would make
+ * hydration client-render it. Lives here, in the main chunk, so the pages
+ * using it share no extra request. */
+export function useMounted(): boolean {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted;
 }

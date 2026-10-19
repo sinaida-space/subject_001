@@ -5,7 +5,7 @@ import CustomCursor from "@/components/CustomCursor";
 import WebMcpTools from "@/components/WebMcpTools";
 import RouteEnhancer from "@/components/RouteEnhancer";
 import DiveHost from "@/components/dive/DiveHost";
-import { RenderModeProvider, useRenderMode } from "@/hooks/useRenderMode";
+import { RenderModeProvider, useRenderMode, type RenderMode } from "@/hooks/useRenderMode";
 import { routeChunks } from "@/lib/routeChunks";
 import { startHalation } from "@/lib/halation";
 import { afterHydration, hydration } from "@/lib/hydration";
@@ -73,12 +73,20 @@ const ScrollToTop = () => {
   return null;
 };
 
-// Everything inside the router. Shared with the build-time case render
-// (src/entry-shell.tsx), so a hydrated case page has the same tree, and the
-// same useId values, on the server and in the browser. `workCase` lets both
-// pass the case page itself instead of the lazy route, so hydration never
-// suspends on the chunk.
-export const AppRoutes = ({ workCase: Work = WorkCase }: { workCase?: ComponentType }) => (
+// Pages that arrive rendered at build time, passed in already loaded in
+// place of their lazy route, so hydration never suspends on the chunk.
+export interface HydratedPages {
+  work?: ComponentType;
+  statement?: ComponentType;
+}
+
+// Everything inside the router. Shared with the build-time renders
+// (src/entry-shell.tsx), so a hydrated page has the same tree, and the same
+// useId values, on the server and in the browser.
+export const AppRoutes = ({ pages = {} }: { pages?: HydratedPages }) => {
+  const Work = pages.work ?? WorkCase;
+  const StatementPage = pages.statement ?? Statement;
+  return (
   <>
     <a
       href="#main-content"
@@ -101,7 +109,7 @@ export const AppRoutes = ({ workCase: Work = WorkCase }: { workCase?: ComponentT
         <Route path="/license" element={<Navigate to="/licensing" replace />} />
         <Route path="/collaborate" element={<Collaborate />} />
         <Route path="/experiences" element={<Experiences />} />
-        <Route path="/statement" element={<Statement />} />
+        <Route path="/statement" element={<StatementPage />} />
         {/* Old routes live in shared links and search results — keep redirecting */}
         <Route path="/booking" element={<Navigate to="/collaborate" replace />} />
         <Route path="/press" element={<Navigate to="/collaborate" replace />} />
@@ -113,7 +121,8 @@ export const AppRoutes = ({ workCase: Work = WorkCase }: { workCase?: ComponentT
       <HydrationDone />
     </Suspense>
   </>
-);
+  );
+};
 
 // Inside the Suspense boundary, after the routes: its effect runs once the
 // boundary's content has been adopted, the last pass of hydration.
@@ -122,12 +131,12 @@ function HydrationDone() {
   return null;
 }
 
-// The build-time render is always full mode; a hydrated page starts there
-// and RenderModeProvider switches to the visitor's mode afterwards.
-const App = ({ hydrate = false, workCase }: { hydrate?: boolean; workCase?: ComponentType }) => (
-  <RenderModeProvider initialMode={hydrate ? "full" : undefined}>
+// `hydrate` is the render mode of the build-time markup being adopted; the
+// first render uses it, and RenderModeProvider re-detects afterwards.
+const App = ({ hydrate, pages }: { hydrate?: RenderMode; pages?: HydratedPages }) => (
+  <RenderModeProvider initialMode={hydrate}>
     <BrowserRouter basename="/">
-      <AppRoutes workCase={workCase} />
+      <AppRoutes pages={pages} />
     </BrowserRouter>
   </RenderModeProvider>
 );
