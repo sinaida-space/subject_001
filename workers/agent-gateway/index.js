@@ -8,6 +8,8 @@
 //                              normally runs in its own Worker (sinaida-mcp,
 //                              route sinaida.eu/mcp) so its daily invocation
 //                              count is agents only; this is the fallback.
+//      GET /starway.json   — the same sky of daily MCP calls for /machines,
+//                              read here so page views never count as calls.
 //   2. GET  /  (Accept: text/markdown) — markdown rendition of the homepage.
 //   3. GET  /  (any Accept)  — adds a Link header pointing agents at the
 //                              MCP server card and the llms.txt summary.
@@ -16,7 +18,7 @@
 // and /llms.txt, both already deployed with the site, so this Worker has no
 // content of its own to keep in sync.
 
-import { handleMcp, CORS } from '../mcp/mcp.js';
+import { handleMcp, handleStarwayJson, CORS } from '../mcp/mcp.js';
 
 const SITE = 'https://sinaida.eu';
 const LLMS_TXT_URL = `${SITE}/llms.txt`;
@@ -58,6 +60,10 @@ export default {
 
     if (url.pathname === '/mcp') {
       return handleMcp(request, env, ctx);
+    }
+
+    if (url.pathname === '/starway.json' && request.method === 'GET') {
+      return handleStarwayJson(env, ctx);
     }
 
     // GitHub Pages only reads files: it answers every other method with a 405,
