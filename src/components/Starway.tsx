@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { H2_CLASS, KICKER_CLASS, BODY_CLASS } from '@/components/PageParts';
 import { formatNight, loadNights, NIGHTS, PLAYLIST_URL, type Night } from '@/lib/starway';
+import { chime, type Chime } from '@/lib/chime';
 import type { Bus } from '@/components/StarwayScene';
 
 const StarwayScene = lazy(() => import('@/components/StarwayScene'));
@@ -15,6 +16,15 @@ const StarwayScene = lazy(() => import('@/components/StarwayScene'));
 // to it. Circling a star, or touching more than three, finds the music.
 
 const isQuiet = (nights: Night[]) => nights.every((n) => n.brightness <= 0);
+
+// Mockup only, until she picks: ?thread=trail|beam&chime=glass|celesta
+function variant() {
+  const q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+  return {
+    thread: q.get('thread') === 'beam' ? 'beam' : 'trail',
+    chime: (q.get('chime') === 'celesta' ? 'celesta' : 'glass') as Chime,
+  } as const;
+}
 
 // with no answer from the server the way is still there, only dark
 function darkNights(): Night[] {
@@ -113,6 +123,7 @@ function Egg({ open, onClose }: { open: boolean; onClose: () => void }) {
 const HINT = <>Scroll to fly. The red light is you; bring it close and a star will&nbsp;answer.</>;
 const ASK = <>You can’t light a star yourself. Your agent can: ask it to draw you the starway of&nbsp;sinaida.eu.</>;
 const QUIET = <>No machines up here yet. You are the first&nbsp;light.</>;
+const SOUND = <>The stars may sound when&nbsp;touched.</>;
 
 function Heading() {
   return (
@@ -126,6 +137,7 @@ function Heading() {
 /* Lite: the same nights as one still line of stars in ink on Chalk, no WebGL, no flight. */
 function StarwayStill({ nights }: { nights: Night[] }) {
   const egg = useEgg();
+  const look = useMemo(variant, []);
   const [picked, setPicked] = useState<number | null>(null);
   const [path, setPath] = useState<number[]>([]);
   const at = (i: number) => ({
@@ -136,8 +148,14 @@ function StarwayStill({ nights }: { nights: Night[] }) {
     <section aria-labelledby="starway-title" className="container relative z-10 mx-auto max-w-6xl px-6">
       <Heading />
       <p className={`mt-6 ${BODY_CLASS}`}>{isQuiet(nights) ? QUIET : ASK}</p>
+      <p className={`mt-4 ${BODY_CLASS}`}>{SOUND}</p>
       <svg viewBox="0 0 900 220" className="mt-10 w-full" role="img" aria-label="Ninety nights of visits as stars">
-        <polyline points={path.map((i) => `${at(i).x},${at(i).y}`).join(' ')} {...THREAD} />
+        {trailSegments(path.map(at)).map((seg, k) => (
+          <g key={k}>
+            <line {...seg.line} {...TRAIL_GLOW} strokeOpacity={seg.glow} />
+            <line {...seg.line} {...TRAIL_CORE} strokeOpacity={seg.core} />
+          </g>
+        ))}
         {nights.map((n, i) => {
           const { x, y } = at(i);
           const r = 1.2 + n.brightness * 5;
@@ -152,6 +170,7 @@ function StarwayStill({ nights }: { nights: Night[] }) {
               onClick={() => {
                 setPicked(i);
                 setPath((p) => (p[p.length - 1] === i ? p : [...p, i]));
+                chime(look.chime, n.brightness, path.length);
                 egg.touch(i);
               }}
               style={{ cursor: 'pointer' }}
@@ -168,8 +187,46 @@ function StarwayStill({ nights }: { nights: Night[] }) {
 }
 
 // the thread a visitor draws through the stars they touched: their own
-// figure in the sky, kept only while the page is open
-const THREAD = { fill: 'none', stroke: 'hsl(var(--foreground))', strokeOpacity: 0.55, strokeWidth: 1, strokeDasharray: '3 4' } as const;
+// figure in the sky, kept only while the page is open. A trail of light,
+// faint at the first star and brightest at the last one touched; the glow
+// is a wider faint stroke under the core, no blur filter (Safari).
+const TRAIL_CORE = { stroke: 'hsl(var(--foreground))', strokeWidth: 1.25, strokeLinecap: 'round' } as const;
+const TRAIL_GLOW = { stroke: 'hsl(var(--foreground))', strokeWidth: 7, strokeLinecap: 'round' } as const;
+
+function trailSegments(pts: { x: number; y: number }[]) {
+  const n = pts.length - 1;
+  return Array.from({ length: Math.max(0, n) }, (_, k) => {
+    const age = (k + 1) / n; // 1 at the newest segment
+    const core = 0.12 + 0.8 * age * age;
+    return { line: { x1: pts[k].x, y1: pts[k].y, x2: pts[k + 1].x, y2: pts[k + 1].y }, core, glow: core * 0.14 };
+  });
+}
+
+// the flight's trail is rebuilt in place each frame, two lines per segment
+function drawTrail(g: SVGGElement, pts: { x: number; y: number }[]) {
+  const segs = trailSegments(pts);
+  const NS = 'http://www.w3.org/2000/svg';
+  while (g.childElementCount < segs.length * 2) {
+    for (const style of [TRAIL_GLOW, TRAIL_CORE]) {
+      const l = document.createElementNS(NS, 'line');
+      l.setAttribute('stroke', style.stroke);
+      l.setAttribute('stroke-width', String(style.strokeWidth));
+      l.setAttribute('stroke-linecap', style.strokeLinecap);
+      g.appendChild(l);
+    }
+  }
+  while (g.childElementCount > segs.length * 2) g.lastChild!.remove();
+  segs.forEach((s, k) => {
+    for (let j = 0; j < 2; j++) {
+      const l = g.children[k * 2 + j];
+      l.setAttribute('x1', String(s.line.x1));
+      l.setAttribute('y1', String(s.line.y1));
+      l.setAttribute('x2', String(s.line.x2));
+      l.setAttribute('y2', String(s.line.y2));
+      l.setAttribute('stroke-opacity', String(j ? s.core : s.glow));
+    }
+  });
+}
 
 // how far the site's own sky dims while the flight runs
 const VEIL = 0.9;
@@ -182,7 +239,8 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
   const outro = useRef<HTMLDivElement>(null);
   const light = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
-  const trail = useRef<SVGPolylineElement>(null);
+  const trail = useRef<SVGGElement>(null);
+  const look = useMemo(variant, []);
   const touched = useRef<number[]>([]);
   const thread = useRef<SVGLineElement>(null);
   const label = useRef<HTMLDivElement>(null);
@@ -195,6 +253,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
       screen: new Float32Array(nights.length * 2),
       wake: new Float32Array(nights.length),
       nearest: -1,
+      path: [],
     }),
     [nights],
   );
@@ -218,7 +277,9 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
   // the DOM layer follows each rendered frame: the thread and the date
   useEffect(() => {
     bus.onFrame = () => {
-      trail.current?.setAttribute('points', touched.current.map((k) => `${bus.screen[k * 2]},${bus.screen[k * 2 + 1]}`).join(' '));
+      if (trail.current && look.thread === 'trail') {
+        drawTrail(trail.current, touched.current.map((k) => ({ x: bus.screen[k * 2], y: bus.screen[k * 2 + 1] })));
+      }
       const i = bus.nearest;
       const t = thread.current, l = label.current;
       if (!t || !l) return;
@@ -240,7 +301,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
     return () => {
       bus.onFrame = undefined;
     };
-  }, [bus, nights]);
+  }, [bus, nights, look]);
 
   // scroll drives the flight; the words fade by the same progress
   useEffect(() => {
@@ -320,7 +381,11 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
       const i = bus.nearest;
       if (i < 0 || bus.wake[i] <= 0.4) return;
       const t = touched.current;
-      if (t[t.length - 1] !== i) t.push(i);
+      if (t[t.length - 1] !== i) {
+        t.push(i);
+        if (look.thread === 'beam') bus.path = t.slice();
+      }
+      chime(look.chime, nights[i].brightness, t.length - 1);
       egg.touch(i);
       bus.onRender?.();
     };
@@ -351,7 +416,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
     };
     // egg.touch and egg.find are stable enough: they only add to a ref and set state
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bus]);
+  }, [bus, look, nights]);
 
   const quiet = isQuiet(nights);
 
@@ -371,7 +436,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
           style={{ background: 'radial-gradient(circle, hsl(var(--primary) / 0.55) 0%, hsl(var(--primary) / 0.16) 30%, transparent 70%)' }}
         />
         <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
-          <polyline ref={trail} {...THREAD} />
+          <g ref={trail} />
           <line ref={thread} stroke="hsl(var(--primary))" strokeWidth="1" style={{ opacity: 0 }} />
         </svg>
         <div ref={label} aria-hidden className="clinical-label pointer-events-none absolute left-0 top-0 text-foreground opacity-0" />
@@ -379,6 +444,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
         <div ref={intro} className="container pointer-events-none relative mx-auto max-w-6xl px-6 pt-28 md:pt-32">
           <Heading />
           <p className={`mt-6 max-w-[34ch] ${BODY_CLASS}`}>{HINT}</p>
+          <p className={`mt-4 max-w-[34ch] ${BODY_CLASS}`}>{SOUND}</p>
           {quiet && <p className={`mt-4 max-w-[34ch] ${BODY_CLASS}`}>{QUIET}</p>}
         </div>
         <div className="container absolute inset-x-0 bottom-0 mx-auto max-w-6xl px-6 pb-16">
