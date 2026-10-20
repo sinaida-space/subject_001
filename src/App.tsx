@@ -80,6 +80,8 @@ export interface HydratedPages {
   work?: ComponentType;
   statement?: ComponentType;
   machines?: ComponentType;
+  practice?: ComponentType;
+  collaborate?: ComponentType;
 }
 
 // Everything inside the router. Shared with the build-time renders
@@ -89,6 +91,8 @@ export const AppRoutes = ({ pages = {} }: { pages?: HydratedPages }) => {
   const Work = pages.work ?? WorkCase;
   const StatementPage = pages.statement ?? Statement;
   const MachinesPage = pages.machines ?? Machines;
+  const PracticePage = pages.practice ?? Practice;
+  const CollaboratePage = pages.collaborate ?? Collaborate;
   return (
   <>
     <a
@@ -110,7 +114,7 @@ export const AppRoutes = ({ pages = {} }: { pages?: HydratedPages }) => {
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/licensing" element={<Licensing />} />
         <Route path="/license" element={<Navigate to="/licensing" replace />} />
-        <Route path="/collaborate" element={<Collaborate />} />
+        <Route path="/collaborate" element={<CollaboratePage />} />
         <Route path="/experiences" element={<Experiences />} />
         <Route path="/statement" element={<StatementPage />} />
         <Route path="/machines" element={<MachinesPage />} />
@@ -118,8 +122,8 @@ export const AppRoutes = ({ pages = {} }: { pages?: HydratedPages }) => {
         <Route path="/booking" element={<Navigate to="/collaborate" replace />} />
         <Route path="/press" element={<Navigate to="/collaborate" replace />} />
         <Route path="/work/:slug" element={<Work />} />
-        <Route path="/practice" element={<Practice />} />
-        <Route path="/practice/:slug" element={<Practice />} />
+        <Route path="/practice" element={<PracticePage />} />
+        <Route path="/practice/:slug" element={<PracticePage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <HydrationDone />
