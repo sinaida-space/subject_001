@@ -55,7 +55,7 @@ function draw(nights: Night[]) {
   g.fillStyle = `rgba(${INK}, 0.8)`;
   g.font = '24px "Geist Pixel", monospace';
   const last = nights[n - 1];
-  if (last) g.fillText(`Ninety nights to ${longDate(last.date)}`, 60, H - 84);
+  if (last) g.fillText(`The sky of ninety nights, to ${longDate(last.date)}`, 60, H - 84);
   g.textAlign = 'right';
   g.fillText('sinaida.eu/machines', W - 60, H - 84);
   return c;

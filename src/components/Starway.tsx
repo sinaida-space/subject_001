@@ -137,7 +137,7 @@ const nightLabel = (n: Night) => (n.tonight ? `${formatNight(n.date)}\n${TONIGHT
 function Keepsake({ nights }: { nights: Night[] }) {
   const [said, setSaid] = useState('');
   // both buttons the same size, whatever their words
-  const BTN = 'w-60 border px-5 py-2 text-center font-display text-[18px] uppercase transition-colors';
+  const BTN = 'w-40 border px-5 py-2 text-center font-display text-[18px] uppercase transition-colors';
   return (
     // its clicks are not touches on the sky
     <div className="mt-6 flex flex-wrap items-center gap-3" onClick={(e) => e.stopPropagation()}>
@@ -146,14 +146,14 @@ function Keepsake({ nights }: { nights: Night[] }) {
         onClick={() => void savePostcard(nights)}
         className={`${BTN} border-primary text-primary-legible hover:bg-primary hover:text-background`}
       >
-        Save the sky
+        Save
       </button>
       <button
         type="button"
-        onClick={() => void shareSky().then((r) => setSaid(r === 'copied' ? 'Link copied' : ''))}
+        onClick={() => void shareSky().then((r) => setSaid(r === 'copied' ? 'Copied' : ''))}
         className={`${BTN} border-foreground/40 text-foreground hover:border-foreground`}
       >
-        Share the link
+        Share
       </button>
       <span aria-live="polite" className="clinical-label text-foreground/70">{said}</span>
     </div>
