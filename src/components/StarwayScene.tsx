@@ -106,7 +106,7 @@ varying float vAge;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = clamp(0.08 * uPx / -mv.z, 2.0, 24.0);
+  gl_PointSize = clamp(0.1 * uPx / -mv.z, 2.5, 28.0);
   vAge = aAge;
 }`;
 
@@ -117,7 +117,7 @@ void main() {
   float r2 = dot(q, q);
   if (r2 > 1.0) discard;
   // a bright thin core in a wide soft halo
-  float light = (exp(-r2 * 6.0) * 0.1 + exp(-r2 * 1.5) * 0.018) * (0.15 + 0.85 * vAge * vAge);
+  float light = (exp(-r2 * 6.0) * 0.26 + exp(-r2 * 1.5) * 0.045) * (0.35 + 0.65 * vAge * vAge);
   gl_FragColor = vec4(vec3(0.96, 0.937, 0.902) * light, light);
 }`;
 
