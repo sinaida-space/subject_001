@@ -14,7 +14,8 @@ const StarwayScene = lazy(() => import('@/components/StarwayScene'));
 // one per night, as bright as that night's calls. The red light is the person
 // reading, only for as long as they stay: nothing about them is counted, sent
 // or kept. Scroll flies through the nights, the light wakes the star nearest
-// to it. Circling a star, or touching more than three, finds the music.
+// to it. Circling a star, touching more than three, or touching one star
+// twice finds the music.
 
 const isQuiet = (nights: Night[]) => nights.every((n) => n.brightness <= 0);
 
@@ -45,15 +46,18 @@ function useNights() {
 function useEgg() {
   const [open, setOpen] = useState(false);
   const shown = useRef(false);
-  const touched = useRef(new Set<number>());
+  const touched = useRef(new Map<number, number>());
   const find = () => {
     if (shown.current) return;
     shown.current = true;
     setOpen(true);
   };
+  // more than three stars, or the same star touched twice: a young sky has
+  // only a few stars, so the second way keeps the music within reach
   const touch = (i: number) => {
-    touched.current.add(i);
-    if (touched.current.size > 3) find();
+    const times = (touched.current.get(i) ?? 0) + 1;
+    touched.current.set(i, times);
+    if (touched.current.size > 3 || times > 1) find();
   };
   const close = useCallback(() => setOpen(false), []);
   return { open, close, find, touch };
