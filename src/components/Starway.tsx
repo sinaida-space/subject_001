@@ -136,7 +136,8 @@ const nightLabel = (n: Night) => (n.tonight ? `${formatNight(n.date)}\n${TONIGHT
 // plain page, so nothing about anyone travels with it
 function Keepsake({ nights }: { nights: Night[] }) {
   const [said, setSaid] = useState('');
-  const BTN = 'border px-5 py-2 font-display text-[18px] uppercase transition-colors';
+  // both buttons the same size, whatever their words
+  const BTN = 'w-60 border px-5 py-2 text-center font-display text-[18px] uppercase transition-colors';
   return (
     // its clicks are not touches on the sky
     <div className="mt-6 flex flex-wrap items-center gap-3" onClick={(e) => e.stopPropagation()}>
