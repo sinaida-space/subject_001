@@ -4,6 +4,7 @@ import { useRenderMode } from '@/hooks/useRenderMode';
 import { H2_CLASS, KICKER_CLASS, BODY_CLASS } from '@/components/PageParts';
 import { FIRST_LIGHT, formatNight, loadNights, NIGHTS, PLAYLIST_URL, type Night } from '@/lib/starway';
 import { chime } from '@/lib/chime';
+import { savePostcard, shareSky } from '@/lib/postcard';
 import type { Bus } from '@/components/StarwayScene';
 
 const StarwayScene = lazy(() => import('@/components/StarwayScene'));
@@ -131,6 +132,33 @@ const FIRST = <>The first star was discovered here on {FIRST_LIGHT.replace(/ /g,
 const TONIGHT = 'Tonight. We know it is there; its light is still on the way.';
 const nightLabel = (n: Night) => (n.tonight ? `${formatNight(n.date)}\n${TONIGHT}` : formatNight(n.date));
 
+// the postcard: drawn and saved on the visitor's device; the link is the
+// plain page, so nothing about anyone travels with it
+function Keepsake({ nights }: { nights: Night[] }) {
+  const [said, setSaid] = useState('');
+  const BTN = 'border px-5 py-2 font-display text-[18px] uppercase transition-colors';
+  return (
+    // its clicks are not touches on the sky
+    <div className="mt-6 flex flex-wrap items-center gap-3" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        onClick={() => void savePostcard(nights)}
+        className={`${BTN} border-primary text-primary-legible hover:bg-primary hover:text-background`}
+      >
+        Save the sky
+      </button>
+      <button
+        type="button"
+        onClick={() => void shareSky().then((r) => setSaid(r === 'copied' ? 'Link copied' : ''))}
+        className={`${BTN} border-foreground/40 text-foreground hover:border-foreground`}
+      >
+        Share the link
+      </button>
+      <span aria-live="polite" className="clinical-label text-foreground/70">{said}</span>
+    </div>
+  );
+}
+
 function Heading() {
   return (
     <>
@@ -187,6 +215,7 @@ function StarwayStill({ nights }: { nights: Night[] }) {
         })}
       </svg>
       <p className="clinical-label mt-4 min-h-8 whitespace-pre-line text-foreground/70">{picked !== null ? nightLabel(nights[picked]) : ''}</p>
+      <Keepsake nights={nights} />
       <Egg open={egg.open} onClose={egg.close} />
     </section>
   );
@@ -290,7 +319,13 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
       const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
       bus.progress = p;
       if (intro.current) intro.current.style.opacity = String(Math.max(0, 1 - p / 0.12));
-      if (outro.current) outro.current.style.opacity = String(Math.max(0, (p - 0.86) / 0.12));
+      if (outro.current) {
+        const o = Math.max(0, (p - 0.86) / 0.12);
+        outro.current.style.opacity = String(o);
+        // the buttons answer only once the words are there to read
+        outro.current.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
+        outro.current.style.visibility = o > 0 ? 'visible' : 'hidden';
+      }
       // the lights go down in the hall: the site's sky dims under the ninety
       // nights as the flight starts, and comes back as it ends
       if (veil.current) veil.current.style.opacity = String(VEIL * Math.min(1, p / 0.12, (1 - p) / 0.12));
@@ -426,6 +461,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
           <div ref={outro} className="pointer-events-none max-w-[34ch] opacity-0">
             <p className={BODY_CLASS}>{ASK}</p>
             <p className={`mt-4 ${BODY_CLASS}`}>{FIRST}</p>
+            <Keepsake nights={nights} />
           </div>
         </div>
       </div>
