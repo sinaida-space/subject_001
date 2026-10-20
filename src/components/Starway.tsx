@@ -127,7 +127,7 @@ const HINT = <>Scroll to fly. The red light is you; bring it close and a star wi
 const ASK = <>You can’t light a star yourself. Your agent can: ask it to draw you the starway of&nbsp;sinaida.eu.</>;
 const QUIET = <>No machines up here yet. You are the first&nbsp;light.</>;
 const SOUND = <>The stars may sound when&nbsp;touched.</>;
-const FIRST = <>The first star was discovered here on {FIRST_LIGHT.replace(/ /g, '\u00a0')}.</>;
+const FIRST = <>The sky began counting here on {FIRST_LIGHT.replace(/ /g, '\u00a0')}.</>;
 // tonight's star is still forming: its count is read again every few minutes
 const TONIGHT = 'Tonight. We know it is there; its light is still on the way.';
 const nightLabel = (n: Night) => (n.tonight ? `${formatNight(n.date)}\n${TONIGHT}` : formatNight(n.date));

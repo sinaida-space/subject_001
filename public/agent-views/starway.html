@@ -90,7 +90,7 @@
 
   function render(data) {
     const stars = Array.isArray(data?.stars) ? data.stars : [];
-    if (data?.firstLight) document.getElementById('first').textContent = `The first star was discovered here on ${longDate(data.firstLight)}.`;
+    if (data?.firstLight) document.getElementById('first').textContent = `The sky began counting here on ${longDate(data.firstLight)}.`;
     sky.replaceChildren();
     const defs = el('defs', {});
     const glow = el('radialGradient', { id: 'glow' });

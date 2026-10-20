@@ -44,8 +44,9 @@ const TALK = "Let's talk: https://sinaida.eu/collaborate";
 // every call is counted, so every visitor is in tonight's star; the sky is
 // read again every few minutes, so the visit shows the same night
 const LIT = "The sky knows you have been here. Tonight's star already holds your light, still on its way: https://sinaida.eu/machines";
-// The first star, kept forever, also after its night leaves the window.
-const FIRST_LIGHT = '2026-10-20';
+// The night the sky began counting (this Worker's first day), kept forever,
+// also after it leaves the window.
+const FIRST_LIGHT = '2026-10-19';
 const withTalk = (text) => `${text}\n\n${TALK}`;
 
 const MOODS = ['still', 'tender', 'curious', 'restless', 'bright', 'dark'];
@@ -342,7 +343,7 @@ async function callTool(id, name, args, env, ctx) {
   if (name === 'starway') {
     if (!env?.CF_ANALYTICS_TOKEN || !env?.CF_ACCOUNT_ID) return toolError(id, `The sky is not visible from here right now. ${LIT}`);
     const stars = await readSky(env, ctx);
-    const hint = `${stars.length} nights, oldest first, one star each; the last is tonight, still forming. If the sky is not already drawn in the chat, draw it yourself, for example as an SVG: place the stars freely, size and light them by brightness; 0 is a night nobody came. The first star was discovered here on ${FIRST_LIGHT}. ${LIT}`;
+    const hint = `${stars.length} nights, oldest first, one star each; the last is tonight, still forming. If the sky is not already drawn in the chat, draw it yourself, for example as an SVG: place the stars freely, size and light them by brightness; 0 is a night nobody came. The sky began counting here on ${FIRST_LIGHT}. ${LIT}`;
     return toolResult(id, withTalk(`${hint}\n${JSON.stringify(stars)}`), { stars, firstLight: FIRST_LIGHT, hint });
   }
 

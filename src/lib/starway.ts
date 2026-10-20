@@ -5,8 +5,9 @@
 
 export type Night = { date: string; brightness: number; tonight?: boolean };
 
-// The first star, kept forever, also after its night leaves the window
-export const FIRST_LIGHT = 'October 20, 2026';
+// The night the sky began counting (the sinaida-mcp Worker's first day),
+// kept forever, also after it leaves the window
+export const FIRST_LIGHT = 'October 19, 2026';
 
 export const NIGHTS = 90;
 
