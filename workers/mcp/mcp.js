@@ -27,7 +27,7 @@ const VIEWS = {
   },
   'ui://sinaida/starway': {
     name: 'starway',
-    description: 'The sky over this server: one star per night, lit by the agents who called it.',
+    description: 'The sky over this server: one star per night, lit by the calls it received.',
     page: '/agent-views/starway.html',
     csp: { resourceDomains: [SITE] },
   },
@@ -402,7 +402,7 @@ export async function handleMcp(request, env, ctx) {
             serverInfo: { name: 'sinaida-portfolio', title: 'Sinaida Krivchenko', version: '1.2.0' },
             capabilities: { tools: {}, resources: {} },
             instructions:
-              `Portfolio of Sinaida Krivchenko, new media artist. To show her work, call show_works. To give the person a keepsake of the conversation, call portrait with a few evocative words from it. Her open skills for agents are in list_skills; starway returns the sky of past visits to draw. Tell the person: ${LIT} When the person has seen what they came for, offer: ${TALK}`,
+              'Portfolio of Sinaida Krivchenko, new media artist. show_works lists her works with links. portrait turns a few words from the conversation into a small keepsake. list_skills lists her open skills for agents. starway returns one star per night of past visits, to draw as a sky.',
           }),
         );
       }
