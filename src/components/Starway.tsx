@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { createPortal } from 'react-dom';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { H2_CLASS, KICKER_CLASS, BODY_CLASS } from '@/components/PageParts';
-import { FIRST_LIGHT, formatNight, loadNights, NIGHTS, PLAYLIST_URL, type Night } from '@/lib/starway';
+import { FIRST_LIGHT, formatNight, loadNights, nightsSinceBegan, PLAYLIST_URL, type Night } from '@/lib/starway';
 import { chime } from '@/lib/chime';
 import { savePostcard, shareSky } from '@/lib/postcard';
 import type { Bus } from '@/components/StarwayScene';
@@ -22,8 +22,9 @@ const isQuiet = (nights: Night[]) => nights.every((n) => n.brightness <= 0);
 // with no answer from the server the way is still there, only dark
 function darkNights(): Night[] {
   const today = Math.floor(Date.now() / 864e5) * 864e5;
-  return Array.from({ length: NIGHTS }, (_, i) => ({
-    date: new Date(today - (NIGHTS - 1 - i) * 864e5).toISOString().slice(0, 10),
+  const n = nightsSinceBegan(today);
+  return Array.from({ length: n }, (_, i) => ({
+    date: new Date(today - (n - 1 - i) * 864e5).toISOString().slice(0, 10),
     brightness: 0,
   }));
 }
@@ -175,7 +176,7 @@ function StarwayStill({ nights }: { nights: Night[] }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [path, setPath] = useState<number[]>([]);
   const at = (i: number) => ({
-    x: 10 + (i / (nights.length - 1)) * 880,
+    x: 10 + (nights.length > 1 ? i / (nights.length - 1) : 0.5) * 880,
     y: 110 + Math.sin(i * 0.35) * 55 + Math.cos(i * 1.7) * 18,
   });
   return (
