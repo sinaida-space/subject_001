@@ -58,7 +58,9 @@ const ScrollToTop = () => {
   useLayoutEffect(() => {
     const back = takeHomeReturn() || navType === "POP";
     if (pathname === "/" && back && restoreHomeScroll()) return;
-    window.scrollTo(0, 0);
+    // instant: html has scroll-behavior: smooth, which would otherwise glide
+    // the new page up from the old offset (the 'opens mid-page' bug)
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a route change resets
   }, [pathname]);
   // Remember where home was when a case link is followed from it.
