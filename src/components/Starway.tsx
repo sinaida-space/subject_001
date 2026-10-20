@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { createPortal } from 'react-dom';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { H2_CLASS, KICKER_CLASS, BODY_CLASS } from '@/components/PageParts';
-import { formatNight, loadNights, NIGHTS, PLAYLIST_URL, type Night } from '@/lib/starway';
+import { FIRST_LIGHT, formatNight, loadNights, NIGHTS, PLAYLIST_URL, type Night } from '@/lib/starway';
 import { chime } from '@/lib/chime';
 import type { Bus } from '@/components/StarwayScene';
 
@@ -126,6 +126,10 @@ const HINT = <>Scroll to fly. The red light is you; bring it close and a star wi
 const ASK = <>You can’t light a star yourself. Your agent can: ask it to draw you the starway of&nbsp;sinaida.eu.</>;
 const QUIET = <>No machines up here yet. You are the first&nbsp;light.</>;
 const SOUND = <>The stars may sound when&nbsp;touched.</>;
+const FIRST = <>The first star was discovered here on {FIRST_LIGHT.replace(/ /g, '\u00a0')}.</>;
+// tonight's star is still forming: its count is read again every few minutes
+const TONIGHT = 'Tonight. We know it is there; its light is still on the way.';
+const nightLabel = (n: Night) => (n.tonight ? `${formatNight(n.date)}\n${TONIGHT}` : formatNight(n.date));
 
 function Heading() {
   return (
@@ -150,6 +154,7 @@ function StarwayStill({ nights }: { nights: Night[] }) {
       <Heading />
       <p className={`mt-6 ${BODY_CLASS}`}>{isQuiet(nights) ? QUIET : ASK}</p>
       <p className={`mt-4 ${BODY_CLASS}`}>{SOUND}</p>
+      <p className={`mt-4 ${BODY_CLASS}`}>{FIRST}</p>
       <svg viewBox="0 0 900 220" className="mt-10 w-full" role="img" aria-label="Ninety nights of visits as stars">
         {trailSegments(path.map(at)).map((seg, k) => (
           <g key={k}>
@@ -176,12 +181,12 @@ function StarwayStill({ nights }: { nights: Night[] }) {
               }}
               style={{ cursor: 'pointer' }}
             >
-              <title>{formatNight(n.date)}</title>
+              <title>{nightLabel(n)}</title>
             </circle>
           );
         })}
       </svg>
-      <p className="clinical-label mt-4 h-8 text-foreground/70">{picked !== null ? formatNight(nights[picked].date) : ''}</p>
+      <p className="clinical-label mt-4 min-h-8 whitespace-pre-line text-foreground/70">{picked !== null ? nightLabel(nights[picked]) : ''}</p>
       <Egg open={egg.open} onClose={egg.close} />
     </section>
   );
@@ -265,7 +270,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
       t.setAttribute('x2', String(sx));
       t.setAttribute('y2', String(sy));
       t.style.opacity = String(0.25 + bus.wake[i] * 0.6);
-      l.textContent = formatNight(nights[i].date);
+      l.textContent = nightLabel(nights[i]);
       l.style.transform = `translate(${sx + 18}px, ${sy - 34}px)`;
       l.style.opacity = String(Math.min(1, bus.wake[i] * 2));
     };
@@ -409,7 +414,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
         <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
           <line ref={thread} stroke="hsl(var(--primary))" strokeWidth="1" style={{ opacity: 0 }} />
         </svg>
-        <div ref={label} aria-hidden className="clinical-label pointer-events-none absolute left-0 top-0 text-foreground opacity-0" />
+        <div ref={label} aria-hidden className="clinical-label pointer-events-none absolute left-0 top-0 max-w-[28ch] whitespace-pre-line text-foreground opacity-0" />
 
         <div ref={intro} className="container pointer-events-none relative mx-auto max-w-6xl px-6 pt-28 md:pt-32">
           <Heading />
@@ -420,6 +425,7 @@ function StarwayFlight({ nights }: { nights: Night[] }) {
         <div className="container absolute inset-x-0 bottom-0 mx-auto max-w-6xl px-6 pb-16">
           <div ref={outro} className="pointer-events-none max-w-[34ch] opacity-0">
             <p className={BODY_CLASS}>{ASK}</p>
+            <p className={`mt-4 ${BODY_CLASS}`}>{FIRST}</p>
           </div>
         </div>
       </div>
