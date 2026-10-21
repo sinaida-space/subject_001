@@ -403,7 +403,7 @@ const THINK_MARK = 'Thought through with the think_with_sinaida prompt of the si
 function thinkPrompt(idea) {
   const own = typeof idea === 'string' ? idea.trim().slice(0, 500) : '';
   const text = [
-    `I am stuck on a creative problem and would like to think it through with the method of Sinaida Krivchenko, a new media artist (${SITE}), the one behind her tool Thresherium. Please guide me.`,
+    `I am stuck on a creative problem and would like to think it through with the method of Sinaida Krivchenko, a new media artist (${SITE}), the one behind her free browser tool Thresherium (https://sinaida-space.github.io/thresherium/). Everything needed is below, so the tool itself is optional. Please guide me.`,
     own ? `\nMy problem: ${own}` : '',
     '',
     'How I would like it to go:',
