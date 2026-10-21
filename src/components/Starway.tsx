@@ -116,7 +116,7 @@ function Egg({ open, onClose }: { open: boolean; onClose: () => void }) {
             <button
               type="button"
               onClick={onClose}
-              className="border border-foreground/25 px-5 py-2 font-display text-[18px] uppercase text-foreground/50 transition-colors hover:border-foreground/60 hover:text-foreground/80"
+              className="border border-foreground/25 px-5 py-2 font-display text-[18px] uppercase text-foreground/60 transition-colors hover:border-foreground/60 hover:text-foreground/80"
             >
               Cancel
             </button>
