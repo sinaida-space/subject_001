@@ -1,8 +1,9 @@
 // The sinaida.eu MCP server (JSON-RPC 2.0, Streamable HTTP transport).
 //
-// Exposes the portfolio as read-only tools, two MCP Apps (portrait, works)
-// that render live inside the agent's chat, the list of public skill repos,
-// and the starway of past agent visits. Used by the `sinaida-mcp` Worker
+// Exposes the portfolio as read-only tools, three MCP Apps (portrait, works,
+// starway) that render live inside the agent's chat, the list of public skill
+// repos, the site's llms.txt and agent-data.json as resources, and one prompt
+// that guides a person through a project brief. Used by the `sinaida-mcp` Worker
 // on the route sinaida.eu/mcp, and by agent-gateway as a fallback.
 //
 // Nothing is written anywhere. Portfolio data is read live from
@@ -352,6 +353,72 @@ export async function handleStarwayJson(env, ctx) {
   }
 }
 
+// --- Prompts ---------------------------------------------------------------
+// A prompt is picked by the person in their own client, so its text is the
+// person's request, never a line the server slips into the conversation.
+// start_a_project walks them through a project brief, built from Sinaida's own
+// project intro method: the core seven questions by default, the full twelve
+// when the project is corporate.
+
+const CORE = [
+  'The problem: what is not working today, and what makes you say so? Why does it matter to you or your organisation, and what happens if nothing is done?',
+  'Before and after: how does it look and feel now, and how should it look and feel once the work exists?',
+  'The audience: who will meet the work, and how should it change their experience?',
+  'The goal: what should the project achieve, and how will you know it worked?',
+  'Scope: what belongs to this project, and what clearly does not?',
+  'What already exists and what is needed: venue or place, dates and deadlines, budget range, technical setup, people involved.',
+  'Risks and limits: what could get in the way of delivery or of running the work, and how could that be handled?',
+];
+
+const FULL_EXTRA = [
+  'Similar work: who else does something close, and what should make this project different?',
+  'Work done so far: research, tests, numbers or conversations that support the idea, beyond the idea stage.',
+  'Your team: who on your side makes this real, and with what experience?',
+  'Market: how large is the field this project plays in, and what share or reach do you aim for?',
+  'Money: how is the project budgeted and funded, and if it is sold, how is it priced and sold?',
+];
+
+const BRIEF_MARK = 'Prepared with the project brief prompt of the sinaida.eu MCP server, from my own answers. Not written or reviewed by Sinaida Krivchenko.';
+
+const PROMPTS = [
+  {
+    name: 'start_a_project',
+    title: 'Start a project with Sinaida Krivchenko',
+    description:
+      "Walks you through a short project brief for Sinaida Krivchenko (interactive projections, stage visuals, installations, web), from her own project intro method, and ends with a ready text you send her yourself. depth: 'core' (seven questions, default) or 'full' (twelve, for corporate projects).",
+    arguments: [{ name: 'depth', description: "'core' or 'full'.", required: false }],
+  },
+];
+
+function briefPrompt(depth) {
+  const full = depth === 'full';
+  const questions = full ? [...CORE.slice(0, 5), FULL_EXTRA[0], FULL_EXTRA[1], FULL_EXTRA[2], CORE[5], CORE[6], FULL_EXTRA[3], FULL_EXTRA[4]] : CORE;
+  const text = [
+    `I would like to prepare a project brief for Sinaida Krivchenko, a new media artist (${SITE}). Please guide me through it.`,
+    '',
+    'How I would like it to go:',
+    '- Talk with me in the language I am writing in.',
+    '- One question at a time. I may skip any of them or answer "not known yet".',
+    '- Use only what I say. Do not add facts, numbers or promises, and do not speak for Sinaida about prices, dates or availability.',
+    full ? '' : '- If it turns out the project is corporate, offer the full version with five more questions.',
+    '',
+    'The questions:',
+    ...questions.map((q, i) => `${i + 1}. ${q}`),
+    '',
+    'At the end:',
+    '- Write the brief in English, short, under the same headings, marking skipped points as open.',
+    '- If we talked in another language, add a second copy of the brief in that language.',
+    `- End each copy with this line: "${BRIEF_MARK}"`,
+    `- Then tell me that I can send it myself through ${SITE}/collaborate. Nothing is sent for me.`,
+    '',
+    `Her works and services, if useful: the resources ${SITE}/llms.txt and ${SITE}/agent-data.json of this server.`,
+  ].filter((line, i, all) => !(line === '' && all[i - 1] === ''));
+  return {
+    description: PROMPTS[0].description,
+    messages: [{ role: 'user', content: { type: 'text', text: text.join('\n') } }],
+  };
+}
+
 async function callTool(id, name, args, env, ctx) {
   if (name === 'portrait') {
     const portrait = cleanPortrait(args);
@@ -424,12 +491,18 @@ export async function handleMcp(request, env, ctx) {
           jsonRpcResult(id, {
             protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
             serverInfo: { name: 'sinaida-portfolio', title: 'Sinaida Krivchenko', version: '1.3.0' },
-            capabilities: { tools: {}, resources: {} },
+            capabilities: { tools: {}, resources: {}, prompts: {} },
             instructions:
-              'Portfolio of Sinaida Krivchenko, new media artist. show_works lists her works with links. portrait turns a few words from the conversation into a small keepsake. list_skills lists her open skills for agents. starway returns one star per night of past visits, to draw as a sky.',
+              'Portfolio of Sinaida Krivchenko, new media artist. show_works lists her works with links. portrait turns a few words from the conversation into a small keepsake. list_skills lists her open skills for agents. starway returns one star per night of past visits, to draw as a sky. The prompt start_a_project guides a person through a project brief for her; llms.txt and agent-data.json are readable as resources.',
           }),
         );
       }
+      case 'prompts/list':
+        return reply(jsonRpcResult(id, { prompts: PROMPTS }));
+      case 'prompts/get':
+        return params?.name === 'start_a_project'
+          ? reply(jsonRpcResult(id, briefPrompt(params?.arguments?.depth)))
+          : reply(jsonRpcError(id, -32602, `Unknown prompt: ${params?.name}`));
       case 'ping':
         return reply(jsonRpcResult(id, {}));
       case 'tools/list':
