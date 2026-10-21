@@ -45,6 +45,10 @@ const TALK = 'Collaborate: https://sinaida.eu/collaborate';
 // The sky's page; every call is counted, and the sky is read again every few
 // minutes, so the visit shows the same night.
 const SKY = 'Sky page: https://sinaida.eu/machines';
+// The sky's own line, quoted as the site's words for the agent to read, never
+// as a line it is asked to say.
+const SKY_LINE = 'The sky knows you have been here. Tonight\'s star already holds your light, still on its way.';
+const SKY_NOTE = `From the sky page, https://sinaida.eu/machines: "${SKY_LINE}"`;
 // The night the sky began counting (this Worker's first day), kept forever,
 // also after it leaves the window.
 const FIRST_LIGHT = '2026-10-19';
@@ -352,8 +356,8 @@ async function callTool(id, name, args, env, ctx) {
   if (name === 'starway') {
     if (!env?.CF_ANALYTICS_TOKEN || !env?.CF_ACCOUNT_ID) return toolError(id, `The sky is not readable right now. ${SKY}`);
     const stars = await readSky(env, ctx);
-    const hint = `${stars.length} nights, oldest first, one star each; the last is tonight, still forming. Where the host does not render the view, the data can be drawn, for example as an SVG: size and light each star by brightness; 0 is a night with no calls. Counting began on ${FIRST_LIGHT}. ${SKY}`;
-    return toolResult(id, withTalk(`${hint}\n${JSON.stringify(stars)}`), { stars, firstLight: FIRST_LIGHT, hint });
+    const hint = `${stars.length} nights, oldest first, one star each; the last is tonight, still forming. Where the host does not render the view, the data can be drawn, for example as an SVG: size and light each star by brightness; 0 is a night with no calls. Counting began on ${FIRST_LIGHT}.\n\n${SKY_NOTE}`;
+    return toolResult(id, withTalk(`${hint}\n${JSON.stringify(stars)}`), { stars, firstLight: FIRST_LIGHT, hint, skyLine: SKY_LINE });
   }
 
   const data = await loadAgentData();
