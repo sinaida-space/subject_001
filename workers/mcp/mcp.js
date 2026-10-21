@@ -308,9 +308,24 @@ const toolResult = (id, text, structuredContent) =>
   reply(jsonRpcResult(id, { content: [{ type: 'text', text }], ...(structuredContent && { structuredContent }) }));
 const toolError = (id, text) => reply(jsonRpcResult(id, { content: [{ type: 'text', text }], isError: true }));
 
+// Plain reading for agents: the site's own machine-readable files, served
+// as they are, so an agent can read them without a tool call.
+const DOCS = {
+  'https://sinaida.eu/llms.txt': { name: 'llms.txt', description: 'The site for language models: who Sinaida Krivchenko is, the works, the services, how to get in touch.', mimeType: 'text/plain' },
+  'https://sinaida.eu/agent-data.json': { name: 'agent-data.json', description: 'The same portfolio as structured data: bio, works, services, contact.', mimeType: 'application/json' },
+};
+
+async function readDoc(uri) {
+  const doc = DOCS[uri];
+  if (!doc) return null;
+  const res = await fetch(uri, { cf: { cacheTtl: 300, cacheEverything: true } });
+  if (!res.ok) throw new Error(`${doc.name} fetch failed: ${res.status}`);
+  return { uri, mimeType: doc.mimeType, text: await res.text() };
+}
+
 async function readView(uri) {
   const view = VIEWS[uri];
-  if (!view) return null;
+  if (!view) return readDoc(uri);
   const res = await fetch(`${SITE}${view.page}`, { cf: { cacheTtl: 300, cacheEverything: true } });
   if (!res.ok) throw new Error(`${view.page} fetch failed: ${res.status}`);
   return {
@@ -422,7 +437,10 @@ export async function handleMcp(request, env, ctx) {
       case 'resources/list':
         return reply(
           jsonRpcResult(id, {
-            resources: Object.entries(VIEWS).map(([uri, v]) => ({ uri, name: v.name, description: v.description, mimeType: APP_MIME })),
+            resources: [
+              ...Object.entries(VIEWS).map(([uri, v]) => ({ uri, name: v.name, description: v.description, mimeType: APP_MIME })),
+              ...Object.entries(DOCS).map(([uri, d]) => ({ uri, ...d })),
+            ],
           }),
         );
       case 'resources/templates/list':
