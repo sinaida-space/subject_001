@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-// Network (full/Signal Map) vs. list (light/Plain Signal) — the icon itself
+// Network (full/Signal Map) vs. list (lite/Plain Signal) — the icon itself
 // shows which mode is currently active.
 function ModeIcon({ mode }: { mode: 'full' | 'lite' }) {
   if (mode === 'full') {
@@ -29,7 +29,7 @@ function ModeIcon({ mode }: { mode: 'full' | 'lite' }) {
   }
   return (
     <span className="font-mono text-[10px] uppercase tracking-[0.15em]" aria-hidden="true">
-      Light
+      Lite
     </span>
   );
 }
