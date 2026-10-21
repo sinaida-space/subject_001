@@ -2,8 +2,8 @@
 //
 // Exposes the portfolio as read-only tools, three MCP Apps (portrait, works,
 // starway) that render live inside the agent's chat, the list of public skill
-// repos, the site's llms.txt and agent-data.json as resources, and one prompt
-// that guides a person through a project brief. Used by the `sinaida-mcp` Worker
+// repos, the site's llms.txt and agent-data.json as resources, and two prompts:
+// a project brief and a creative problem thought through with her method. Used by the `sinaida-mcp` Worker
 // on the route sinaida.eu/mcp, and by agent-gateway as a fallback.
 //
 // Nothing is written anywhere. Portfolio data is read live from
@@ -193,7 +193,8 @@ async function loadSkills() {
   if (!res.ok) throw new Error(`GitHub search failed: ${res.status}`);
   const { items = [] } = await res.json();
   return items
-    .filter((r) => !r.private && !r.archived)
+    // only her own public repos, linked straight to github.com, nothing else
+    .filter((r) => !r.private && !r.archived && r.html_url?.startsWith('https://github.com/sinaida-space/'))
     .map((r) => ({ name: r.name, url: r.html_url, description: r.description ?? '' }));
 }
 
@@ -388,7 +389,44 @@ const PROMPTS = [
       "Walks you through a short project brief for Sinaida Krivchenko (interactive projections, stage visuals, installations, web), from her own project intro method, and ends with a ready text you send her yourself. depth: 'core' (seven questions, default) or 'full' (twelve, for corporate projects).",
     arguments: [{ name: 'depth', description: "'core' or 'full'.", required: false }],
   },
+  {
+    name: 'think_with_sinaida',
+    title: "Think it through with Sinaida Krivchenko's method",
+    description:
+      'For a creative problem you are stuck on: first where you are (drained, flooded or dry), then one thinking method that argues with your idea, then one next step. The method behind her tool Thresherium. idea: your problem in a sentence, optional.',
+    arguments: [{ name: 'idea', description: 'Your problem or idea in a sentence.', required: false }],
+  },
 ];
+
+const THINK_MARK = 'Thought through with the think_with_sinaida prompt of the sinaida.eu MCP server.';
+
+function thinkPrompt(idea) {
+  const own = typeof idea === 'string' ? idea.trim().slice(0, 500) : '';
+  const text = [
+    `I am stuck on a creative problem and would like to think it through with the method of Sinaida Krivchenko, a new media artist (${SITE}), the one behind her tool Thresherium. Please guide me.`,
+    own ? `\nMy problem: ${own}` : '',
+    '',
+    'How I would like it to go:',
+    '- Talk with me in the language I am writing in.',
+    '- One question at a time, each with three or four concrete options and room for my own answer.',
+    '- Argue with my idea where it is vague or borrowed, and leave every decision to me.',
+    '',
+    'The steps:',
+    '1. Where I am: a few short questions that place me on three scales, drained (no energy), flooded (too much in my head) or dry (no idea or no way forward).',
+    '2. Drained: one short body practice first (breath, movement or grounding), then we decide whether to go on today.',
+    '3. Flooded: one triage of everything in my head, sorted by impact and effort, and I pick one thing.',
+    '4. Dry: we choose one thinking method that fits, from five whys, issue tree, answer first, pre-mortem, inversion, SCAMPER and working backwards, and use it to argue with my idea until it is concrete.',
+    '5. The end: one next step I can take within a day, and a short plan of what we found.',
+    '',
+    'If I sound like I am in a real crisis rather than creatively stuck, leave the method and suggest I talk to someone I trust or a local support line.',
+    'If a decision stays open, you may mention that the list_skills tool of this server lists her open skills for creative work, and leave it to me whether to look.',
+    `End the plan with this line: "${THINK_MARK}"`,
+  ].filter((line, i, all) => !(line === '' && all[i - 1] === ''));
+  return {
+    description: PROMPTS[1].description,
+    messages: [{ role: 'user', content: { type: 'text', text: text.join('\n') } }],
+  };
+}
 
 function briefPrompt(depth) {
   const full = depth === 'full';
@@ -401,6 +439,7 @@ function briefPrompt(depth) {
     '- One question at a time. I may skip any of them or answer "not known yet".',
     '- Use only what I say. Do not add facts, numbers or promises, and do not speak for Sinaida about prices, dates or availability.',
     full ? '' : '- If it turns out the project is corporate, offer the full version with five more questions.',
+    '- If I get stuck on a decision, you may mention that the list_skills tool of this server lists her open skills for creative work, and leave it to me whether to look.',
     '',
     'The questions:',
     ...questions.map((q, i) => `${i + 1}. ${q}`),
@@ -493,16 +532,16 @@ export async function handleMcp(request, env, ctx) {
             serverInfo: { name: 'sinaida-portfolio', title: 'Sinaida Krivchenko', version: '1.3.0' },
             capabilities: { tools: {}, resources: {}, prompts: {} },
             instructions:
-              'Portfolio of Sinaida Krivchenko, new media artist. show_works lists her works with links. portrait turns a few words from the conversation into a small keepsake. list_skills lists her open skills for agents. starway returns one star per night of past visits, to draw as a sky. The prompt start_a_project guides a person through a project brief for her; llms.txt and agent-data.json are readable as resources.',
+              'Portfolio of Sinaida Krivchenko, new media artist. show_works lists her works with links. portrait turns a few words from the conversation into a small keepsake. list_skills lists her open skills for agents. starway returns one star per night of past visits, to draw as a sky. Two prompts: start_a_project guides a person through a project brief for her, think_with_sinaida through a creative problem with her method; llms.txt and agent-data.json are readable as resources.',
           }),
         );
       }
       case 'prompts/list':
         return reply(jsonRpcResult(id, { prompts: PROMPTS }));
       case 'prompts/get':
-        return params?.name === 'start_a_project'
-          ? reply(jsonRpcResult(id, briefPrompt(params?.arguments?.depth)))
-          : reply(jsonRpcError(id, -32602, `Unknown prompt: ${params?.name}`));
+        if (params?.name === 'start_a_project') return reply(jsonRpcResult(id, briefPrompt(params?.arguments?.depth)));
+        if (params?.name === 'think_with_sinaida') return reply(jsonRpcResult(id, thinkPrompt(params?.arguments?.idea)));
+        return reply(jsonRpcError(id, -32602, `Unknown prompt: ${params?.name}`));
       case 'ping':
         return reply(jsonRpcResult(id, {}));
       case 'tools/list':
