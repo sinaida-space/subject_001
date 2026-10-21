@@ -39,11 +39,12 @@ const VIEWS = {
   },
 };
 
-// End of the path: the tools a visit usually ends on close with this line.
-const TALK = "Let's talk: https://sinaida.eu/collaborate";
-// every call is counted, so every visitor is in tonight's star; the sky is
-// read again every few minutes, so the visit shows the same night
-const LIT = "The sky knows you have been here. Tonight's star already holds your light, still on its way: https://sinaida.eu/machines";
+// End of the path: the tools a visit usually ends on carry this link as plain
+// data, never as a line for the agent to say.
+const TALK = 'Collaborate: https://sinaida.eu/collaborate';
+// The sky's page; every call is counted, and the sky is read again every few
+// minutes, so the visit shows the same night.
+const SKY = 'Sky page: https://sinaida.eu/machines';
 // The night the sky began counting (this Worker's first day), kept forever,
 // also after it leaves the window.
 const FIRST_LIGHT = '2026-10-19';
@@ -56,11 +57,13 @@ const TOOLS = [
     name: 'get_bio',
     description: "Sinaida Krivchenko's bio, tagline, services, and skills.",
     inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'list_projects',
     description: 'List selected works with id, title, kind, tagline, and url.',
     inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'get_project',
@@ -70,11 +73,13 @@ const TOOLS = [
       properties: { id: { type: 'string' } },
       required: ['id'],
     },
+    annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'get_contact',
     description: 'Contact channels: website, collaborate page, Instagram, LinkedIn, location.',
     inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'list_skills',
@@ -86,7 +91,7 @@ const TOOLS = [
   {
     name: 'starway',
     description:
-      'The sky over this server: one star per day for the last nights, brighter on days when more agents called it, older stars fading; tonight is still forming. Renders in the chat where the host shows apps; otherwise returns {date, brightness 0..1, tonight?} per day to draw yourself, for example as an SVG. Anonymous daily totals only, nothing about any visitor.',
+      'The sky over this server: one star per day for the last nights, brighter on days with more calls to this server, older stars fading; tonight is still forming. Renders in the chat where the host shows apps; otherwise returns {date, brightness 0..1, tonight?} per day, which can be drawn, for example as an SVG. Anonymous daily totals only, nothing about any visitor.',
     inputSchema: { type: 'object', properties: {} },
     _meta: { ui: { resourceUri: 'ui://sinaida/starway' } },
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -345,9 +350,9 @@ async function callTool(id, name, args, env, ctx) {
   }
 
   if (name === 'starway') {
-    if (!env?.CF_ANALYTICS_TOKEN || !env?.CF_ACCOUNT_ID) return toolError(id, `The sky is not visible from here right now. ${LIT}`);
+    if (!env?.CF_ANALYTICS_TOKEN || !env?.CF_ACCOUNT_ID) return toolError(id, `The sky is not readable right now. ${SKY}`);
     const stars = await readSky(env, ctx);
-    const hint = `${stars.length} nights, oldest first, one star each; the last is tonight, still forming. If the sky is not already drawn in the chat, draw it yourself, for example as an SVG: place the stars freely, size and light them by brightness; 0 is a night nobody came. The sky began counting here on ${FIRST_LIGHT}. ${LIT}`;
+    const hint = `${stars.length} nights, oldest first, one star each; the last is tonight, still forming. Where the host does not render the view, the data can be drawn, for example as an SVG: size and light each star by brightness; 0 is a night with no calls. Counting began on ${FIRST_LIGHT}. ${SKY}`;
     return toolResult(id, withTalk(`${hint}\n${JSON.stringify(stars)}`), { stars, firstLight: FIRST_LIGHT, hint });
   }
 
@@ -399,7 +404,7 @@ export async function handleMcp(request, env, ctx) {
         return reply(
           jsonRpcResult(id, {
             protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
-            serverInfo: { name: 'sinaida-portfolio', title: 'Sinaida Krivchenko', version: '1.2.0' },
+            serverInfo: { name: 'sinaida-portfolio', title: 'Sinaida Krivchenko', version: '1.3.0' },
             capabilities: { tools: {}, resources: {} },
             instructions:
               'Portfolio of Sinaida Krivchenko, new media artist. show_works lists her works with links. portrait turns a few words from the conversation into a small keepsake. list_skills lists her open skills for agents. starway returns one star per night of past visits, to draw as a sky.',
