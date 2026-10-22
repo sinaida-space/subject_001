@@ -321,6 +321,7 @@ export default function HeroLetters() {
                       <button
                         type="button"
                         className="hl-word"
+                        data-egg
                         data-video={w.video}
                         aria-label={`${w.text}: ${projectById(w.id)?.title ?? ''}, open the case card`}
                         onMouseEnter={(e) => showPreview(w.id, e.clientX, e.clientY)}
