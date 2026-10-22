@@ -280,6 +280,7 @@ export default function HeroLetters() {
       <div className="@container site-frame h-full flex flex-col pt-[calc(64px+max(9vh,88px))] pb-[max(9vh,88px)] md:pt-[calc(68px+max(3vh,28px))] md:pb-[max(4vh,36px)]">
         <p
           ref={nameRef}
+          data-egg
           className={`${type} max-[767.98px]:text-[calc(100cqw*0.17229)] self-start text-foreground cursor-none ${glowing ? 'neon-glow' : ''}`}
           onMouseEnter={enterTunnel}
           onMouseMove={glowing ? undefined : enterTunnel}
