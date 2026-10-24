@@ -366,7 +366,7 @@ export default function HeroLetters() {
           caption={
             <p className="m-0 flex items-baseline justify-between gap-4 font-display uppercase tracking-[0.06em] text-[14px]">
               <span className="text-foreground">{preview.project.title}</span>
-              <span className="text-primary">{KIND[preview.project.kind]}</span>
+              <span className="text-primary-legible">{KIND[preview.project.kind]}</span>
             </p>
           }
         />
