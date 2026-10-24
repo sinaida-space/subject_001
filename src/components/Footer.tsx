@@ -225,10 +225,12 @@ export default function Footer() {
     <footer
       ref={rootRef}
       data-city={flight ? '' : undefined}
-      className="relative z-10"
+      // held: the footer box is taller than the screen and sits above Contact,
+      // so it lets clicks through too; only its frame and the snake take them
+      className={held ? 'pointer-events-none relative z-10' : 'relative z-10'}
       style={held ? { height: `calc(100svh + ${CITY.runway * 100}svh)` } : undefined}
     >
-      {snakeOpen && <SnakeEasterEgg onClose={() => setSnakeOpen(false)} />}
+      {snakeOpen && <div className="pointer-events-auto"><SnakeEasterEgg onClose={() => setSnakeOpen(false)} /></div>}
       {/* held: the screen lets clicks through to Contact, receded above it.
           Not held, md+ keeps the top tight so the page's last screen shows
           LET'S TALK clear of the header (#189). */}
