@@ -13,8 +13,8 @@ const LEVELS: Record<string, Density> = {
   third: { sky: 1 / 3, city: 0.4 },
   quarter: { sky: 0.25, city: 0.35 },
 };
-// her pick, 2026-10-24: a third by default (quarter to compare)
-const DEFAULT = 'third';
+// her pick, 2026-10-24: a quarter by default
+const DEFAULT = 'quarter';
 const KEY = 'sinaida:stars';
 
 function read(): Density {
