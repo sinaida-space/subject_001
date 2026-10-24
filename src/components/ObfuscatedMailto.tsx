@@ -4,17 +4,7 @@
  * preventing the plain address from appearing in initial HTML or accessibility trees.
  */
 
-// Sinaida's address, XOR-sealed and base64-encoded, so no part of it (name,
-// provider, '@') is readable or greppable in the shipped bundle. Opened only
-// on click. Seal a new address with the same key: btoa(xor(address, KEY)).
-const SEALED = 'ABkLAh0WBF0DERYQGwozFwgCHR5LEB8I';
-const KEY = 'spectre';
-
-function unseal(sealed: string): string {
-  return [...atob(sealed)]
-    .map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ KEY.charCodeAt(i % KEY.length)))
-    .join('');
-}
+import { contactAddress } from '@/lib/contactAddress';
 
 interface ObfuscatedMailtoProps {
   label: string;
@@ -51,7 +41,7 @@ export default function ObfuscatedMailto({
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     // Assemble address only on click, not on render
-    const resolved = addressParts ? addressParts.join('') : unseal(SEALED);
+    const resolved = addressParts ? addressParts.join('') : contactAddress();
     onOpen?.(resolved);
     window.location.href = `mailto:${resolved}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
   };
