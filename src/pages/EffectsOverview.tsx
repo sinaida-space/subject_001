@@ -515,7 +515,7 @@ function EffectSection({ entry }: { entry: Entry }) {
   return (
     <section className="border-t border-border pt-10 pb-12" aria-labelledby={`fx-${entry.name}`}>
       <h2 id={`fx-${entry.name}`} className={`${H2_CLASS} !text-2xl md:!text-3xl`}>{entry.name}</h2>
-      <p className="clinical-label mt-2 text-primary-legible">{entry.file}</p>
+      <p className="clinical-label mt-2 normal-case text-primary-legible">{entry.file}</p>
       <p className={`${BODY_CLASS} mt-3`}>{entry.what}</p>
       <div className="mt-6">
         {entry.demo ?? (
