@@ -29,6 +29,11 @@ const DRIVE_SPEED = 7; // world units a second; the ground is wide, so faster th
 const ROAD_K = '0.11'; // how often the road bends, per world unit
 const ROAD_SWAY = '1.8'; // how far it swings sideways, world units
 const HUB = 9; // cluster spacing, world units
+const DIVE_HUB = 3.5; // and from above, smaller and closer
+const DIVE_DRIVE_SPEED = 2.5; // from above, a calm glide over the map
+// the dive's patch of lights round the point under the eyes (footerMode.ts)
+const DIVE_OVER_F = DIVE_OVER.toFixed(1);
+const DIVE_HALF_D = '7.0';
 // the lights' way down from the sky and back up (2026-10-24)
 const RISE_SPAN = '0.22'; // share of the ground's reveal one light takes to land
 const RISE_MIN = '8.0'; // world units above the ground it starts from, at least
@@ -47,6 +52,7 @@ const vertex = /* glsl */ `
   uniform float uDriveZ;   // how far the drive has gone, world units
   uniform float uCluster;  // CONNECT's gathering, 0..1
   uniform vec2 uOrigin;    // the city's centre (x, z), the camera's feet
+  uniform float uDive;     // 1 in the dive (the map seen from above), 0 otherwise
   uniform float uLift;     // 1: the lights sink down out of the sky; 0: they come on in place
   attribute vec4 aLook; // brightness, order of lighting, size, haze
   attribute vec3 aColor;
@@ -65,13 +71,23 @@ const vertex = /* glsl */ `
     p.y += lift2 * (${RISE_MIN} + ${RISE_VAR} * rnd) * uLift;
     p.x += lift2 * (rnd - 0.5) * 2.0 * uLift;
     // CONNECT: the lights gather into small clusters round a few hubs
+    // (seen from above, many small ones over the whole map, 2026-10-24)
     if (uCluster > 0.0) {
-      vec2 hub = (floor((p.xz - uOrigin) / ${HUB.toFixed(1)}) + 0.5) * ${HUB.toFixed(1)} + uOrigin;
-      p.xz = mix(p.xz, hub + (p.xz - hub) * 0.22, uCluster);
+      float hubSize = mix(${HUB.toFixed(1)}, ${DIVE_HUB.toFixed(1)}, uDive);
+      vec2 hub = (floor((p.xz - uOrigin) / hubSize) + 0.5) * hubSize + uOrigin;
+      p.xz = mix(p.xz, hub + (p.xz - hub) * mix(0.22, 0.3, uDive), uCluster);
     }
     // the drive: the city streams toward the camera along a road that bends,
     // each light wrapping back to the far end once it passes under the feet
-    if (uDrive > 0.0) {
+    // seen from above (dive), the map itself streams toward the bottom of the
+    // screen, as if flying low over the city: each light of the patch under
+    // the eyes wraps round inside it, so the map never empties (2026-10-24)
+    float dHere = uOrigin.y - p.z;
+    if (uDrive > 0.0 && uDive > 0.0 && abs(dHere - ${DIVE_OVER_F}) <= ${DIVE_HALF_D}) {
+      float dz = mod(dHere - (${DIVE_OVER_F} - ${DIVE_HALF_D}) - uDriveZ, 2.0 * ${DIVE_HALF_D}) + ${DIVE_OVER_F} - ${DIVE_HALF_D};
+      p.z = uOrigin.y - dz;
+      p.x += sin(${ROAD_K} * (dz + uDriveZ) * 3.0) * ${ROAD_SWAY} * 0.5 * uDrive;
+    } else if (uDrive > 0.0 && uDive <= 0.0) {
       float d = uOrigin.y - p.z;                                  // distance ahead
       float dz = mod(d - 1.5 - uDriveZ, ${DEPTH.toFixed(1)}) + 1.5;
       p.z = uOrigin.y - dz;
@@ -213,6 +229,7 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
           uDriveZ: { value: 0 },
           uCluster: { value: 0 },
           uOrigin: { value: new THREE.Vector2(origin.x, origin.z) },
+          uDive: { value: alt === 'dive' ? 1 : 0 },
           uLift: { value: 1 }, // dive: the lights pour down past the camera
         },
         transparent: true,
@@ -241,7 +258,7 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
     const driveTo = !REDUCED_MOTION && (h === 'drive' || h === 'more') ? 1 : 0;
     u.uDrive.value = THREE.MathUtils.damp(u.uDrive.value, driveTo, 3, dt);
     if (u.uDrive.value < 0.002 && !driveTo) u.uDrive.value = 0;
-    u.uDriveZ.value += DRIVE_SPEED * u.uDrive.value * dt;
+    u.uDriveZ.value += (alt === 'dive' ? DIVE_DRIVE_SPEED : DRIVE_SPEED) * u.uDrive.value * dt;
     const clusterTo = !REDUCED_MOTION && h === 'connect' ? 1 : 0;
     u.uCluster.value = THREE.MathUtils.damp(u.uCluster.value, clusterTo, 4, dt);
     if (Math.abs(u.uCluster.value - clusterTo) < 0.002) u.uCluster.value = clusterTo;
