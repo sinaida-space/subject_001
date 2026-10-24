@@ -678,8 +678,9 @@ if (vBright > 0.5) {
         const pushX = influence * dx * 0.14 * speedMult * activity;
         const pushY = influence * dy * 0.14 * speedMult * activity;
 
-        // Scroll makes particles drift like wind
-        const scrollWind = velocityRef.current * Math.sin(i * 0.05 + timeRef.current) * 2;
+        // Scroll makes particles drift like wind; direction law (studio#23):
+        // scrolling down moves things left to right (scrollDir is -1 down)
+        const scrollWind = -scrollDirRef.current * velocityRef.current * (0.5 + 0.5 * Math.sin(i * 0.05 + timeRef.current)) * 1.6;
         const scrollLift = velocityRef.current * Math.cos(i * 0.08 + timeRef.current * 0.7) * 1.4;
 
         const targetX = bx + pushX + scrollWind;

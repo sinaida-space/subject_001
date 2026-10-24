@@ -4,8 +4,8 @@ import { cityBus } from '@/lib/city';
 
 // ── Star title ──
 // A section name as a giant word of sparse galaxy stars, held in the middle
-// of the screen while its section is on stage (#175). It never travels: as
-// the section comes in, the word condenses out of the fog star by star (near
+// of the screen while its section is on stage (#175), on its own slow layer
+// (studio#23, TITLE_Y below). As the section comes in, the word condenses out of the fog star by star (near
 // stars first, a little soft and large, settling to their size), holds while
 // the section passes under it, and thins back into the fog as the section
 // leaves. Its opacity is where you are on the page. A pure function of
@@ -27,6 +27,12 @@ const OVERLAP = 0.3; // share of the word height the following content rides ove
 const PARALLAX = 0.7; // lite titles: the label lags the content by this share of the scroll
 const BRIGHT = 0.5; // of galaxy's bright stars, the share kept here (4% → 2%)
 const PAD = 6; // css px of canvas around the word, for the jitter and the halos
+// the title layer (studio#23): the word rides its own layer, slower than the
+// body. Over its section's pass it climbs from TITLE_Y svh below the middle
+// to TITLE_Y above (about a fifth of the body's speed on a tall section) and
+// drifts TITLE_X css px left to right
+const TITLE_Y = 0.16;
+const TITLE_X = 28;
 
 export interface Star { x: number; y: number; rnd: number; depth: number }
 
@@ -176,6 +182,8 @@ export default function StarTitle({ text, as = 'h2', caption, className, pour = 
     let cvTop = 0;
     let lastP = -1;
     let lastQ = -1;
+    let layerY = 0, layerX = 0; // the title layer's offset, css px
+    let lastLayer = '';
     let raf = 0;
     let dead = false;
 
@@ -191,7 +199,8 @@ export default function StarTitle({ text, as = 'h2', caption, className, pour = 
       canvas.style.top = `${cvTop}px`;
       if (!pour) return;
       // the stars fall to the bottom of the screen, so the canvas reaches it
-      const next = Math.max(0, svh() - cvTop - cvH);
+      // (plus the title layer's highest lift, so it still does when lifted)
+      const next = Math.max(0, svh() - cvTop - cvH + Math.ceil(TITLE_Y * svh()));
       if (next === below) return;
       below = next;
       canvas.height = Math.round((cvH + below) * dpr);
@@ -226,7 +235,8 @@ export default function StarTitle({ text, as = 'h2', caption, className, pour = 
           keep: galaxyKeep(s.rnd) === 1,
           fall: 0.45 * fract(s.rnd * 5.17),
           landY: Math.pow(fract(s.rnd * 3.71), 1.6), // most land far, near the horizon
-          drift: fract(s.rnd * 7.93) - 0.5,
+          // direction law (studio#23): scrolling down moves things left to right
+          drift: 0.6 * fract(s.rnd * 7.93),
         };
       });
       lastP = -1;
@@ -238,7 +248,7 @@ export default function StarTitle({ text, as = 'h2', caption, className, pour = 
       const sprite = halo();
       // the screen's ground, in the word's own coordinates
       const vh = svh();
-      const top = vh * GROUND_TOP - cvTop - PAD, depth = vh * (1 - GROUND_TOP);
+      const top = vh * GROUND_TOP - cvTop - layerY - PAD, depth = vh * (1 - GROUND_TOP);
       for (const f of flyers) {
         const e = land(clamp01((p - f.delay) / 0.25));
         // the pour: each star leaves on its own beat and falls, quicker and
@@ -285,6 +295,18 @@ export default function StarTitle({ text, as = 'h2', caption, className, pour = 
       // screen, as what follows arrives
       const q = pour ? Math.round(clamp01((vh - r.bottom) / (POUR_SPAN * vh)) * 400) / 400 : 0;
       if (pour) cityBus.setPour(q);
+      // the title layer (studio#23): progress through the section's pass;
+      // a pouring word holds its place once the pour begins, so its ground
+      // stays where the city's is
+      const pass = clamp01((vh - (pour ? Math.max(r.top, vh - r.height) : r.top)) / (r.height + vh));
+      layerY = Math.round(TITLE_Y * svh() * (1 - 2 * pass));
+      // direction law (studio#23): scrolling down moves things left to right
+      layerX = NARROW?.matches ? 0 : Math.round(TITLE_X * (2 * pass - 1));
+      const layer = `translate3d(${layerX}px, ${layerY}px, 0)`;
+      if (layer !== lastLayer) {
+        lastLayer = layer;
+        canvas.style.transform = layer;
+      }
       const p = Math.round(ease(pr) * 200) / 200;
       if (p === lastP && q === lastQ) return;
       lastP = p;

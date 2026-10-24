@@ -118,6 +118,7 @@ void main() {
   if (kind < 0.5) {
     // About: dust rides the gust in from the lower left until its letter
     // scrolls in, then pours down into the letter (a curve, no turning back)
+    // (direction law, studio#23: scrolling down moves things left to right)
     vec2 dst = aC - vec2(0.0, uSy);
     vec2 a = aA - WIND_DIR * max(0.0, aT.y - uSy) * ${WIND};
     float t = smoothstep(aT.y, aT.y + ${FALL}.0, uSy);
@@ -129,6 +130,7 @@ void main() {
     alpha = smoothstep(uGather.x, uGather.x + 80.0, uSy) * (1.0 - step(aK.y, uSy));
   } else if (kind < 1.5) {
     // hero: locks, then the wind takes it off to the right
+    // (direction law, studio#23: scrolling down moves things left to right)
     float t = clamp((uSy - aT.x) / ${HERO_BLOW}.0, 0.0, 1.0);
     float e = t * t;
     pos = aA + vec2(e * (uView.x * 1.15 + rnd * 300.0), sin(t * PI) * (rnd - 0.5) * 90.0 - e * 50.0 * (fract(rnd * 13.1) - 0.3));
@@ -155,6 +157,7 @@ void main() {
   } else {
     // the belief: blows in from the left line by line, sets, then the gust
     // lifts it off along an arc, up and to the right, out of the screen
+    // (direction law, studio#23: scrolling down moves things left to right)
     float t1 = clamp((uSy - aT.x) / aK.z, 0.0, 1.0);
     float e1 = 1.0 - pow(1.0 - t1, 3.0);
     vec2 a = mix(aA, aB, e1);
