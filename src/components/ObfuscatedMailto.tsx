@@ -39,7 +39,7 @@ export default function ObfuscatedMailto({
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     // Assemble address only on click, not on render
-    const resolved = (addressParts ?? ['gallant', '_mod5v', '@', 'icloud', '.com']).join('');
+    const resolved = (addressParts ?? ['sinaida', '.studio', '@', 'gmail', '.com']).join('');
     onOpen?.(resolved);
     window.location.href = `mailto:${resolved}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
   };

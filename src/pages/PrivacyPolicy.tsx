@@ -195,7 +195,7 @@ const PrivacyPolicy = () => {
             Location: Prague, Czechia<br />
             Email:{' '}
             <ObfuscatedMailto
-              label={'gallant_mod5v [at] icloud [dot] com'}
+              label={'sinaida.studio [at] gmail [dot] com'}
               className="text-primary-legible underline underline-offset-2 hover:text-accent transition-colors"
             />
           </p>
