@@ -4,7 +4,7 @@
 // ?stars=third (sky at a third, city at 40%, now the default) and
 // ?stars=quarter. The words' own stars and the bright ones are kept.
 // ?stars=full goes back. The pick holds for the tab, so moving between pages
-// keeps it; once she has chosen, the chosen one becomes the default.
+// keeps it.
 
 type Density = { sky: number; city: number };
 const LEVELS: Record<string, Density> = {
@@ -13,7 +13,7 @@ const LEVELS: Record<string, Density> = {
   third: { sky: 1 / 3, city: 0.4 },
   quarter: { sky: 0.25, city: 0.35 },
 };
-// her pick, 2026-10-24: a quarter by default
+// a quarter by default (2026-10-24)
 const DEFAULT = 'quarter';
 const KEY = 'sinaida:stars';
 

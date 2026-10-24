@@ -21,7 +21,7 @@ export function startSmoothScroll(): void {
   if (!fine || still || off) return;
   lenis = new Lenis({
     autoRaf: true,
-    lerp: 0.075, // softer than the default 0.1: her pick, 2026-10-24
+    lerp: 0.075, // softer than the default 0.1 (2026-10-24)
     wheelMultiplier: 1,
     // modals with their own scroll (project details) scroll natively
     allowNestedScroll: true,

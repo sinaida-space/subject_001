@@ -63,7 +63,7 @@ interface ParticleFieldProps {
 // core with diffraction spikes (drawn in the points shader below).
 // Counts thinned 2026-10-12: small stars halved (was ~1365), bright ones -30% (was ~35).
 const SMALL_STARS = Math.round(683 * STAR_DENSITY.sky);
-const BRIGHT_STARS = 25; // the round bright ones stay, whatever the density (her pick, 2026-10-24)
+const BRIGHT_STARS = 25; // the round bright ones stay, whatever the density (2026-10-24)
 
 interface ParticlesProps extends ParticleFieldProps {
   /** Called once, after the first frame has actually been drawn. */
