@@ -15,6 +15,12 @@
 //                              MCP server card and the llms.txt summary.
 //   4. Every response passed through — year-long cache on hashed assets,
 //                              frame-ancestors, origin ids stripped (harden).
+//                              /assets/* normally skips this Worker: a route
+//                              with no Worker and two zone rules (Cache Rule,
+//                              response header Transform Rule) do the same
+//                              there, so page assets never count as Worker
+//                              requests. The /assets/ branch stays as the
+//                              fallback if that route is removed.
 //
 // Tool/markdown data is read live from https://sinaida.eu/agent-data.json
 // and /llms.txt, both already deployed with the site, so this Worker has no
