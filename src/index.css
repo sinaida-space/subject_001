@@ -1845,3 +1845,10 @@
     }
   }
 }
+
+/* Smooth scroll (src/lib/smoothScroll.ts) moves the page itself; a CSS
+   smooth scroll on top would ease every one of its steps again */
+html.lenis {
+  scroll-behavior: auto !important;
+}
+

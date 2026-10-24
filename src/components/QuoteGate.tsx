@@ -27,6 +27,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortraitBuild, type PortraitBuild } from '@/components/portraitBuild';
 import { primeImages, sampleText, type Cell } from '@/lib/sampleText';
 import { GALAXY_GLSL } from '@/lib/galaxy';
+import { registerLand } from '@/lib/navLand';
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number) => {
@@ -696,8 +697,12 @@ export default function QuoteGate({ children }: { children: ReactNode }) {
 
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', onResize);
+    // a link to About lands where it is whole: the portrait formed and every
+    // word poured in (its top would land mid-gate, half built)
+    const unland = registerLand('about', () => (g.built ? Math.ceil(g.end) + 2 : null));
 
     return () => {
+      unland();
       dead = true;
       clearTimeout(buildTimer);
       if (idleId) idleCancel(idleId);

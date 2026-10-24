@@ -34,12 +34,15 @@ const PAD = 6; // css px of canvas around the word, for the jitter and the halos
 const TITLE_Y = 0.16;
 const TITLE_X = 28;
 // the pour's trails (studio#24): a falling star is a dot that leaves a wake.
-// The canvas is not cleared while it pours, only faded, on the clock: what
-// was drawn keeps exp(-dt / TRAIL_TAU) of its alpha each frame, so the wake
-// dissolves behind the dot and keeps dissolving after the scroll stops; once
-// TRAIL_S has passed since the last move a clean frame ends it
-const TRAIL_TAU = 0.16; // seconds
-const TRAIL_S = 0.7; // seconds
+// The wake is drawn, never accumulated: every frame starts clean and each
+// falling star gets TRAIL_N fainter dots behind it along its own path. The
+// wake's length shrinks on the clock, exp(-dt / TRAIL_TAU) after the last
+// move, so it keeps dissolving after the scroll stops, and nothing that holds
+// still ever builds up and snaps back (no blink); after TRAIL_S it is gone
+const TRAIL_TAU = 0.22; // seconds
+const TRAIL_S = 1.2; // seconds
+const TRAIL_N = 5; // dots in a wake
+const TRAIL_STEP = 0.018; // pour progress between two of them, at full length
 
 export interface Star { x: number; y: number; rnd: number; depth: number }
 
@@ -251,20 +254,13 @@ export default function StarTitle({ text, as = 'h2', caption, className, pour = 
 
     let trailAt = 0; // when the canvas was last faded or cleared, ms
     let movedAt = 0; // when the pour last moved, ms
-    let trailRaf = 0;
     const draw = (p: number, q: number, trail = false) => {
       ctx.setTransform(dpr, 0, 0, dpr, PAD * dpr, PAD * dpr);
       const now = performance.now();
-      if (trail && trailAt) {
-        // fade what is there by the time since the last frame, not by scroll
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.globalAlpha = 1 - Math.exp(-(now - trailAt) / 1000 / TRAIL_TAU);
-        ctx.fillRect(-PAD, -PAD, wordW + 2 * PAD, boxH + 2 * PAD + below);
-        ctx.globalCompositeOperation = 'source-over';
-      } else {
-        ctx.clearRect(-PAD, -PAD, wordW + 2 * PAD, boxH + 2 * PAD + below);
-      }
+      ctx.clearRect(-PAD, -PAD, wordW + 2 * PAD, boxH + 2 * PAD + below);
       trailAt = trail ? now : 0;
+      // how long the wakes are now: full while the pour moves, then shorter
+      const wake = trail ? Math.exp(-(now - movedAt) / 1000 / TRAIL_TAU) : 0;
       const sprite = halo();
       // the screen's ground, in the word's own coordinates
       const vh = svh();
@@ -283,7 +279,19 @@ export default function StarTitle({ text, as = 'h2', caption, className, pour = 
         // falling, a star brightens (light in motion) and goes out as it lands
         const a = Math.min(1, ALPHA + 0.55 * Math.sin(Math.PI * Math.min(t, 0.5))) * e * (f.keep ? 1 : clamp01(p * 2 - 1)) * (1 - ease(clamp01((t - 0.8) / 0.2)));
         if (a <= 0.01) continue;
-        // a dot, never a streak: its wake is what the fade leaves behind
+        // a dot, never a streak; while it falls, a few fainter dots behind it
+        if (wake > 0.02 && t > 0 && t < 1) {
+          ctx.fillStyle = f.color;
+          for (let j = 1; j <= TRAIL_N; j++) {
+            const tj = t - j * TRAIL_STEP * wake;
+            if (tj <= 0) break;
+            const gj = tj * tj;
+            const xj = f.tx + f.drift * wordW * 0.35 * gj;
+            const yj = f.ty + (top + f.landY * depth - f.ty) * gj;
+            ctx.globalAlpha = a * wake * 0.55 * (1 - j / (TRAIL_N + 1));
+            ctx.fillRect(xj - s / 2, yj - s / 2, s, s);
+          }
+        }
         ctx.globalAlpha = a;
         if (f.bright) {
           const hs = 9; // a soft halo, the same for every bright star
@@ -322,27 +330,29 @@ export default function StarTitle({ text, as = 'h2', caption, className, pour = 
         canvas.style.transform = layer;
       }
       const p = Math.round(ease(pr) * 200) / 200;
-      if (p === lastP && q === lastQ) return;
+      // trails while it pours (reduced motion: the dots alone). A wake that
+      // is still glowing when the pour stops (back to the whole word, or all
+      // landed) is never wiped in one frame: it dissolves on its clock, and
+      // the canvas hides only after it has (no blink, studio#24). One loop,
+      // one draw a frame: while a wake lives this frame schedules itself
+      const now = performance.now();
+      const on = p > 0 && q < 1;
+      const pouring = on && q > 0 && !REDUCED && (q !== lastQ || p !== lastP);
+      if (pouring) movedAt = now;
+      const wake = !REDUCED && trailAt > 0 && now - movedAt < TRAIL_S * 1000;
+      if (!pouring && !wake && p === lastP && q === lastQ && !trailAt) return;
       lastP = p;
       lastQ = q;
-      const on = p > 0 && q < 1;
-      canvas.style.visibility = on ? 'visible' : 'hidden';
-      // trails while it pours (reduced motion: the dots alone)
-      const trail = on && q > 0 && !REDUCED;
-      if (trail) {
-        movedAt = performance.now();
-        if (!trailRaf) trailRaf = requestAnimationFrame(fade);
+      if (pouring || wake) {
+        canvas.style.visibility = 'visible';
+        draw(p, q, true);
+        raf = requestAnimationFrame(frame);
+        return;
       }
-      if (on) draw(p, q, trail);
-    };
-    // the wake's clock: started by the pour's motion, it runs on until the
-    // wake has dissolved, then draws one clean frame and stops
-    const fade = () => {
-      trailRaf = 0;
-      if (lastP <= 0 || lastQ <= 0 || lastQ >= 1) return;
-      const done = performance.now() - movedAt > TRAIL_S * 1000;
-      draw(lastP, lastQ, !done);
-      if (!done) trailRaf = requestAnimationFrame(fade);
+      // the wake has gone: one clean frame, or hide if the word is not on
+      trailAt = 0;
+      canvas.style.visibility = on ? 'visible' : 'hidden';
+      if (on) draw(p, q, false);
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -366,7 +376,6 @@ export default function StarTitle({ text, as = 'h2', caption, className, pour = 
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
-      cancelAnimationFrame(trailRaf);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', onResize);
       if (pour) cityBus.setPour(0);
