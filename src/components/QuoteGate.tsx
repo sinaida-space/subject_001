@@ -27,6 +27,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortraitBuild, type PortraitBuild } from '@/components/portraitBuild';
 import { primeImages, sampleText, type Cell } from '@/lib/sampleText';
 import { GALAXY_GLSL } from '@/lib/galaxy';
+import { portraitLead } from '@/lib/aboutLead';
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number) => {
@@ -389,7 +390,11 @@ export default function QuoteGate({ children }: { children: ReactNode }) {
       const colTop = colBox ? colBox.top + sy : pinEnd + vh;
       const form = vh * FORM;
       // "dock" = the moment the square is whole
-      const dock = Math.max(colTop + g.half.h * 2 - vh * FORMED_AT, g.pour + form + 120);
+      // desktop: the portrait comes up ahead of the text (studio#22), so it
+      // is whole that much sooner: the lead where the frame would be at dock
+      const natural = colTop + g.half.h * 2 - vh * FORMED_AT;
+      const lead = portraitLead(vh * FORMED_AT - g.half.h * 2, vh, vw);
+      const dock = Math.max(natural - lead, g.pour + form + 120);
       g.red = [dock, dock + vh * RED];
       g.colour = [dock + vh * RED, dock + vh * COLOUR];
       g.ruleY = rules.map((el) => el.getBoundingClientRect().top + sy);

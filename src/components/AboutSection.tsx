@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import HeartbeatPlaceholder from '@/components/HeartbeatPlaceholder';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import StarTitle, { LiteTitle } from '@/components/StarTitle';
+import { ABOUT_MD, portraitLead } from '@/lib/aboutLead';
 
 
 // ── Stagger fade-in helper (lite mode; in full mode QuoteGate pours About) ──
@@ -186,12 +187,49 @@ function Eyebrow({ full }: { full: boolean }) {
   );
 }
 
+// Desktop: the portrait comes up ahead of the text (studio#22). One passive
+// scroll listener writes one transform, a pure function of where the column
+// is; nothing moves at rest. Phones and reduced motion keep one path.
+function usePortraitLead() {
+  const colRef = useRef<HTMLDivElement>(null);
+  const leadRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const col = colRef.current, lead = leadRef.current;
+    if (!col || !lead || REDUCED) return;
+    const mq = window.matchMedia(ABOUT_MD);
+    let raf = 0;
+    let last = NaN;
+    const frame = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const y = mq.matches ? Math.round(portraitLead(col.getBoundingClientRect().top, vh, window.innerWidth)) : 0;
+      if (y === last) return;
+      last = y;
+      lead.style.transform = y ? `translate3d(0, ${-y}px, 0)` : '';
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      lead.style.transform = '';
+    };
+  }, []);
+  return { colRef, leadRef };
+}
+
 export default function AboutSection() {
   // md+: the portrait sticks in its column (full: QuoteGate develops it there
   // while only the text moves); the column stretches over both rows.
   // Lite: eyebrow and photo come up first (the photo before the headline on
   // phones too), then the headline and the table scroll past the photo.
   const full = useRenderMode().mode === 'full';
+  const { colRef, leadRef } = usePortraitLead();
   return (
     <section id="about" className="relative z-10 py-16 md:py-24">
       <div className="site-frame">
@@ -200,11 +238,16 @@ export default function AboutSection() {
           <h3 className={`m-0 font-display uppercase font-normal text-foreground leading-[0.92] tracking-[-0.01em] text-[11.2vw] md:col-start-4 md:col-span-9 md:row-start-1 md:text-[clamp(3rem,7.2vw,7rem)] ${full ? '' : 'md:mt-[24svh]'}`}>
             {`Human first. Digital${NB}second.`}
           </h3>
-          <div data-photo-col className={`md:col-span-3 md:row-start-1 md:row-span-2 md:max-w-[240px] md:self-stretch ${full ? '' : 'order-first md:order-0'}`}>
+          {/* md+: the column runs on under the table (negative bottom margin
+              on a stretched grid item), so the sticky portrait leaves after
+              the text has gone (studio#22) */}
+          <div ref={colRef} data-photo-col className={`md:col-span-3 md:row-start-1 md:row-span-2 md:max-w-[240px] md:self-stretch md:-mb-[18svh] ${full ? '' : 'order-first md:order-0'}`}>
             <div className="md:sticky md:top-24">
-              <Reveal delay={150}>
-                <PhotoBlock />
-              </Reveal>
+              <div ref={leadRef}>
+                <Reveal delay={150}>
+                  <PhotoBlock />
+                </Reveal>
+              </div>
             </div>
           </div>
           <div className="md:col-start-4 md:col-span-9 md:row-start-2">
