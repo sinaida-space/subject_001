@@ -557,8 +557,9 @@ if (vBright > 0.5) {
     below.glintAmt.value = glint.amt * (sweep < 1 ? 1 : 0);
     // the drive (studio#24): a hover, so it moves only while the pointer is
     // there, and eases out after; reduced motion leaves the sky still
-    const driveOn = !REDUCED_MOTION && (hover === 'drive' || hover === 'more');
-    driveRef.current = THREE.MathUtils.damp(driveRef.current, driveOn ? 1 : 0, 3, delta);
+    // one short glide on NAVIGATE, then rest (cityBus.gliding)
+    const driveOn = !REDUCED_MOTION && cityBus.gliding();
+    driveRef.current = THREE.MathUtils.damp(driveRef.current, driveOn ? 1 : 0, 5, delta);
     if (driveRef.current < 0.002 && !driveOn) driveRef.current = 0;
     const drive = driveRef.current;
     const driveStep = DRIVE_SPEED * drive * Math.min(delta, 0.05);
@@ -845,7 +846,10 @@ if (vBright > 0.5) {
 
   return (
     <>
-      <points ref={meshRef}>
+      {/* never culled: the stars wrap round the camera, but the bounding
+          sphere stays where they were born, so on the long flight (z 40)
+          three.js dropped the whole field past the Work strip */}
+      <points ref={meshRef} frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" count={particleCount} array={positions} itemSize={3} />
           <bufferAttribute attach="attributes-color" count={particleCount} array={colors} itemSize={3} />
@@ -856,7 +860,7 @@ if (vBright > 0.5) {
       </points>
 
       {/* Trail particles — dreamy expanding steam */}
-      <points ref={trailRef} material={trailMaterial}>
+      <points ref={trailRef} material={trailMaterial} frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" count={trailCount} array={trailPositions} itemSize={3} />
           <bufferAttribute attach="attributes-color" count={trailCount} array={trailColors} itemSize={3} />

@@ -30,7 +30,7 @@ const ROAD_K = '0.11'; // how often the road bends, per world unit
 const ROAD_SWAY = '1.8'; // how far it swings sideways, world units
 const HUB = 9; // cluster spacing, world units
 const DIVE_HUB = 3.5; // and from above, smaller and closer
-const DIVE_DRIVE_SPEED = 2.5; // from above, a calm glide over the map
+const DIVE_DRIVE_SPEED = 1.6; // from above, a calm glide over the map
 // the dive's patch of lights round the point under the eyes (footerMode.ts)
 const DIVE_OVER_F = DIVE_OVER.toFixed(1);
 const DIVE_HALF_D = '7.0';
@@ -255,9 +255,10 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
     // the visitor asked for less motion
     const h = cityBus.hover();
     const dt = Math.min(delta, 0.05);
-    const driveTo = !REDUCED_MOTION && (h === 'drive' || h === 'more') ? 1 : 0;
-    u.uDrive.value = THREE.MathUtils.damp(u.uDrive.value, driveTo, 3, dt);
-    if (u.uDrive.value < 0.002 && !driveTo) u.uDrive.value = 0;
+    // NAVIGATE glides once and rests; MORE only snaps to the grid (2026-10-24)
+    const driveTo = !REDUCED_MOTION && cityBus.gliding() ? 1 : 0;
+    u.uDrive.value = THREE.MathUtils.damp(u.uDrive.value, driveTo, 5, dt);
+    if (u.uDrive.value < 0.01 && !driveTo) u.uDrive.value = 0;
     u.uDriveZ.value += (alt === 'dive' ? DIVE_DRIVE_SPEED : DRIVE_SPEED) * u.uDrive.value * dt;
     const clusterTo = !REDUCED_MOTION && h === 'connect' ? 1 : 0;
     u.uCluster.value = THREE.MathUtils.damp(u.uCluster.value, clusterTo, 4, dt);
