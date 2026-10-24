@@ -96,6 +96,12 @@ const FLIGHT_ROLL = 0.05; // radians the camera banks at full scroll speed
 const CLUSTER = 0.9;
 const CLUSTER_R = 3.5;
 const GLINT_S = 0.9;
+// every footer nav column but CONNECT (studio#24): the stars stream at the
+// camera at DRIVE_SPEED world units a second, swaying off a road that bends
+// ROAD_A world units either way, one bend every 2π / ROAD_K units
+const DRIVE_SPEED = 2.6;
+const ROAD_A = 0.55;
+const ROAD_K = 0.42;
 const AIM_DEPTH = 6; // world units ahead the pointer's aim is turned with the head
 const FIELD_W = 20;
 const FIELD_H = 14;
@@ -267,6 +273,9 @@ if (vBright > 0.5) {
   // the footer's hovers (#179): how far CONNECT's clusters and the name's
   // glint have eased in, and when the glint started
   const connectRef = useRef(0);
+  // the footer's drive (studio#24): how far it is engaged, and the distance driven
+  const driveRef = useRef(0);
+  const driveZRef = useRef(0);
   const glintRef = useRef({ amt: 0, start: 0 });
   useEffect(
     () =>
@@ -361,6 +370,8 @@ if (vBright > 0.5) {
   // Per-star velocity for the spring-based settle (follow-through/overshoot)
   const starVelocitiesRef = useRef(new Float32Array(particleCount * 3).fill(0));
   const wrapRef = useRef(new Float32Array(particleCount * 3).fill(0));
+  // each star's sideways offset off the road, last frame (studio#24)
+  const roadXRef = useRef(new Float32Array(particleCount).fill(0));
   // How far each star has advanced into the tunnel, independent of the eased
   // tunnelAmt above. Rendered depth is bz + travel*tunnelAmt (mirrors the X/Y
   // "outward" factor below), so releasing hover eases the dive back home in
@@ -515,7 +526,18 @@ if (vBright > 0.5) {
     const sweep = hover === 'name' ? Math.min(1, (performance.now() - glint.start) / 1000 / GLINT_S) : 1;
     below.glint.value = -0.2 + 1.5 * sweep;
     below.glintAmt.value = glint.amt * (sweep < 1 ? 1 : 0);
-    const hovering = (connect > 0 && Math.abs(connect - (hover === 'connect' ? 1 : 0)) > 0.002) || (hover === 'name' && sweep < 1) || (glint.amt > 0 && hover !== 'name');
+    // the drive (studio#24): a hover, so it moves only while the pointer is
+    // there, and eases out after; reduced motion leaves the sky still
+    const driveOn = !REDUCED_MOTION && (hover === 'drive' || hover === 'more');
+    driveRef.current = THREE.MathUtils.damp(driveRef.current, driveOn ? 1 : 0, 3, delta);
+    if (driveRef.current < 0.002 && !driveOn) driveRef.current = 0;
+    const drive = driveRef.current;
+    const driveStep = DRIVE_SPEED * drive * Math.min(delta, 0.05);
+    driveZRef.current += driveStep;
+    const driveZ = driveZRef.current;
+    const roadPhase = Math.sin(ROAD_K * driveZ);
+    const roadX = roadXRef.current;
+    const hovering = drive > 0 || (connect > 0 && Math.abs(connect - (hover === 'connect' ? 1 : 0)) > 0.002) || (hover === 'name' && sweep < 1) || (glint.amt > 0 && hover !== 'name');
 
     activityRef.current = THREE.MathUtils.damp(activityRef.current, 0, 9, delta);
     const activity = Math.max(activityRef.current, Math.min(velocityRef.current * 2, 1));
@@ -607,7 +629,19 @@ if (vBright > 0.5) {
       // Home position is shifted by the depth parallax, so the spring settle
       // below follows the drifting target instead of fighting it.
       let by = basePositions[ix + 1] + parallax * parallaxFactors[i];
-      let bz = basePositions[ix + 2];
+      // the drive moves a star and its home together, so the spring never sees it
+      let bz = basePositions[ix + 2] + driveZ;
+      if (driveStep > 0) posArray[ix + 2] += driveStep;
+      if (!flight && driveZ !== 0) {
+        // no flight wrap here: a star that passes the camera goes round to the back
+        const w = wrapRef.current;
+        bz += w[ix + 2];
+        if (bz > cam.z - NEAR_GAP) {
+          w[ix + 2] -= FIELD_D;
+          bz -= FIELD_D;
+          posArray[ix + 2] -= FIELD_D;
+        }
+      }
       if (flight) {
         // the star's nearest image around the camera; a wrap moves the star
         // and its home together, so the spring never sees the jump
@@ -626,6 +660,15 @@ if (vBright > 0.5) {
         bx += ox;
         by += oy;
         bz += oz;
+      }
+
+      if (drive > 0 || roadX[i] !== 0) {
+        // the road bends ahead: a star swings off it by where the bend is at
+        // its distance, relative to the bend under the camera
+        const lat = drive > 0 ? ROAD_A * drive * (Math.sin(ROAD_K * (driveZ + cam.z - bz)) - roadPhase) : 0;
+        posArray[ix] += lat - roadX[i];
+        roadX[i] = lat;
+        bx += lat;
       }
 
       if (connect > 0) {
