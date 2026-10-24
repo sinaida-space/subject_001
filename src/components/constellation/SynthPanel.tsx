@@ -66,7 +66,7 @@ export default function SynthPanel({ onReset, onClose, showUnlockCard, onDismiss
 
   useEffect(() => subscribeCookieBannerAcknowledged(() => setBannerShowing(false)), []);
 
-  // Esc closes the unlock card, like its [X] (#147).
+  // Esc closes the unlock card, like its [X].
   useEffect(() => {
     if (!showUnlockCard) return;
     const onKey = (e: KeyboardEvent) => {
