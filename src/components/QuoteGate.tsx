@@ -55,6 +55,7 @@ const RED = 0.08, COLOUR = 0.3; // then soft red dither, then the colour, done b
 const FRAME_IN = 24; // the frame fades in over this much scroll once 90% have landed
 const SHED_AT = LIGHT ? 1.25 : 1.14; // poured once its letter is this far down the screen (in vh)
 const HAND = 24; // a finished block fades in over this much scroll
+const AFTER_FACE = 60; // the first About letters pour this many px of scroll after the portrait docks
 const GUST = 0.45; // a belief cell crosses the screen over this share of the gust window
 const WIND = 0.6; // About dust rides the wind at this many px per px of scroll before it pours
 const REBUILD_DH = 150; // a height-only resize smaller than this (mobile toolbars) keeps the build
@@ -423,7 +424,11 @@ export default function QuoteGate({ children }: { children: ReactNode }) {
       // About: each letter takes a grain of the gust's dust as it scrolls in;
       // the grain waits on the wind's path, lower left of its letter
       g.done = new Array(g.blocks.length).fill(-1);
-      const sheds = aboutCells.map((c) => Math.max(c.y - vh * SHED_AT, pinEnd - vh * 0.1, g.pour + 40) + rand() * 30);
+      // Portrait first, then the words (studio#22): no letter pours before the
+      // square has docked, and the lower ones follow it down the page, so the
+      // About reads as a process: the face forms, then the text writes itself.
+      const aboutTop = aboutCells.reduce((m, c) => Math.min(m, c.y), Infinity);
+      const sheds = aboutCells.map((c) => Math.max(c.y - vh * SHED_AT, pinEnd - vh * 0.1, g.pour + 40, dock + AFTER_FACE + (c.y - aboutTop) * 0.35) + rand() * 30);
       aboutCells.forEach((c, k) => {
         if (c.blk !== undefined && c.blk < g.blocks.length) g.done[c.blk] = Math.max(g.done[c.blk], sheds[k] + FALL);
       });
