@@ -15,6 +15,7 @@ import Statement from '@/pages/Statement';
 import Machines from '@/pages/Machines';
 import Practice from '@/pages/Practice';
 import Collaborate from '@/pages/Collaborate';
+import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import { PRACTICES } from '@/data/practices';
 import { PROJECTS } from '@/data/projects';
 
@@ -90,6 +91,19 @@ export function renderStatement(mode: RenderMode): string {
     <RenderModeProvider initialMode={mode}>
       <StaticRouter location="/statement/">
         <AppRoutes pages={{ statement: Statement }} />
+      </StaticRouter>
+    </RenderModeProvider>,
+  );
+}
+
+// Privacy: the one place the contact address is written out, so it is in the
+// file for anyone without JavaScript (EMAIL ME falls back to it). Replaced by
+// the app on load, like machines.
+export function renderPrivacy(): string {
+  return renderToStaticMarkup(
+    <RenderModeProvider initialMode="full">
+      <StaticRouter location="/privacy/">
+        <AppRoutes pages={{ privacy: PrivacyPolicy }} />
       </StaticRouter>
     </RenderModeProvider>,
   );
