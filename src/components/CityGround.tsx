@@ -49,6 +49,8 @@ const vertex = /* glsl */ `
   uniform vec2 uOrigin;    // the city's centre (x, z), the camera's feet
   uniform float uLift;     // 1: the lights sink down out of the sky; 0: they come on in place
   uniform float uFold;     // fold mode: 0..1 how far the sky has tipped onto the ground; -1 otherwise
+  uniform float uVortex;   // vortex mode: 0..1 how tightly the lights are curled into the funnel
+  uniform float uSpin;     // vortex mode: the funnel's turn, radians
   attribute vec4 aLook; // brightness, order of lighting, size, haze
   attribute vec3 aColor;
   varying vec3 vColor;
@@ -76,6 +78,22 @@ const vertex = /* glsl */ `
       p.z += hgt * (1.0 - sin(th));
       lift = 1.0 - uFold;
     }
+    // vortex (footerMode.ts): before they land, the lights are the funnel
+    // itself, a spiral round the line of sight that widens with depth; as it
+    // opens, each light unwinds to its place in the city. The sky's own stars
+    // are too few down here to draw it (2026-10-24)
+    float curl = 0.0;
+    if (uVortex > 0.0) {
+      float dAhead = max(uOrigin.y - position.z, 0.0);
+      float D = 3.0 + dAhead * 0.45;
+      // three arms, so the curl reads as a spiral and not a cloud
+      float arm = floor(rnd * 3.0) * 2.0943951;
+      float a = arm + (fract(rnd * 7.31) - 0.5) * 0.35 + D * 0.09 + uSpin;
+      float R = 0.35 + D * 0.1;
+      vec3 pf = cameraPosition + vec3(R * cos(a), R * sin(a), -D);
+      curl = uVortex;
+      p = mix(p, pf, curl);
+    }
     // CONNECT: the lights gather into small clusters round a few hubs
     if (uCluster > 0.0) {
       vec2 hub = (floor((p.xz - uOrigin) / ${HUB.toFixed(1)}) + 0.5) * ${HUB.toFixed(1)} + uOrigin;
@@ -101,8 +119,10 @@ const vertex = /* glsl */ `
     // up in the sky it is a faint star, at its place a light
     float on = uFold >= 0.0 ? onFold * (1.0 - 0.5 * lift) : (1.0 - lift) + lift * (1.0 - smoothstep(0.55, 1.0, lift)) * 0.5;
     gl_PointSize = mix(gl_PointSize, 1.3, lift);
+    // in the funnel a light is a white star, whatever its turn to land
+    on = max(on, 0.85 * curl);
     vAlpha = min(1.0, 2.4 * aLook.x * hazeNow * min(1.0, 0.35 + px)) * on;
-    vColor = mix(aColor, vec3(0.92, 0.94, 1.0), lift);
+    vColor = mix(aColor, vec3(0.92, 0.94, 1.0), max(lift, curl));
     // MORE: the lights snap to the dither grid, 2 px squares on a 4 px pitch
     if (uSnap > 0.0) {
       vec2 g = (gl_Position.xy / gl_Position.w * 0.5 + 0.5) * uView;
@@ -231,6 +251,8 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
           uOrigin: { value: new THREE.Vector2(origin.x, origin.z) },
           uLift: { value: alt ? 0 : 1 },
           uFold: { value: alt === 'fold' ? 0 : -1 },
+          uVortex: { value: 0 },
+          uSpin: { value: 0 },
         },
         transparent: true,
         depthTest: false,
@@ -268,11 +290,15 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
     // progress makes sure they are all on by the end
     const altCam = alt ? footerCamera(alt, cityBus.progress()) : null;
     if (altCam && alt === 'fold') u.uFold.value = altCam.fold;
+    if (altCam && alt === 'vortex') {
+      u.uVortex.value = REDUCED_MOTION ? 0 : altCam.swirl;
+      u.uSpin.value = altCam.spin;
+    }
     u.uOn.value = altCam
       ? altCam.ground
       : Math.max(span(cityBus.pour(), [0.3, 1]), span(cityBus.progress(), CITY.ground));
     u.uScale.value = size.height * 0.5 * gl.getPixelRatio();
-    if (u.uOn.value <= 0) return;
+    if (u.uOn.value <= 0 && u.uVortex.value <= 0) return;
     u.uView.value.set(size.width, size.height);
     const n = textRects(rects);
     for (let i = 0; i < n; i++) u.uMask.value[i].fromArray(rects, i * 4);
