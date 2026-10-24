@@ -450,6 +450,13 @@ export default function QuoteGate({ children }: { children: ReactNode }) {
         ]);
       });
       g.end = last;
+      // where About will hold still (AboutSection): its grid's place on the
+      // screen at the moment the pour is done, never above the header
+      const grid = about.querySelector<HTMLElement>('[data-about-grid]');
+      if (grid) {
+        const holdTop = grid.getBoundingClientRect().top + sy - g.end;
+        about.style.setProperty('--about-hold-top', `${Math.max(88, Math.round(holdTop))}px`);
+      }
 
       // hero: the wind front sweeps left to right
       for (const c of heroCells) {

@@ -1,3 +1,4 @@
+import { STAR_DENSITY } from '@/lib/starDensity';
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -15,7 +16,7 @@ import { FLIGHT } from '@/lib/flight';
 // so nothing glows behind a word. Static points; one uniform drives the
 // reveal.
 
-const COUNT = 9000;
+const COUNT = Math.round(9000 * STAR_DENSITY.city);
 const BLOCK = 0.9; // world units between streets
 const DEPTH = 90; // how far the plane runs ahead
 
@@ -27,6 +28,10 @@ const DRIVE_SPEED = 7; // world units a second; the ground is wide, so faster th
 const ROAD_K = '0.11'; // how often the road bends, per world unit
 const ROAD_SWAY = '1.8'; // how far it swings sideways, world units
 const HUB = 9; // cluster spacing, world units
+// the lights' way down from the sky and back up (2026-10-24)
+const RISE_SPAN = '0.22'; // share of the ground's reveal one light takes to land
+const RISE_MIN = '8.0'; // world units above the ground it starts from, at least
+const RISE_VAR = '18.0'; // and up to this much higher
 const MASK_PAD = 28; // css px over which a light fades out near text
 
 const vertex = /* glsl */ `
@@ -48,6 +53,15 @@ const vertex = /* glsl */ `
   void main() {
     vec3 p = position;
     float hazeNow = aLook.w;
+    // the lights are the sky's stars come down (2026-10-24): before its turn
+    // a light hangs up in the sky as a small white star and sinks to its
+    // place as the ground comes on; scrolled back, it rises again. Each in
+    // its own order (aLook.y) and to its own height
+    float rnd = fract(sin(dot(position.xz, vec2(12.9898, 78.233))) * 43758.5453);
+    float lift = 1.0 - smoothstep(aLook.y - 0.02, aLook.y + ${RISE_SPAN}, uOn);
+    float lift2 = lift * lift;
+    p.y += lift2 * (${RISE_MIN} + ${RISE_VAR} * rnd);
+    p.x += lift2 * (rnd - 0.5) * 2.0;
     // CONNECT: the lights gather into small clusters round a few hubs
     if (uCluster > 0.0) {
       vec2 hub = (floor((p.xz - uOrigin) / ${HUB.toFixed(1)}) + 0.5) * ${HUB.toFixed(1)} + uOrigin;
@@ -70,9 +84,11 @@ const vertex = /* glsl */ `
     float px = aLook.z * uScale / max(-mv.z, 0.1);
     // below a pixel a light dims instead of shrinking away
     gl_PointSize = clamp(px, 1.3, 4.5);
-    float on = smoothstep(aLook.y, aLook.y + 0.04, uOn);
+    // up in the sky it is a faint star, at its place a light
+    float on = (1.0 - lift) + lift * (1.0 - smoothstep(0.55, 1.0, lift)) * 0.5;
+    gl_PointSize = mix(gl_PointSize, 1.3, lift);
     vAlpha = min(1.0, 2.4 * aLook.x * hazeNow * min(1.0, 0.35 + px)) * on;
-    vColor = aColor;
+    vColor = mix(aColor, vec3(0.92, 0.94, 1.0), lift);
     // MORE: the lights snap to the dither grid, 2 px squares on a 4 px pitch
     if (uSnap > 0.0) {
       vec2 g = (gl_Position.xy / gl_Position.w * 0.5 + 0.5) * uView;

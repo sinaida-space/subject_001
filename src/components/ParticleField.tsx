@@ -1,3 +1,4 @@
+import { STAR_DENSITY } from '@/lib/starDensity';
 import { useRef, useMemo, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
@@ -10,7 +11,7 @@ import CityGround from '@/components/CityGround';
 import CursorLens from '@/components/CursorLens';
 import { galaxyColor } from '@/lib/galaxy';
 
-const TRAIL_COUNT = 400;
+const TRAIL_COUNT = Math.round(400 * STAR_DENSITY.sky);
 
 // The canvas renders on demand (frameloop="demand"): once the field has
 // settled and nothing is driving it, no frames are drawn at all, so a page
@@ -60,8 +61,8 @@ interface ParticleFieldProps {
 // The star look (#194): the galaxy palette, and on a few bright stars a sharp
 // core with diffraction spikes (drawn in the points shader below).
 // Counts thinned 2026-10-12: small stars halved (was ~1365), bright ones -30% (was ~35).
-const SMALL_STARS = 683;
-const BRIGHT_STARS = 25;
+const SMALL_STARS = Math.round(683 * STAR_DENSITY.sky);
+const BRIGHT_STARS = Math.round(25 * (0.5 + 0.5 * STAR_DENSITY.sky)); // the bright few thin less
 
 interface ParticlesProps extends ParticleFieldProps {
   /** Called once, after the first frame has actually been drawn. */
