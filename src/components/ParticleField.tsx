@@ -118,40 +118,10 @@ const SPRING_DAMPING = 9.5;
 const MODE_GLSL: Record<string, string> = {
   current: '',
   dive: '',
-  // vortex: round the flight's axis the stars curl into a funnel that
-  // narrows ahead; the deeper a star, the further it is turned, and the turn
-  // grows as the footer goes on. A star wrapping in at the far end of the
-  // box fades in, so the throat never pops
-  vortex: `float swirlFade = 1.0;
-if (uSwirl > 0.0) {
-  vec2 q = transformed.xy - uAxis;
-  float depth = max(uCamZ - transformed.z, 0.0);
-  float ang = uSwirl * (0.45 * depth + uSpin);
-  float cs = cos(ang), sn = sin(ang);
-  q = vec2(cs * q.x - sn * q.y, sn * q.x + cs * q.y);
-  float rf = max(0.4, 2.4 - 0.2 * depth);
-  q *= mix(1.0, rf / max(length(q), 0.001), uSwirl * 0.8);
-  transformed.xy = uAxis + q;
-  swirlFade = mix(1.0, 1.0 - smoothstep(${(NEAR_GAP + FIELD_D - 1.6).toFixed(1)}, ${(NEAR_GAP + FIELD_D).toFixed(1)}, depth), uSwirl);
-}
-`,
-  // fold: every column of the sky tips away from the eyes about its foot on
-  // the ground, so the whole sky lies down ahead as one plane
-  fold: `if (uFold > 0.0) {
-  float th = uFold * 1.5707963;
-  float h = transformed.y - uGround;
-  transformed.y = uGround + h * cos(th);
-  transformed.z -= h * sin(th);
-}
-`,
 };
 const MODE_SIZE_GLSL: Record<string, string> = {
   current: '',
   dive: '',
-  // the sky is sparse here, so the curling stars swell a little to read
-  vortex: 'gl_PointSize *= swirlFade * (1.0 + 1.8 * uSwirl);\n',
-  // as the sky lands the city's lights take over at the same places
-  fold: 'gl_PointSize *= 1.0 - smoothstep(0.72, 1.0, uFold);\n',
 };
 
 // Custom shader for trail particles that expand over their lifetime
@@ -258,12 +228,9 @@ function Particles({ subtle = false, flight: flightProp = false, onFirstFrame, o
     glint: { value: -1 },
     glintAmt: { value: 0 },
     // the footer's alternative moves (footerMode.ts, 2026-10-24): the
-    // camera's place, the vortex's curl and turn, the fold's tip
+    // camera's place
     camZ: { value: 7 },
     axis: { value: new THREE.Vector2() },
-    swirl: { value: 0 },
-    spin: { value: 0 },
-    fold: { value: 0 },
   }), [flight]);
   const fadeNear = useCallback(
     (shader: THREE.WebGLProgramParametersWithUniforms) => {
@@ -275,9 +242,6 @@ function Particles({ subtle = false, flight: flightProp = false, onFirstFrame, o
       shader.uniforms.uGlintAmt = below.glintAmt;
       shader.uniforms.uCamZ = below.camZ;
       shader.uniforms.uAxis = below.axis;
-      shader.uniforms.uSwirl = below.swirl;
-      shader.uniforms.uSpin = below.spin;
-      shader.uniforms.uFold = below.fold;
       {
         // a few bright stars get room for their spikes; the shape is drawn in the fragment
         shader.vertexShader = shader.vertexShader
@@ -301,7 +265,7 @@ if (vBright > 0.5) {
           );
       }
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uNearFade;\nuniform float uEye;\nuniform float uFall;\nuniform float uGround;\nuniform float uGlint;\nuniform float uGlintAmt;\nuniform float uCamZ;\nuniform vec2 uAxis;\nuniform float uSwirl;\nuniform float uSpin;\nuniform float uFold;')
+        .replace('#include <common>', '#include <common>\nuniform float uNearFade;\nuniform float uEye;\nuniform float uFall;\nuniform float uGround;\nuniform float uGlint;\nuniform float uGlintAmt;\nuniform float uCamZ;\nuniform vec2 uAxis;')
         // under eye level a star drops to the ground, the lower ones first
         .replace(
           '#include <project_vertex>',
@@ -545,9 +509,6 @@ if (vBright > 0.5) {
       if (alt) {
         below.camZ.value = cam.z;
         below.axis.value.set(cam.x, cam.y);
-        below.swirl.value = alt.swirl;
-        below.spin.value = alt.spin;
-        below.fold.value = alt.fold;
         // dive: looking down, the stars poured to the ground must lie round
         // the camera, not only ahead of it, so the box slides forward
         slideZ = alt.slide * (NEAR_GAP + FIELD_D / 2);
