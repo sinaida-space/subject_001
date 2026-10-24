@@ -2,7 +2,8 @@ import { STAR_DENSITY } from '@/lib/starDensity';
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { CITY, cityBus, cityOrigin, span, textRects } from '@/lib/city';
+import { CITY, DOLLY_Z, cityBus, cityOrigin, span, textRects } from '@/lib/city';
+import { DIVE_OVER, FOOTER_MODE, cityShiftZ, footerCamera } from '@/lib/footerMode';
 import { FLIGHT } from '@/lib/flight';
 
 // ── The city's lights (#179) ──
@@ -46,6 +47,8 @@ const vertex = /* glsl */ `
   uniform float uDriveZ;   // how far the drive has gone, world units
   uniform float uCluster;  // CONNECT's gathering, 0..1
   uniform vec2 uOrigin;    // the city's centre (x, z), the camera's feet
+  uniform float uLift;     // 1: the lights sink down out of the sky; 0: they come on in place
+  uniform float uFold;     // fold mode: 0..1 how far the sky has tipped onto the ground; -1 otherwise
   attribute vec4 aLook; // brightness, order of lighting, size, haze
   attribute vec3 aColor;
   varying vec3 vColor;
@@ -60,8 +63,19 @@ const vertex = /* glsl */ `
     float rnd = fract(sin(dot(position.xz, vec2(12.9898, 78.233))) * 43758.5453);
     float lift = 1.0 - smoothstep(aLook.y - 0.02, aLook.y + ${RISE_SPAN}, uOn);
     float lift2 = lift * lift;
-    p.y += lift2 * (${RISE_MIN} + ${RISE_VAR} * rnd);
-    p.x += lift2 * (rnd - 0.5) * 2.0;
+    p.y += lift2 * (${RISE_MIN} + ${RISE_VAR} * rnd) * uLift;
+    p.x += lift2 * (rnd - 0.5) * 2.0 * uLift;
+    // fold (footerMode.ts): the lights stand up in the sky on columns that
+    // tip away from the eyes with the stars, and land at their places; up
+    // there each is a faint white star, down here a light
+    float onFold = 1.0 - lift;
+    if (uFold >= 0.0) {
+      float hgt = 0.6 * max(uOrigin.y - p.z, 0.0);
+      float th = uFold * 1.5707963;
+      p.y += hgt * cos(th);
+      p.z += hgt * (1.0 - sin(th));
+      lift = 1.0 - uFold;
+    }
     // CONNECT: the lights gather into small clusters round a few hubs
     if (uCluster > 0.0) {
       vec2 hub = (floor((p.xz - uOrigin) / ${HUB.toFixed(1)}) + 0.5) * ${HUB.toFixed(1)} + uOrigin;
@@ -85,7 +99,7 @@ const vertex = /* glsl */ `
     // below a pixel a light dims instead of shrinking away
     gl_PointSize = clamp(px, 1.3, 4.5);
     // up in the sky it is a faint star, at its place a light
-    float on = (1.0 - lift) + lift * (1.0 - smoothstep(0.55, 1.0, lift)) * 0.5;
+    float on = uFold >= 0.0 ? onFold * (1.0 - 0.5 * lift) : (1.0 - lift) + lift * (1.0 - smoothstep(0.55, 1.0, lift)) * 0.5;
     gl_PointSize = mix(gl_PointSize, 1.3, lift);
     vAlpha = min(1.0, 2.4 * aLook.x * hazeNow * min(1.0, 0.35 + px)) * on;
     vColor = mix(aColor, vec3(0.92, 0.94, 1.0), lift);
@@ -131,7 +145,13 @@ const rng = (seed: number) => () => {
 
 /** under the flight's end (home) or under the camera's own home (other pages) */
 export default function CityGround({ flight = true }: { flight?: boolean }) {
-  const origin = useMemo(() => cityOrigin(flight, { x: -FLIGHT.x, y: -FLIGHT.y, z: FLIGHT.home - FLIGHT.z }), [flight]);
+  // the footer's alternative moves (footerMode.ts, 2026-10-24) are home only
+  const alt = flight && FOOTER_MODE !== 'current' ? FOOTER_MODE : null;
+  const origin = useMemo(() => {
+    const o = cityOrigin(flight, { x: -FLIGHT.x, y: -FLIGHT.y, z: FLIGHT.home - FLIGHT.z });
+    // the city's middle moves to wherever that mode's camera ends up
+    return alt ? { ...o, z: o.z + cityShiftZ(alt, DOLLY_Z) } : o;
+  }, [flight, alt]);
   const geometry = useMemo(() => {
     const rand = rng(179);
     const o = origin;
@@ -144,8 +164,14 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
       let x = 0, z = 0, d = 0;
       for (let tries = 0; tries < 8; tries++) {
         d = 1.5 + DEPTH * Math.pow(rand(), 1.7);
-        z = cz - d;
         x = cx + (rand() * 2 - 1) * (d * 1.25 + 3);
+        if (alt === 'dive' && i % 4 !== 0) {
+          // dive: three in four lights make the map seen straight down, round the
+          // point under the camera, so it fills the screen
+          d = DIVE_OVER + (rand() * 2 - 1) * 7;
+          x = cx + (rand() * 2 - 1) * 11;
+        }
+        z = cz - d;
         if (Math.abs(x - river(z)) > 0.45 + 0.01 * d) break;
       }
       const street = rand() < 0.58;
@@ -168,7 +194,14 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
       pos.set([x, gy, z], i * 3);
       const haze = 1 - 0.75 * Math.min(1, d / DEPTH);
       // far ones first: they come on with the ground growing toward the feet
-      look.set([Math.min(1, bright), Math.min(0.97, (1 - d / DEPTH) * 0.85 + rand() * 0.12), street ? 0.016 : 0.012, haze], i * 4);
+      let order = (1 - d / DEPTH) * 0.85;
+      // dive: from right under the camera outward, a map lighting up;
+      // vortex: from the funnel's centre (the far middle) outward;
+      // fold: near ones first, where the sky's stars land
+      if (alt === 'dive') order = Math.min(1, Math.hypot(x - cx, d - DIVE_OVER) / 30) * 0.85;
+      else if (alt === 'vortex') order = Math.min(1, Math.hypot(x - cx, 3) / d / 1.3) * 0.85;
+      else if (alt === 'fold') order = Math.pow(d / DEPTH, 0.6) * 0.85;
+      look.set([Math.min(1, bright), Math.min(0.97, order + rand() * 0.12), street ? 0.016 : 0.012, haze], i * 4);
       col.set(c, i * 3);
     }
     const g = new THREE.BufferGeometry();
@@ -176,7 +209,7 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
     g.setAttribute('aLook', new THREE.BufferAttribute(look, 4));
     g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
     return g;
-  }, [origin]);
+  }, [origin, alt]);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const material = useMemo(
@@ -196,13 +229,15 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
           uDriveZ: { value: 0 },
           uCluster: { value: 0 },
           uOrigin: { value: new THREE.Vector2(origin.x, origin.z) },
+          uLift: { value: alt ? 0 : 1 },
+          uFold: { value: alt === 'fold' ? 0 : -1 },
         },
         transparent: true,
         depthTest: false,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       }),
-    [origin],
+    [origin, alt],
   );
   useEffect(() => () => material.dispose(), [material]);
 
@@ -231,7 +266,11 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
     u.uPx.value = gl.getPixelRatio();
     // the lights come on as the CONTACT title's stars land; the scroll's own
     // progress makes sure they are all on by the end
-    u.uOn.value = Math.max(span(cityBus.pour(), [0.3, 1]), span(cityBus.progress(), CITY.ground));
+    const altCam = alt ? footerCamera(alt, cityBus.progress()) : null;
+    if (altCam && alt === 'fold') u.uFold.value = altCam.fold;
+    u.uOn.value = altCam
+      ? altCam.ground
+      : Math.max(span(cityBus.pour(), [0.3, 1]), span(cityBus.progress(), CITY.ground));
     u.uScale.value = size.height * 0.5 * gl.getPixelRatio();
     if (u.uOn.value <= 0) return;
     u.uView.value.set(size.width, size.height);

@@ -7,6 +7,7 @@ import { depthParallaxFactor, parallaxScreens } from '@/lib/parallax';
 import { heroTunnelBus } from '@/lib/heroTunnelBus';
 import { FLIGHT, flightPose, pageProgress } from '@/lib/flight';
 import { cityBus, cityCamera, cityOrigin } from '@/lib/city';
+import { FOOTER_MODE, footerCamera } from '@/lib/footerMode';
 import CityGround from '@/components/CityGround';
 import CursorLens from '@/components/CursorLens';
 import { galaxyColor } from '@/lib/galaxy';
@@ -111,6 +112,48 @@ const NEAR_GAP = 3; // stars keep at least this far ahead of the camera; they fa
 const REDUCED_MOTION = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPRING_DAMPING = 9.5;
 
+// The footer's alternative moves on the home page (footerMode.ts,
+// 2026-10-24), in world space before the pour. Only the picked one is
+// compiled in, so the current footer keeps its shader as it was.
+const MODE_GLSL: Record<string, string> = {
+  current: '',
+  dive: '',
+  // vortex: round the flight's axis the stars curl into a funnel that
+  // narrows ahead; the deeper a star, the further it is turned, and the turn
+  // grows as the footer goes on. A star wrapping in at the far end of the
+  // box fades in, so the throat never pops
+  vortex: `float swirlFade = 1.0;
+if (uSwirl > 0.0) {
+  vec2 q = transformed.xy - uAxis;
+  float depth = max(uCamZ - transformed.z, 0.0);
+  float ang = uSwirl * (0.45 * depth + uSpin);
+  float cs = cos(ang), sn = sin(ang);
+  q = vec2(cs * q.x - sn * q.y, sn * q.x + cs * q.y);
+  float rf = max(0.4, 2.4 - 0.2 * depth);
+  q *= mix(1.0, rf / max(length(q), 0.001), uSwirl * 0.8);
+  transformed.xy = uAxis + q;
+  swirlFade = mix(1.0, 1.0 - smoothstep(${(NEAR_GAP + FIELD_D - 1.6).toFixed(1)}, ${(NEAR_GAP + FIELD_D).toFixed(1)}, depth), uSwirl);
+}
+`,
+  // fold: every column of the sky tips away from the eyes about its foot on
+  // the ground, so the whole sky lies down ahead as one plane
+  fold: `if (uFold > 0.0) {
+  float th = uFold * 1.5707963;
+  float h = transformed.y - uGround;
+  transformed.y = uGround + h * cos(th);
+  transformed.z -= h * sin(th);
+}
+`,
+};
+const MODE_SIZE_GLSL: Record<string, string> = {
+  current: '',
+  dive: '',
+  // the sky is sparse here, so the curling stars swell a little to read
+  vortex: 'gl_PointSize *= swirlFade * (1.0 + 1.8 * uSwirl);\n',
+  // as the sky lands the city's lights take over at the same places
+  fold: 'gl_PointSize *= 1.0 - smoothstep(0.72, 1.0, uFold);\n',
+};
+
 // Custom shader for trail particles that expand over their lifetime
 const trailVertexShader = `
   attribute float aSize;
@@ -214,6 +257,13 @@ function Particles({ subtle = false, flight: flightProp = false, onFirstFrame, o
     ground: { value: cityOrigin(flight, { x: -FLIGHT.x, y: -FLIGHT.y, z: FLIGHT.home - FLIGHT.z }).groundY },
     glint: { value: -1 },
     glintAmt: { value: 0 },
+    // the footer's alternative moves (footerMode.ts, 2026-10-24): the
+    // camera's place, the vortex's curl and turn, the fold's tip
+    camZ: { value: 7 },
+    axis: { value: new THREE.Vector2() },
+    swirl: { value: 0 },
+    spin: { value: 0 },
+    fold: { value: 0 },
   }), [flight]);
   const fadeNear = useCallback(
     (shader: THREE.WebGLProgramParametersWithUniforms) => {
@@ -223,6 +273,11 @@ function Particles({ subtle = false, flight: flightProp = false, onFirstFrame, o
       shader.uniforms.uGround = below.ground;
       shader.uniforms.uGlint = below.glint;
       shader.uniforms.uGlintAmt = below.glintAmt;
+      shader.uniforms.uCamZ = below.camZ;
+      shader.uniforms.uAxis = below.axis;
+      shader.uniforms.uSwirl = below.swirl;
+      shader.uniforms.uSpin = below.spin;
+      shader.uniforms.uFold = below.fold;
       {
         // a few bright stars get room for their spikes; the shape is drawn in the fragment
         shader.vertexShader = shader.vertexShader
@@ -246,18 +301,18 @@ if (vBright > 0.5) {
           );
       }
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uNearFade;\nuniform float uEye;\nuniform float uFall;\nuniform float uGround;\nuniform float uGlint;\nuniform float uGlintAmt;')
+        .replace('#include <common>', '#include <common>\nuniform float uNearFade;\nuniform float uEye;\nuniform float uFall;\nuniform float uGround;\nuniform float uGlint;\nuniform float uGlintAmt;\nuniform float uCamZ;\nuniform vec2 uAxis;\nuniform float uSwirl;\nuniform float uSpin;\nuniform float uFold;')
         // under eye level a star drops to the ground, the lower ones first
         .replace(
           '#include <project_vertex>',
-          `float under = 1.0 - smoothstep(uEye - 0.9, uEye + 0.2, transformed.y);\nfloat deep = clamp((uEye - transformed.y) / 3.0, 0.0, 1.0);\nfloat drop = clamp(uFall * 1.5 - (1.0 - deep) * 0.5, 0.0, 1.0) * under;\ntransformed.y = mix(transformed.y, uGround, drop * drop);\n#include <project_vertex>`,
+          `${flight ? MODE_GLSL[FOOTER_MODE] : ''}float under = 1.0 - smoothstep(uEye - 0.9, uEye + 0.2, transformed.y);\nfloat deep = clamp((uEye - transformed.y) / 3.0, 0.0, 1.0);\nfloat drop = clamp(uFall * 1.5 - (1.0 - deep) * 0.5, 0.0, 1.0) * under;\ntransformed.y = mix(transformed.y, uGround, drop * drop);\n#include <project_vertex>`,
         )
         .replace(
           '#include <logdepthbuf_vertex>',
-          `gl_PointSize *= mix(1.0, smoothstep(${NEAR_GAP.toFixed(1)}, ${(NEAR_GAP + 1).toFixed(1)}, -mvPosition.z), uNearFade);\ngl_PointSize *= 1.0 - 0.65 * smoothstep(0.8, 1.0, drop);\nvec2 gsc = gl_Position.xy / gl_Position.w;\nfloat gband = (gsc.x * 0.5 + 0.5) + gsc.y * 0.15 - uGlint;\ngl_PointSize *= 1.0 + 1.1 * exp(-gband * gband / 0.0025) * uGlintAmt;\n#include <logdepthbuf_vertex>`,
+          `gl_PointSize *= mix(1.0, smoothstep(${NEAR_GAP.toFixed(1)}, ${(NEAR_GAP + 1).toFixed(1)}, -mvPosition.z), uNearFade);\ngl_PointSize *= 1.0 - 0.65 * smoothstep(0.8, 1.0, drop);\n${flight ? MODE_SIZE_GLSL[FOOTER_MODE] : ''}vec2 gsc = gl_Position.xy / gl_Position.w;\nfloat gband = (gsc.x * 0.5 + 0.5) + gsc.y * 0.15 - uGlint;\ngl_PointSize *= 1.0 + 1.1 * exp(-gband * gband / 0.0025) * uGlintAmt;\n#include <logdepthbuf_vertex>`,
         );
     },
-    [nearFade, below],
+    [nearFade, below, flight],
   );
   const trailIndexRef = useRef(0);
   const timeRef = useRef(0);
@@ -459,9 +514,11 @@ if (vBright > 0.5) {
 
     // ── the flight: the camera follows the page's progress, damped like the parallax
     let flying = false;
+    let slideZ = 0;
     if (flight) {
       const f = flightPose(pageProgress());
-      const city = cityCamera(cityBus.progress(), cityBus.horizon());
+      const alt = FOOTER_MODE === 'current' ? null : footerCamera(FOOTER_MODE, cityBus.progress(), cityBus.horizon());
+      const city = alt ?? cityCamera(cityBus.progress(), cityBus.horizon());
       const speed = Math.min(velocityRef.current, 1);
       const tx = f.x, ty = f.y + city.dy, tz = f.z + city.dz;
       const tf = city.fov + FLIGHT_FOV * speed;
@@ -485,6 +542,16 @@ if (vBright > 0.5) {
       pc.rotation.set(cam.pitch, cam.yaw, cam.roll, 'YXZ');
       below.eye.value = cam.y;
       below.fall.value = city.fall;
+      if (alt) {
+        below.camZ.value = cam.z;
+        below.axis.value.set(cam.x, cam.y);
+        below.swirl.value = alt.swirl;
+        below.spin.value = alt.spin;
+        below.fold.value = alt.fold;
+        // dive: looking down, the stars poured to the ground must lie round
+        // the camera, not only ahead of it, so the box slides forward
+        slideZ = alt.slide * (NEAR_GAP + FIELD_D / 2);
+      }
       if (Math.abs(pc.fov - cam.fov) > 0.001) {
         pc.fov = cam.fov;
         pc.updateProjectionMatrix();
@@ -648,7 +715,7 @@ if (vBright > 0.5) {
         // and its home together, so the spring never sees the jump
         const ox = FIELD_W * Math.round((cam.x - bx) / FIELD_W);
         const oy = FIELD_H * Math.round((cam.y - by) / FIELD_H);
-        const oz = FIELD_D * Math.floor((cam.z - NEAR_GAP - bz) / FIELD_D);
+        const oz = FIELD_D * Math.floor((cam.z - NEAR_GAP + slideZ - bz) / FIELD_D);
         const w = wrapRef.current;
         if (ox !== w[ix] || oy !== w[ix + 1] || oz !== w[ix + 2]) {
           posArray[ix] += ox - w[ix];
