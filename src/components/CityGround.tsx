@@ -19,7 +19,14 @@ const COUNT = 9000;
 const BLOCK = 0.9; // world units between streets
 const DEPTH = 90; // how far the plane runs ahead
 
+const REDUCED_MOTION = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MAX_MASKS = 32;
+// the footer's hovers on the ground (studio#24): NAVIGATE and MORE drive down
+// a winding road, CONNECT gathers the lights into clusters
+const DRIVE_SPEED = 7; // world units a second; the ground is wide, so faster than the sky
+const ROAD_K = '0.11'; // how often the road bends, per world unit
+const ROAD_SWAY = '1.8'; // how far it swings sideways, world units
+const HUB = 9; // cluster spacing, world units
 const MASK_PAD = 28; // css px over which a light fades out near text
 
 const vertex = /* glsl */ `
@@ -30,18 +37,41 @@ const vertex = /* glsl */ `
   uniform int uMasks;
   uniform float uSnap;
   uniform float uPx;
+  uniform float uDrive;    // the drive's hold, 0..1 (studio#24)
+  uniform float uDriveZ;   // how far the drive has gone, world units
+  uniform float uCluster;  // CONNECT's gathering, 0..1
+  uniform vec2 uOrigin;    // the city's centre (x, z), the camera's feet
   attribute vec4 aLook; // brightness, order of lighting, size, haze
   attribute vec3 aColor;
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec3 p = position;
+    float hazeNow = aLook.w;
+    // CONNECT: the lights gather into small clusters round a few hubs
+    if (uCluster > 0.0) {
+      vec2 hub = (floor((p.xz - uOrigin) / ${HUB.toFixed(1)}) + 0.5) * ${HUB.toFixed(1)} + uOrigin;
+      p.xz = mix(p.xz, hub + (p.xz - hub) * 0.22, uCluster);
+    }
+    // the drive: the city streams toward the camera along a road that bends,
+    // each light wrapping back to the far end once it passes under the feet
+    if (uDrive > 0.0) {
+      float d = uOrigin.y - p.z;                                  // distance ahead
+      float dz = mod(d - 1.5 - uDriveZ, ${DEPTH.toFixed(1)}) + 1.5;
+      p.z = uOrigin.y - dz;
+      // keep the light's place in the fan: the city widens with distance, so
+      // a near light sent far spreads with it (else they bunch on the horizon)
+      p.x = uOrigin.x + (p.x - uOrigin.x) * (dz * 1.25 + 3.0) / (d * 1.25 + 3.0);
+      p.x += sin(${ROAD_K} * (dz + uDriveZ)) * ${ROAD_SWAY} * uDrive * min(1.0, dz / 6.0);
+      hazeNow = 1.0 - 0.75 * min(1.0, dz / ${DEPTH.toFixed(1)});
+    }
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float px = aLook.z * uScale / max(-mv.z, 0.1);
     // below a pixel a light dims instead of shrinking away
     gl_PointSize = clamp(px, 1.3, 4.5);
     float on = smoothstep(aLook.y, aLook.y + 0.04, uOn);
-    vAlpha = min(1.0, 2.4 * aLook.x * aLook.w * min(1.0, 0.35 + px)) * on;
+    vAlpha = min(1.0, 2.4 * aLook.x * hazeNow * min(1.0, 0.35 + px)) * on;
     vColor = aColor;
     // MORE: the lights snap to the dither grid, 2 px squares on a 4 px pitch
     if (uSnap > 0.0) {
@@ -85,9 +115,10 @@ const rng = (seed: number) => () => {
 
 /** under the flight's end (home) or under the camera's own home (other pages) */
 export default function CityGround({ flight = true }: { flight?: boolean }) {
+  const origin = useMemo(() => cityOrigin(flight, { x: -FLIGHT.x, y: -FLIGHT.y, z: FLIGHT.home - FLIGHT.z }), [flight]);
   const geometry = useMemo(() => {
     const rand = rng(179);
-    const o = cityOrigin(flight, { x: -FLIGHT.x, y: -FLIGHT.y, z: FLIGHT.home - FLIGHT.z });
+    const o = origin;
     const cx = o.x, cz = o.z, gy = o.groundY;
     const river = (z: number) => cx + 2.2 + 3 * Math.sin(z * 0.07) + 1.2 * Math.sin(z * 0.19);
     const pos = new Float32Array(COUNT * 3);
@@ -129,7 +160,7 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
     g.setAttribute('aLook', new THREE.BufferAttribute(look, 4));
     g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
     return g;
-  }, [flight]);
+  }, [origin]);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const material = useMemo(
@@ -145,13 +176,17 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
           uMasks: { value: 0 },
           uSnap: { value: 0 },
           uPx: { value: 1 },
+          uDrive: { value: 0 },
+          uDriveZ: { value: 0 },
+          uCluster: { value: 0 },
+          uOrigin: { value: new THREE.Vector2(origin.x, origin.z) },
         },
         transparent: true,
         depthTest: false,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       }),
-    [],
+    [origin],
   );
   useEffect(() => () => material.dispose(), [material]);
 
@@ -165,6 +200,18 @@ export default function CityGround({ flight = true }: { flight?: boolean }) {
     u.uSnap.value = THREE.MathUtils.damp(u.uSnap.value, snapTo, 4, Math.min(delta, 0.05));
     if (Math.abs(u.uSnap.value - snapTo) < 0.002) u.uSnap.value = snapTo;
     else invalidate();
+    // the drive and the clusters ease in on hover and out after; off when
+    // the visitor asked for less motion
+    const h = cityBus.hover();
+    const dt = Math.min(delta, 0.05);
+    const driveTo = !REDUCED_MOTION && (h === 'drive' || h === 'more') ? 1 : 0;
+    u.uDrive.value = THREE.MathUtils.damp(u.uDrive.value, driveTo, 3, dt);
+    if (u.uDrive.value < 0.002 && !driveTo) u.uDrive.value = 0;
+    u.uDriveZ.value += DRIVE_SPEED * u.uDrive.value * dt;
+    const clusterTo = !REDUCED_MOTION && h === 'connect' ? 1 : 0;
+    u.uCluster.value = THREE.MathUtils.damp(u.uCluster.value, clusterTo, 4, dt);
+    if (Math.abs(u.uCluster.value - clusterTo) < 0.002) u.uCluster.value = clusterTo;
+    if (u.uDrive.value > 0 || u.uCluster.value !== clusterTo) invalidate();
     u.uPx.value = gl.getPixelRatio();
     // the lights come on as the CONTACT title's stars land; the scroll's own
     // progress makes sure they are all on by the end
