@@ -214,7 +214,11 @@ export default function WorkCase() {
             {cs.disclaimer && (
               <aside className="mt-6 max-w-[70ch]" aria-label="Disclaimer">
                 <div className="clinical-label mb-2 text-foreground/65">Disclaimer</div>
-                <p className="font-mono text-[15px] italic leading-relaxed text-foreground/75">{cs.disclaimer}</p>
+                {cs.disclaimer.map((line) => (
+                  <p key={line.slice(0, 32)} className="font-mono text-[15px] italic leading-relaxed text-foreground/75 not-first:mt-2">
+                    {line}
+                  </p>
+                ))}
               </aside>
             )}
 
