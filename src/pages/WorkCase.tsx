@@ -323,7 +323,7 @@ export default function WorkCase() {
                   ))}
                 </ul>
                 <figcaption className="mt-3 font-mono text-[13px] text-foreground/65">
-                  Translated from Russian, from{' '}
+                  Personal responses from visitors, translated from Russian, from{' '}
                   <a
                     href={cs.visitorQuotes.source.url}
                     target="_blank"
@@ -332,6 +332,7 @@ export default function WorkCase() {
                   >
                     {cs.visitorQuotes.source.label}
                   </a>
+                  . They describe how the piece felt and do not measure any&nbsp;effect.
                 </figcaption>
               </figure>
             )}
