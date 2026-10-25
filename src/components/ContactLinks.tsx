@@ -66,8 +66,9 @@ export default function ContactLinks() {
         onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }}
         onPointerLeave={() => setHover(false)}
       >
-        {/* both labels share one cell, so the button keeps the wider one's size */}
-        <span className="inline-grid">
+        {/* both labels share one cell, so the button keeps the wider one's size; the
+            negative margin takes back the tracking after the last letter */}
+        <span className="-mr-[0.15em] inline-grid justify-items-center">
           <span className={`col-start-1 row-start-1 ${copied ? 'invisible' : ''}`} aria-hidden={copied}>Copy email</span>
           <span className={`col-start-1 row-start-1 ${copied ? '' : 'invisible'}`} aria-hidden={!copied}>Email copied</span>
         </span>
