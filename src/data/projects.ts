@@ -70,6 +70,8 @@ export interface CaseStudy {
   kindLabel: string;
   /** narrative intro paragraphs; falls back to [blurb] when omitted */
   intro?: string[];
+  /** Shown under the intro, in italics, labelled as a disclaimer. */
+  disclaimer?: string;
   /** prominent action rendered right under the hero still */
   heroCta?: ProjectLink;
   /** big-number stat card */
@@ -407,8 +409,8 @@ export const PROJECTS: Project[] = [
       intro: [
         'A labyrinth of half-lit rooms where an artist’s cycle meets two artists’ memories of their grandparents. Eighteen works from the SOULS cycle by UVALISS hang in corridors that the browser builds anew for every visit. It opens from a link on a laptop or a phone, and in a gallery visitors steer it with their bare\u00A0hands.',
         'A collaboration with UVALISS (Alisa Feer, https://uvaliss.ru/).',
-        'CONSPACE ROOMS is an artwork. It is not therapy, art therapy or a\u00A0psychological or medical service, and it offers no\u00A0advice.\u00A016+.',
       ],
+      disclaimer: 'CONSPACE ROOMS is an artwork. It is not therapy, art therapy or a\u00A0psychological or medical service, and it offers no\u00A0advice.\u00A016+.',
       heroCta: { label: 'Walk the labyrinth', url: 'https://conspace-rooms.vercel.app/?lang=en' },
       stat: {
         value: '18',

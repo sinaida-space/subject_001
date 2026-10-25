@@ -211,6 +211,13 @@ export default function WorkCase() {
               </p>
             ))}
 
+            {cs.disclaimer && (
+              <aside className="mt-6 max-w-[70ch]" aria-label="Disclaimer">
+                <div className="clinical-label mb-2 text-foreground/65">Disclaimer</div>
+                <p className="font-mono text-[15px] italic leading-relaxed text-foreground/75">{cs.disclaimer}</p>
+              </aside>
+            )}
+
             {/* ── Original painting the piece translates ── */}
             {cs.painting && (
               <div className="mt-10">
