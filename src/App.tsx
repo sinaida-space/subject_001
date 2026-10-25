@@ -85,6 +85,7 @@ export interface HydratedPages {
   practice?: ComponentType;
   collaborate?: ComponentType;
   privacy?: ComponentType;
+  licensing?: ComponentType;
 }
 
 // Everything inside the router. Shared with the build-time renders
@@ -97,6 +98,7 @@ export const AppRoutes = ({ pages = {} }: { pages?: HydratedPages }) => {
   const PracticePage = pages.practice ?? Practice;
   const CollaboratePage = pages.collaborate ?? Collaborate;
   const PrivacyPage = pages.privacy ?? PrivacyPolicy;
+  const LicensingPage = pages.licensing ?? Licensing;
   return (
   <>
     <a
@@ -116,7 +118,7 @@ export const AppRoutes = ({ pages = {} }: { pages?: HydratedPages }) => {
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="/licensing" element={<Licensing />} />
+        <Route path="/licensing" element={<LicensingPage />} />
         <Route path="/license" element={<Navigate to="/licensing" replace />} />
         <Route path="/collaborate" element={<CollaboratePage />} />
         <Route path="/statement" element={<StatementPage />} />

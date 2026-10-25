@@ -16,6 +16,7 @@ import Machines from '@/pages/Machines';
 import Practice from '@/pages/Practice';
 import Collaborate from '@/pages/Collaborate';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
+import Licensing from '@/pages/Licensing';
 import { PRACTICES } from '@/data/practices';
 import { PROJECTS } from '@/data/projects';
 
@@ -104,6 +105,18 @@ export function renderPrivacy(): string {
     <RenderModeProvider initialMode="full">
       <StaticRouter location="/privacy/">
         <AppRoutes pages={{ privacy: PrivacyPolicy }} />
+      </StaticRouter>
+    </RenderModeProvider>,
+  );
+}
+
+// Licensing: the terms are text, so they are in the file for readers and
+// crawlers without JavaScript. Replaced by the app on load, like privacy.
+export function renderLicensing(): string {
+  return renderToStaticMarkup(
+    <RenderModeProvider initialMode="full">
+      <StaticRouter location="/licensing/">
+        <AppRoutes pages={{ licensing: Licensing }} />
       </StaticRouter>
     </RenderModeProvider>,
   );
