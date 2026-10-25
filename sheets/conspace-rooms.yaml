@@ -13,7 +13,7 @@ doc:
 
 hero:
   lines: [CONSPACE, ROOMS]
-  role: A labyrinth of 18 works
+  role: Interactive experience
   size: 66
   role_size: 26
 
@@ -62,20 +62,19 @@ sections:
 
 cards:
   - image: ./images/conspace-qr.png
-    aspect: 2
     dithered: true
     title: conspace rooms
   - image: ./images/conspace-fear.png
     dithered: true
     title: Fear
-    body: "A hospital with no way out."
+    body: Hospital corridors.
   - image: ./images/conspace-memory.png
     dithered: true
     title: Memory
-    body: Childhood, in grandma’s flat.
+    body: Grandma’s flat.
   - image: ./images/conspace-acceptance.png
     dithered: true
     title: Acceptance
-    body: Pale rooms dissolving into light.
+    body: Rooms of light.
 
 footer: Sinaida Krivchenko | CONSPACE ROOMS | project sheet | sinaida.eu
