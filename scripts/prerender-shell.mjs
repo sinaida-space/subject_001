@@ -37,7 +37,7 @@ import { pathToFileURL } from 'node:url';
 const DIST = 'dist';
 const SHELL_DIR = 'dist-shell';
 
-const { renderShell, renderCase, caseIds, renderPractice, practiceIds, renderCollaborate, renderStatement, renderMachines, renderPrivacy, resolveRenderMode } = await import(
+const { renderShell, renderCase, caseIds, renderPractice, practiceIds, renderCollaborate, renderStatement, renderMachines, renderPrivacy, renderLicensing, resolveRenderMode } = await import(
   pathToFileURL(join(SHELL_DIR, 'entry-shell.js')).href
 );
 
@@ -125,6 +125,11 @@ for (const file of htmlFiles(DIST).filter((f) => !f.endsWith('404.html'))) {
   // 7. Privacy: the written-out contact address, for readers without JavaScript.
   if (file === join(DIST, 'privacy', 'index.html')) {
     html = mustReplace(html, '<div id="root"></div>', `<div id="root">${renderPrivacy()}</div>`, 'empty #root', file);
+  }
+
+  // 8. Licensing: the terms as text, for readers without JavaScript.
+  if (file === join(DIST, 'licensing', 'index.html')) {
+    html = mustReplace(html, '<div id="root"></div>', `<div id="root">${renderLicensing()}</div>`, 'empty #root', file);
   }
 
   writeFileSync(file, html);
