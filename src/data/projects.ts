@@ -425,7 +425,7 @@ export const PROJECTS: Project[] = [
           heading: 'Where it began',
           paragraphs: [
             'SOULS is a cycle Alisa created for her Master of Visual Arts at the Institute of Visual Arts. Her graduation needed a film, and the two artists spent weeks talking through its visual language. Sinaida made digital material for the set: audio-reactive generations in TouchDesigner and a series of AI\u00A0images.',
-            'A few weeks later Sinaida asked a simple question: what if the works hung inside a labyrinth? The two artists sat down together to work out how it could be done. The first version was a set of gloomy rooms with paintings in them, and not much\u00A0more.',
+            'A few weeks later Sinaida asked a simple question: what if the works hung inside a labyrinth? The two artists sat down together to work out how it could be done. The first version was a\u00A0set of\u00A0gloomy rooms with works in\u00A0them, and not much\u00A0more.',
           ],
         },
         {
@@ -445,7 +445,7 @@ export const PROJECTS: Project[] = [
           heading: 'The questions',
           paragraphs: [
             'Sinaida loves deep conversations and strange questions, and many of her projects carry them. Here they rise from candle smoke and wait on the final card. They ask how we look at our own fears, how we see our past, and what we allow ourselves to hope\u00A0for.',
-            'So CONSPACE ROOMS has two lives. For Alisa it is a visual exploration of her cycle. For everyone else it is a slow walk past eighteen paintings, with open questions on the walls and time to think about\u00A0them.',
+            'So CONSPACE ROOMS has two lives. For Alisa it is a visual exploration of her cycle. For everyone else it is a slow walk past eighteen works, with open questions on the walls and time to think about\u00A0them.',
           ],
         },
       ],

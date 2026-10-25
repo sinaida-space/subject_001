@@ -13,7 +13,7 @@ doc:
 
 hero:
   lines: [CONSPACE, ROOMS]
-  role: A labyrinth of 18 paintings
+  role: A labyrinth of 18 works
   size: 66
   role_size: 26
 
@@ -24,7 +24,7 @@ sections:
       A walk through a [labyrinth] of half-lit rooms where eighteen works from the [SOULS] cycle by UVALISS hang.
       It is built anew for every visit. Its three zones follow the visual arc of the cycle: [fear], memory and acceptance.
       In a gallery, one visitor steers the [projection] with bare hands while others watch.
-      The paintings hang next door. An artwork. Not therapy or a psychological or medical service. 16+.
+      The works hang next door. An artwork. Not therapy or a psychological or medical service. 16+.
 
   - track: left
     heading: Project features
@@ -61,20 +61,21 @@ sections:
       - {label: "Write", value: "sinaida.eu/#contact", url: "https://sinaida.eu/#contact"}
 
 cards:
+  - image: ./images/conspace-qr.png
+    aspect: 2
+    dithered: true
+    title: conspace rooms
   - image: ./images/conspace-fear.png
     dithered: true
     title: Fear
     body: "A hospital with no way out."
-    meta: Zone 1 of 3
   - image: ./images/conspace-memory.png
     dithered: true
     title: Memory
     body: Childhood, in grandma’s flat.
-    meta: Zone 2 of 3
   - image: ./images/conspace-acceptance.png
     dithered: true
     title: Acceptance
     body: Pale rooms dissolving into light.
-    meta: Zone 3 of 3
 
 footer: Sinaida Krivchenko | CONSPACE ROOMS | project sheet | sinaida.eu
