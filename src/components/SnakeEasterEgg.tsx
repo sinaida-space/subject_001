@@ -254,7 +254,29 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
   // the duration (see :root[data-snake-open] .crt-overlay in index.css).
   useEffect(() => {
     document.documentElement.setAttribute('data-snake-open', '');
-    return () => document.documentElement.removeAttribute('data-snake-open');
+    const prev = document.activeElement as HTMLElement | null;
+    const dialog = document.querySelector<HTMLElement>('.snake-window');
+    dialog?.querySelector<HTMLElement>('button')?.focus();
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || !dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('button, [href], [tabindex]:not([tabindex="-1"])'));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onTab);
+    return () => {
+      document.documentElement.removeAttribute('data-snake-open');
+      window.removeEventListener('keydown', onTab);
+      prev?.focus?.();
+    };
   }, []);
 
   // Portalled to <body>: rendered in place, the footer's stacking context
@@ -264,14 +286,20 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
       className="snake-backdrop fixed inset-0 z-9999 flex items-center justify-center px-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="snake-window" style={{
-        border: '1px solid #CC1414',
-        boxShadow: '0 0 40px rgba(204,20,20,0.3)',
-        background: 'hsl(var(--background))',
-        width: SIZE + 2 * PAD,
-        maxWidth: '100%',
-        boxSizing: 'border-box',
-      }}>
+      <div
+        className="snake-window"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Snake game"
+        style={{
+          border: '1px solid hsl(var(--sinaida-red))',
+          boxShadow: '0 0 40px hsl(var(--sinaida-red) / 0.3)',
+          background: 'hsl(var(--background))',
+          width: SIZE + 2 * PAD,
+          maxWidth: '100%',
+          boxSizing: 'border-box',
+        }}
+      >
         {/* Header: title and close on one line */}
         <div style={{
           borderBottom: '1px solid hsl(var(--graphite))',

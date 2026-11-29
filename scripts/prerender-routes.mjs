@@ -134,10 +134,11 @@ function renderRouteHtml(baseHtml, route) {
       'meta refresh',
     );
   }
-html = replaceRequired(
+  const og = route.kind === 'work' ? heroOgImage(route) : null;
+  html = replaceRequired(
     html,
     /<script type="application\/ld\+json" id="ld-graph">[\s\S]*?<\/script>/,
-    `<script type="application/ld+json" id="ld-graph">\n${JSON.stringify(buildGraph(route), null, 2)}\n    </script>`,
+    `<script type="application/ld+json" id="ld-graph">\n${JSON.stringify(buildGraph(route, { imageUrl: og?.url }), null, 2)}\n    </script>`,
     'ld+json graph',
   );
 
@@ -151,7 +152,6 @@ html = replaceRequired(
     );
   }
 
-  const og = route.kind === 'work' ? heroOgImage(route) : null;
   if (og) {
     const alt = escapeHtml(og.alt);
     const ogTags = [

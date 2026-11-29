@@ -2,17 +2,21 @@ import { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import HeartbeatPlaceholder from '@/components/HeartbeatPlaceholder';
 import { useRenderMode } from '@/hooks/useRenderMode';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import StarTitle, { LiteTitle } from '@/components/StarTitle';
 
 
 // ── Stagger fade-in helper (lite mode; in full mode QuoteGate pours About) ──
-const REDUCED = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 function Reveal({ delay = 0, children }: { delay?: number; children: React.ReactNode }) {
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(REDUCED);
+  const [visible, setVisible] = useState(reduced);
 
   useEffect(() => {
+    if (reduced) {
+      setVisible(true);
+      return;
+    }
     const el = ref.current;
     if (!el) return;
     const obs = new IntersectionObserver(
@@ -21,7 +25,7 @@ function Reveal({ delay = 0, children }: { delay?: number; children: React.React
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, []);
+  }, [reduced]);
 
   return (
     <div
@@ -197,7 +201,7 @@ export default function AboutSection() {
       <div className="site-frame">
         <Eyebrow full={full} />
         {/* desktop: once whole, About holds still for a stretch of scroll while
-            the sky moves on, so it can be read (2026-10-24). The hold starts
+            the sky moves on, so it can be read. The hold starts
             where QuoteGate finishes pouring it (--about-hold-top) */}
         <div className="md:relative">
         <div data-about-grid className="mt-10 md:mt-16 grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-x-6 md:gap-y-16 md:sticky md:top-(--about-hold-top,6rem)">
@@ -216,7 +220,7 @@ export default function AboutSection() {
               <BioRows />
               {/* one quiet step deeper for whoever About convinced */}
               <div className="md:grid md:grid-cols-[minmax(8rem,1fr)_3fr] md:gap-6">
-                <Link to="/statement" className="clinical-label inline-block mt-12 md:mt-16 md:col-start-2 justify-self-start text-foreground/65 hover:text-primary-legible transition-colors duration-300 cursor-none">
+                <Link to="/statement/" className="clinical-label inline-block mt-12 md:mt-16 md:col-start-2 justify-self-start text-foreground/65 hover:text-primary-legible transition-colors duration-300 cursor-none">
                   Read the statement →
                 </Link>
               </div>

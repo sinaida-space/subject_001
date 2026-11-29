@@ -1029,8 +1029,8 @@
   /* Keyboard focus: one red ring everywhere, so a tabbing visitor never loses
      their place on Void. Components that draw their own ring keep it. */
   :focus-visible {
-    outline: 1px solid hsl(var(--sinaida-red));
-    outline-offset: 3px;
+    outline: 2px solid hsl(var(--primary-legible));
+    outline-offset: 2px;
   }
 }
 
@@ -1804,11 +1804,12 @@
   pointer-events: none;
   background: #fffaf2;
   clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
-  transform: scale(0);
+  transform: scale(0.6);
+  opacity: 0;
   animation: room-spark 6s ease-in-out infinite;
 }
 @keyframes room-spark {
-  0%, 84%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+  0%, 84%, 100% { transform: scale(0.6) rotate(0deg); opacity: 0; }
   90% { transform: scale(1) rotate(45deg); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1832,4 +1833,8 @@
 html.lenis {
   scroll-behavior: auto !important;
 }
+
+/*! Je suis le spectre d'une rose que tu portais hier au bal.
+    Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. */
+
 

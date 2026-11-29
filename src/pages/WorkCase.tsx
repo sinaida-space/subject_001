@@ -425,9 +425,9 @@ export default function WorkCase() {
               </DitherHeading>
               <p className="mt-6 max-w-[60ch] font-mono text-[19px] leading-relaxed text-foreground/85">
                 {withProjectNames(cs.order.body)}{' '}
-                <a href="https://sinaida.eu/collaborate/" className="text-primary-legible underline decoration-primary-legible/40 underline-offset-2 transition-opacity hover:opacity-70">
+                <Link to="/collaborate/" className="text-primary-legible underline decoration-primary-legible/40 underline-offset-2 transition-opacity hover:opacity-70">
                   Get in touch
-                </a>{' '}
+                </Link>{' '}
                 {cs.order.suffix}
               </p>
             </div>
@@ -437,10 +437,10 @@ export default function WorkCase() {
             {/* ── Case loop ── */}
             {cases.length > 1 && (
               <nav aria-label="More case studies" className="mt-14 flex flex-wrap justify-between gap-6" style={{ borderTop: '1px solid hsl(var(--graphite))', paddingTop: '24px' }}>
-                <Link to={`/work/${prev.id}`} className="clinical-label text-primary-legible transition-colors hover:text-accent">
+                <Link to={`/work/${prev.id}/`} className="clinical-label text-primary-legible transition-colors hover:text-accent">
                   ← {prev.title}
                 </Link>
-                <Link to={`/work/${next.id}`} className="clinical-label text-primary-legible transition-colors hover:text-accent">
+                <Link to={`/work/${next.id}/`} className="clinical-label text-primary-legible transition-colors hover:text-accent">
                   {next.title} →
                 </Link>
               </nav>

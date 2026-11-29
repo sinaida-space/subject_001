@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Logo from './Logo';
 import SnakeEasterEgg from './SnakeEasterEgg';
 import { landOn } from '@/lib/navLand';
 import { useRenderMode } from '@/hooks/useRenderMode';
 
-const NAV_ITEMS = [
+const NAV_ITEMS: { label: string; href: string; route?: boolean }[] = [
   { label: 'About', href: '#about' },
   { label: 'Works', href: '#work' },
   { label: 'Services', href: '#services' },
+  { label: 'Work with me', href: '/collaborate/', route: true },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -52,7 +53,15 @@ export default function Header() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    if (!menuOpen) return () => { document.body.style.overflow = ''; };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
   }, [menuOpen]);
 
   const scrollTop = (e: React.MouseEvent) => {
@@ -111,16 +120,25 @@ export default function Header() {
 
           <Logo onEcgClick={() => setSnakeOpen(true)} onNameClick={scrollTop} />
 
-          {/* Contact is filtered out here because the bordered CONTACT button to
-              the right already owns that destination — two controls with the same
-              label made visitors stop to work out whether they differed
-              (audit 2026-08-02, F-005). The mobile menu below already did this. */}
-          <nav className="hidden lg:flex items-center gap-8">
-            {NAV_ITEMS.filter((item) => item.label !== 'Contact').map((item) => (
-              <a key={item.label} href={navHref(item.href)} onClick={(e) => handleNavClick(e, item.href)} className="clinical-label hover:text-primary-legible transition-colors duration-300 cursor-none">
-                {item.label}
-              </a>
-            ))}
+          {/* Contact is owned by the bordered CONTACT button to the right. */}
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-8">
+            {NAV_ITEMS.filter((item) => item.label !== 'Contact').map((item) => {
+              const active = item.route && pathname.replace(/\/$/, '') === item.href.replace(/\/$/, '');
+              return item.route ? (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`clinical-label hover:text-primary-legible transition-colors duration-300 cursor-none ${active ? 'text-primary-legible' : ''}`}
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <a key={item.label} href={navHref(item.href)} onClick={(e) => handleNavClick(e, item.href)} className="clinical-label hover:text-primary-legible transition-colors duration-300 cursor-none">
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="hidden lg:flex items-center gap-5">
@@ -137,7 +155,7 @@ export default function Header() {
             <a
               href={navHref('#contact')}
               onClick={(e) => handleNavClick(e, '#contact')}
-              className="font-mono text-[12px] uppercase tracking-[0.15em] px-4 flex items-center h-9 transition-all duration-300 cursor-none"
+              className="font-mono text-[12px] uppercase tracking-[0.15em] px-4 flex items-center h-9 transition-[color,background-color,border-color] duration-300 cursor-none"
               style={{ border: '1px solid hsl(var(--sinaida-red))', color: 'hsl(var(--primary-legible))', background: 'hsl(var(--sinaida-red) / 0.06)' }}
               onMouseEnter={contactEnter}
               onMouseLeave={contactLeave}
@@ -158,14 +176,17 @@ export default function Header() {
               <ModeIcon mode={mode} />
             </button>
             <button
+              type="button"
               className="flex flex-col justify-center items-center w-8 h-8 sm:w-9 sm:h-9 gap-[5px]"
               onClick={() => setMenuOpen(!menuOpen)}
               style={{ background: 'none', border: '1px solid hsl(var(--sinaida-red))', cursor: 'pointer', padding: 0, zIndex: 60 }}
               aria-label="Menu"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-drawer"
             >
-              <span style={{ display: 'block', width: 16, height: 1.5, background: 'hsl(var(--sinaida-red))', transition: mode === 'lite' ? 'none' : 'all 0.3s', transform: mode === 'lite' ? 'none' : (menuOpen ? 'translateY(6.5px) rotate(45deg)' : 'none') }} />
-              <span style={{ display: 'block', width: 16, height: 1.5, background: 'hsl(var(--sinaida-red))', transition: mode === 'lite' ? 'none' : 'all 0.3s', opacity: mode === 'lite' ? 1 : (menuOpen ? 0 : 1) }} />
-              <span style={{ display: 'block', width: 16, height: 1.5, background: 'hsl(var(--sinaida-red))', transition: mode === 'lite' ? 'none' : 'all 0.3s', transform: mode === 'lite' ? 'none' : (menuOpen ? 'translateY(-6.5px) rotate(-45deg)' : 'none') }} />
+              <span style={{ display: 'block', width: 16, height: 1.5, background: 'hsl(var(--sinaida-red))', transition: mode === 'lite' ? 'none' : 'transform 0.3s, opacity 0.3s', transform: mode === 'lite' ? 'none' : (menuOpen ? 'translateY(6.5px) rotate(45deg)' : 'none') }} />
+              <span style={{ display: 'block', width: 16, height: 1.5, background: 'hsl(var(--sinaida-red))', transition: mode === 'lite' ? 'none' : 'transform 0.3s, opacity 0.3s', opacity: mode === 'lite' ? 1 : (menuOpen ? 0 : 1) }} />
+              <span style={{ display: 'block', width: 16, height: 1.5, background: 'hsl(var(--sinaida-red))', transition: mode === 'lite' ? 'none' : 'transform 0.3s, opacity 0.3s', transform: mode === 'lite' ? 'none' : (menuOpen ? 'translateY(-6.5px) rotate(-45deg)' : 'none') }} />
             </button>
           </div>
 
@@ -173,39 +194,56 @@ export default function Header() {
       </header>
 
       <div
+        id="mobile-nav-drawer"
+        aria-hidden={!menuOpen}
         className="lg:hidden fixed inset-0 z-40 flex flex-col justify-center items-start"
         style={{
           background: mode === 'lite' ? 'hsl(var(--background))' : 'hsl(var(--background) / 0.97)',
           backdropFilter: mode === 'lite' ? 'none' : 'blur(12px)',
           opacity: menuOpen ? 1 : 0,
+          visibility: menuOpen ? 'visible' : 'hidden',
           pointerEvents: menuOpen ? 'all' : 'none',
-          transition: mode === 'lite' ? 'none' : 'opacity 0.3s ease',
+          transition: mode === 'lite' ? 'none' : 'opacity 0.3s ease, visibility 0.3s ease',
           paddingLeft: 40,
         }}
       >
-        {NAV_ITEMS.filter((item) => item.label !== 'Contact').map((item, i) => (
-          <a
-            key={item.label}
-            href={navHref(item.href)}
-            onClick={(e) => handleNavClick(e, item.href)}
-            style={{
-              display: 'block',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 35,
-              fontWeight: 300,
-              textTransform: 'uppercase',
-              color: 'hsl(var(--foreground))',
-              letterSpacing: '0.1em',
-              marginBottom: 20,
-              textDecoration: 'none',
-              opacity: menuOpen ? 1 : 0,
-              transform: mode === 'lite' ? 'none' : (menuOpen ? 'translateX(0)' : 'translateX(-16px)'),
-              transition: mode === 'lite' ? 'none' : `opacity 0.35s ease ${i * 70}ms, transform 0.35s ease ${i * 70}ms`,
-            }}
-          >
-            {item.label}
-          </a>
-        ))}
+        {NAV_ITEMS.filter((item) => item.label !== 'Contact').map((item, i) => {
+          const active = item.route && pathname.replace(/\/$/, '') === item.href.replace(/\/$/, '');
+          const style: React.CSSProperties = {
+            display: 'block',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 35,
+            fontWeight: 300,
+            textTransform: 'uppercase',
+            color: active ? 'hsl(var(--primary-legible))' : 'hsl(var(--foreground))',
+            letterSpacing: '0.1em',
+            marginBottom: 20,
+            textDecoration: 'none',
+            opacity: menuOpen ? 1 : 0,
+            transform: mode === 'lite' ? 'none' : (menuOpen ? 'translateX(0)' : 'translateX(-16px)'),
+            transition: mode === 'lite' ? 'none' : `opacity 0.35s ease ${i * 70}ms, transform 0.35s ease ${i * 70}ms`,
+          };
+          return item.route ? (
+            <Link
+              key={item.label}
+              to={item.href}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
+              style={style}
+            >
+              {item.label}
+            </Link>
+          ) : (
+            <a
+              key={item.label}
+              href={navHref(item.href)}
+              onClick={(e) => handleNavClick(e, item.href)}
+              style={style}
+            >
+              {item.label}
+            </a>
+          );
+        })}
 
         <a
           href={navHref('#contact')}
