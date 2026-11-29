@@ -6,12 +6,11 @@
     "Zinaida Krivchenko"
   ],
   "tagline": "New media artist. Interactive projections & stage visuals. Prague-based, available internationally.",
-  "bio": "Sinaida Krivchenko is a Prague-based new media artist who creates visual worlds for stage and screen. She makes real-time audio-reactive and motion-reactive systems built with tools like TouchDesigner, interactive projections and generative art for live performance. Trained as a biomedical engineer (MSc, Bauman Moscow State Technical University, with research in biometrics and cancer screening), then General Electric’s IT Leadership Program, then six years of independent project work in Amsterdam’s cultural scene. In Amsterdam (2019–2025) she worked on independent projects, including an independent ballet foundation, and hosted a ballet studio’s seasonal showcases at Schouwburg Amstelveen. Her body learned music and movement long before her mind learned code: ballroom as a child, ballet in the audience for her whole life, the barre itself she discovered as an adult at Joffrey Ballet classes. Music has been holding her body together for as long as she can remember. She comes up with the idea, the concept and the way to make it into a system. The making uses whatever the piece needs, from drawing by hand to AI-native production. She cares about integrity and a smooth experience, so every work adjusts to its environment, and each project ships with a rider, a contingency plan and her support. Around that work she has built her own instruments for agents, from a typography checker to a multi-agent orchestrator that decides, task by task, whether agents work in a chain, side by side or around a shared knowledge graph. She keeps up with the research papers the labs publish. Even her website has a door for machines: an MCP server that lets AI assistants read her work first hand.",
+  "bio": "Sinaida Krivchenko is a Prague-based new media artist who creates visual worlds for stage and screen. She makes real-time audio-reactive and motion-reactive systems built with tools like TouchDesigner, interactive projections and generative art for live performance. Trained as a biomedical engineer (MSc, Bauman Moscow State Technical University, with research in biometrics and cancer screening), then General Electric’s IT Leadership Program, then six years of independent project work in Amsterdam’s cultural scene. In Amsterdam (2019–2025) she worked on independent projects, including an independent ballet foundation, and hosted a ballet studio’s seasonal showcases at Schouwburg Amstelveen. Her body learned music and movement long before her mind learned code: ballroom as a child, ballet in the audience for her whole life, the barre itself she discovered as an adult at Joffrey Ballet classes. Music has been holding her body together for as long as she can remember. She comes up with the idea, the concept and the way to make it into a system. The making uses whatever the piece needs, from drawing by hand to AI-native production. She cares about integrity and a smooth experience, so every work adjusts to its environment, and each project ships with a rider, a contingency plan and her support. Around that work she has built her own instruments for agents, from a typography checker to a multi-agent orchestrator that decides, task by task, whether agents work in a chain, side by side or around a shared knowledge graph. She keeps up with the research papers the labs publish. Even her website has a door for machines: an MCP server that lets AI assistants read her work first\u00a0hand.",
   "services": [
-    "Audio-reactive concert visuals for a whole set, from the first concept to show day, with a fallback for every file",
-    "Interactive web — sites and components that move, react and watch: real-time WebGL and shaders, on-device camera and gesture control, generative sound",
-    "Theater and dance — audio- and motion-reactive visuals developed with the creative team",
-    "Installations and generative visual identities for venues, brands and institutions, adapted to the space they run in"
+    "For musicians, dance & theater: audio-reactive stage visuals for a whole set, developed with the band or creative team from the first concept to show day, with a fallback for every file",
+    "For interactive web: sites and components that respond to the visitor with real-time WebGL and shaders, on-device camera and gesture control, and generative sound",
+    "For venues, brands & institutions: immersive installations and generative visual identities, adapted to the space they run in"
   ],
   "skills": [
     "Concept and experience design",
@@ -30,18 +29,18 @@
   "projects": [
     {
       "id": "redkie-ptitsy",
-      "title": "Redkie Ptitsy — Live Concert Visuals",
+      "title": "Redkie Ptitsy: Live Concert Visuals",
       "kind": "stage",
       "tagline": "Live at Sklad No. 3, Moscow · a full set, with a fallback for every file",
-      "url": "https://sinaida.eu/work/redkie-ptitsy",
+      "url": "https://sinaida.eu/work/redkie-ptitsy/",
       "video": "bDDAXRlz5FQ"
     },
     {
       "id": "conspace-rooms",
       "title": "CONSPACE ROOMS",
       "kind": "installation",
-      "tagline": "Walk-through labyrinth of artworks, in the browser or as a gesture-controlled projection, with UVALISS",
-      "url": "https://sinaida.eu/work/conspace-rooms",
+      "tagline": "Walk-through labyrinth of artworks, in the browser or prototyped as a gesture-controlled projection, with UVALISS",
+      "url": "https://sinaida.eu/work/conspace-rooms/",
       "video": "oSWzQ4ds8BI",
       "live": "https://conspace-rooms.vercel.app/?lang=en"
     },
@@ -50,16 +49,25 @@
       "title": "Aether Currents",
       "kind": "interactive web",
       "tagline": "Browser instrument played with bare hands · music advisor: Kamil Yegelev (TeleFM)",
-      "url": "https://sinaida.eu/work/aether-currents",
+      "url": "https://sinaida.eu/work/aether-currents/",
       "video": "fxrrSxvKp9Q",
       "live": "https://aether-currents.sinaida.eu/"
+    },
+    {
+      "id": "the-eyes-chico",
+      "title": "The Eyes Chico",
+      "kind": "installation",
+      "tagline": "Acrylic painting turned playable web experience & projection installation · with Alisa Feer",
+      "url": "https://sinaida.eu/work/the-eyes-chico/",
+      "video": "dvNl1G2fVLM",
+      "live": "https://the-eyes-chico.sinaida.eu/"
     },
     {
       "id": "ethereal-path",
       "title": "Ethereal Path",
       "kind": "interactive web",
-      "tagline": "Off-axis descent steered by head & hand movement — the body is the controller",
-      "url": "https://sinaida-space.github.io/ethereal-path/",
+      "tagline": "Off-axis descent steered by head & hand movement: the body is the controller",
+      "url": "https://sinaida.eu/work/ethereal-path/",
       "video": "15wl2Sko5GA",
       "live": "https://sinaida-space.github.io/ethereal-path/"
     },
@@ -67,8 +75,8 @@
       "id": "stereolove",
       "title": "Stereolove",
       "kind": "interactive web",
-      "tagline": "Head-coupled op-art — the screen becomes an unstable optical volume",
-      "url": "https://sinaida-space.github.io/stereolove/",
+      "tagline": "Head-coupled op-art: the screen becomes an unstable optical volume",
+      "url": "https://sinaida.eu/work/stereolove/",
       "video": "jQy4Kk70hxM",
       "live": "https://sinaida-space.github.io/stereolove/"
     },
@@ -77,17 +85,18 @@
       "title": "Infinite Voidsong",
       "kind": "web tool",
       "tagline": "Endless generated soundscapes for focused work, with rest built into the session",
-      "url": "https://infinite-voidsong.vercel.app/",
+      "url": "https://sinaida.eu/work/infinite-voidsong/",
       "live": "https://infinite-voidsong.vercel.app/",
       "still": "https://sinaida.eu/agent-views/stills/infinite-voidsong.webp"
     },
     {
       "id": "storm-glass",
-      "title": "Storm Glass — TouchDesigner Tutorial",
+      "title": "Storm Glass: TouchDesigner Tutorial",
       "kind": "tutorial",
       "tagline": "A thunderstorm behind rainy glass, built in TouchDesigner: the bass fires the lightning",
-      "url": "https://youtu.be/hwFttiCKbrU",
-      "video": "hwFttiCKbrU"
+      "url": "https://sinaida.eu/work/storm-glass/",
+      "video": "hwFttiCKbrU",
+      "live": "https://youtu.be/hwFttiCKbrU"
     }
   ],
   "practices": [
@@ -95,42 +104,42 @@
       "id": "live-visuals",
       "label": "Live & audio-reactive visuals",
       "description": "Sound shapes the visuals in real time.",
-      "url": "https://sinaida.eu/practice/live-visuals"
+      "url": "https://sinaida.eu/practice/live-visuals/"
     },
     {
       "id": "gesture",
       "label": "Gesture-controlled experiences",
       "description": "The body is the controller: hands, head and movement steer the piece.",
-      "url": "https://sinaida.eu/practice/gesture"
+      "url": "https://sinaida.eu/practice/gesture/"
     },
     {
       "id": "interactive-web",
       "label": "Interactive web experiences",
       "description": "Browser works with a live link, from concept to launch, built through agentic coding.",
-      "url": "https://sinaida.eu/practice/interactive-web"
+      "url": "https://sinaida.eu/practice/interactive-web/"
     },
     {
       "id": "projection",
       "label": "Projection & installation design",
       "description": "Projection designs for stages and rooms, from a live concert to installation proposals.",
-      "url": "https://sinaida.eu/practice/projection"
+      "url": "https://sinaida.eu/practice/projection/"
     },
     {
       "id": "generative-sound",
       "label": "Generative sound",
       "description": "Sound written as rules, so each session plays out its own way.",
-      "url": "https://sinaida.eu/practice/generative-sound"
+      "url": "https://sinaida.eu/practice/generative-sound/"
     },
     {
       "id": "collaborations",
       "label": "Artist collaborations",
       "description": "Artists bring their work, I build a living world around it.",
-      "url": "https://sinaida.eu/practice/collaborations"
+      "url": "https://sinaida.eu/practice/collaborations/"
     }
   ],
   "contact": {
     "website": "https://sinaida.eu/",
-    "collaborate": "https://sinaida.eu/collaborate",
+    "collaborate": "https://sinaida.eu/collaborate/",
     "cv": "https://sinaida.eu/files/sinaida-krivchenko-cv.pdf",
     "instagram": "https://www.instagram.com/sin.ai.da/",
     "youtube": "https://www.youtube.com/@theSwansAreNotWhatTheySeem",

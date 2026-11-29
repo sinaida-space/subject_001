@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://sinaida.eu; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://sinaida.eu data:; font-src 'self' https://sinaida.eu; connect-src 'self' https://sinaida.eu; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'">
 <title>Works · Sinaida Krivchenko</title>
 <style>
   /* MCP App view for the show_works tool (served by workers/agent-gateway).
@@ -41,6 +43,10 @@
     color: var(--chalk); background: rgba(5,5,5,.88); border: 1px solid var(--gunmetal);
   }
   .media button:hover .play { border-color: var(--red); }
+  .media .yt-note {
+    position: absolute; right: 8px; bottom: 8px; max-width: 65%; margin: 0; font-size: 10px; line-height: 1.25;
+    color: var(--haze); text-align: right; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,.9);
+  }
   .media .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--slate); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
   .kind { font-size: .72rem; color: var(--slate); text-transform: uppercase; letter-spacing: .1em; }
   .title { margin: .35rem 0 .5rem; font-weight: 400; font-size: 1.1rem; color: var(--chalk); }
@@ -99,7 +105,7 @@
 
   function link(label, url) {
     if (!url) return null;
-    const a = el('a', { href: url, textContent: label, target: '_blank', rel: 'noopener' });
+    const a = el('a', { href: url, textContent: label, target: '_blank', rel: 'noopener noreferrer' });
     a.addEventListener('click', (event) => open(url, event));
     return a;
   }
@@ -116,7 +122,8 @@
       return box;
     }
     const poster = el('img', { src: `${ORIGIN}/video-posters/${work.video}.jpg`, alt: '', loading: 'lazy', decoding: 'async' });
-    const button = el('button', { type: 'button', ariaLabel: `Play video: ${work.title}` }, [poster, el('span', { className: 'play', textContent: '▶ play' })]);
+    const note = el('span', { className: 'yt-note', textContent: 'Plays via YouTube (Google), which may set cookies.' });
+    const button = el('button', { type: 'button', ariaLabel: `Play video: ${work.title}` }, [poster, el('span', { className: 'play', textContent: '▶ play' }), note]);
     button.addEventListener('click', () => {
       box.replaceChildren(el('iframe', {
         src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(work.video)}?autoplay=1&rel=0`,

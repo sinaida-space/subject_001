@@ -64,14 +64,26 @@ function mustReplace(html, from, to, label, file) {
   return html.replace(from, () => to);
 }
 
-// 404.html starts as a copy of the homepage, so its head still claims to be
-// the homepage. Give it its own title, keep it out of the index, and drop the
-// canonical and og:url that would point crawlers back at /.
+// 404.html starts as a copy of the homepage, so rewrite its metadata, structured
+// data, and <noscript> fallback so broken links never unfurl as the homepage.
 function notFoundHead(html) {
-  let out = mustReplace(html, /<title>[^<]*<\/title>/, '<title>Page not found | Sinaida Krivchenko</title>', 'title', '404.html');
+  const title = 'Page not found | Sinaida Krivchenko';
+  const desc = 'The page you requested could not be found on sinaida.eu.';
+  let out = mustReplace(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`, 'title', '404.html');
+  out = mustReplace(out, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`, 'description', '404.html');
   out = mustReplace(out, /<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex, follow">', 'robots meta', '404.html');
   out = mustReplace(out, /\s*<link rel="canonical" href="[^"]*">/, '', 'canonical', '404.html');
-  return out.replace(/\s*<meta property="og:url" content="[^"]*">/, '');
+  out = out.replace(/\s*<meta property="og:url" content="[^"]*">/, '');
+  out = out.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`);
+  out = out.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${desc}">`);
+  out = out.replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${title}">`);
+  out = out.replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${desc}">`);
+  out = out.replace(/\s*<script type="application\/ld\+json" id="ld-graph">[\s\S]*?<\/script>/, '');
+  out = out.replace(
+    /<noscript id="page-fallback">[\s\S]*?<\/noscript>/,
+    '<noscript id="page-fallback">\n      <main>\n        <h1>404: Page not found</h1>\n        <p>The page you requested could not be found. <a href="/">Return to sinaida.eu</a>.</p>\n      </main>\n    </noscript>',
+  );
+  return out;
 }
 
 

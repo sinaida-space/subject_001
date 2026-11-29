@@ -79,6 +79,6 @@ export const SERVICES: Service[] = [
     ],
     brief: 'Brief to show: send the space (photos/plans) and the occasion.',
     short: `Immersive installations that turn a${NBSP}collection, a${NBSP}venue or${NBSP}a${NBSP}brand into a${NBSP}world to${NBSP}walk${NBSP}through.`,
-    caption: { project: 'conspace-rooms', text: `Alisa${NBSP}Feer’s artworks, turned into a${NBSP}world with its own lore, from concept to${NBSP}code` },
+    caption: { project: 'conspace-rooms', text: `Alisa${NBSP}Feer’s artworks, turned into a${NBSP}world with its own lore, from concept to${NBSP}launch` },
   },
 ];

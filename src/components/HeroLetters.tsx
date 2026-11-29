@@ -233,7 +233,7 @@ export default function HeroLetters() {
     document.addEventListener('visibilitychange', onVis);
     return () => {
       off();
-      window.removeEventListener('blur-sm', off);
+      window.removeEventListener('blur', off);
       document.removeEventListener('visibilitychange', onVis);
     };
   }, []);

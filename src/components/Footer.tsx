@@ -4,6 +4,7 @@ import Logo from './Logo';
 import SnakeEasterEgg from './SnakeEasterEgg';
 import DataLeftBehind from './DataLeftBehind';
 import { useRenderMode } from '@/hooks/useRenderMode';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { CITY, cityBus, span, type CityHover } from '@/lib/city';
 import { ditherMask } from '@/lib/ditherMask';
 import { hydration } from '@/lib/hydration';
@@ -41,19 +42,18 @@ const COLUMNS: { label: string; items: Item[]; hover?: CityHover }[] = [
     label: 'More',
     hover: 'more',
     items: [
-      { label: 'Statement', to: '/statement' },
-      { label: 'Work with me', to: '/collaborate' },
+      { label: 'Statement', to: '/statement/' },
+      { label: 'Work with me', to: '/collaborate/' },
       { label: 'CV (PDF)', href: '/files/sinaida-krivchenko-cv.pdf', download: true },
-      { label: 'Privacy', to: '/privacy' },
-      { label: 'Licensing', to: '/licensing' },
-      { label: 'For machines', to: '/machines' },
+      { label: 'Privacy', to: '/privacy/' },
+      { label: 'Licensing', to: '/licensing/' },
+      { label: 'For machines', to: '/machines/' },
       { label: 'View', toggle: true },
     ],
   },
 ];
 
 const linkClass = 'block w-fit font-mono uppercase text-[14px] tracking-[0.15em] text-foreground/60 transition-colors hover:text-foreground focus-visible:text-foreground cursor-none';
-const REDUCED = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // the held last screen wants width and height; phones keep the live layout
 // and scroll on
 const HELD = '(min-width: 768px) and (min-height: 560px)';
@@ -77,7 +77,17 @@ function FooterLink({ item }: { item: Item }) {
   }
   if (item.to) {
     const to = item.to.startsWith('#') ? (pathname === '/' ? item.to : `/${item.to}`) : item.to;
-    return <Link to={to} data-ground-mask className={linkClass}>{label}</Link>;
+    const active = !item.to.startsWith('#') && pathname.replace(/\/$/, '') === item.to.replace(/\/$/, '');
+    return (
+      <Link
+        to={to}
+        data-ground-mask
+        aria-current={active ? 'page' : undefined}
+        className={`${linkClass} ${active ? 'text-primary-legible' : ''}`}
+      >
+        {label}
+      </Link>
+    );
   }
   const external = item.href?.startsWith('http');
   return (
@@ -143,10 +153,11 @@ const toTop = (e: React.MouseEvent) => {
 export default function Footer() {
   const [snakeOpen, setSnakeOpen] = useState(false);
   const { mode } = useRenderMode();
+  const reduced = useReducedMotion();
   const { pathname } = useLocation();
   // full mode: the stars pour into the city under the footer on every page;
   // the home page also holds the last screen and dollies out of Contact
-  const scene = mode === 'full' && !REDUCED;
+  const scene = mode === 'full' && !reduced;
   const flight = scene && pathname === '/';
   const rootRef = useRef<HTMLElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
@@ -157,7 +168,7 @@ export default function Footer() {
   // every page closes with Contact, so every page, in both modes, holds the last
   // screen and dollies out of it like the home page; the galaxy flight and the
   // city under the footer stay full mode
-  const held = !REDUCED && roomy;
+  const held = !reduced && roomy;
 
   useEffect(() => {
     const mq = window.matchMedia(HELD);

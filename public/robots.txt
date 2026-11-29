@@ -1,4 +1,20 @@
 User-agent: *
 Allow: /
 
+# AI assistants and search crawlers are welcome to read the public portfolio.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
 Sitemap: https://sinaida.eu/sitemap.xml

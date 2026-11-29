@@ -11,7 +11,6 @@ import MoleculeBreak, { SectionBand } from '@/components/MoleculeBreak';
 import WorkBuild from '@/components/WorkBuild';
 import QuoteGate from '@/components/QuoteGate';
 import QuoteStage from '@/components/QuoteStage';
-import CookieBanner from '@/components/CookieBanner';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -19,7 +18,6 @@ import { landOn } from '@/lib/navLand';
 import StarStill from '@/components/StarStill';
 
 const ParticleField = lazy(() => import('@/components/ParticleField'));
-const DustReveal = lazy(() => import('@/components/DustReveal'));
 
 const Index = () => {
   const { mode } = useRenderMode();
@@ -112,11 +110,7 @@ const Index = () => {
           <>
             <SectionBand>
               <div className="site-frame">
-                <Suspense fallback={<div className="section-divider" />}>
-                  <DustReveal>
-                    <div className="section-divider" />
-                  </DustReveal>
-                </Suspense>
+                <div className="section-divider" />
               </div>
             </SectionBand>
             <QuoteStage pinned={false} />
@@ -139,7 +133,6 @@ const Index = () => {
       </main>
 
       <Footer />
-      <CookieBanner />
     </div>
   );
 };

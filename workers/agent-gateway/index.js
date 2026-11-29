@@ -45,7 +45,13 @@ async function handleMarkdownHomepage() {
   const text = await res.text();
   return new Response(text, {
     status: 200,
-    headers: { 'content-type': 'text/markdown; charset=utf-8' },
+    headers: {
+      'content-type': 'text/markdown; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+      'vary': 'Accept',
+      'link': LINK_HEADER,
+      'x-content-type-options': 'nosniff',
+    },
   });
 }
 
@@ -77,8 +83,12 @@ function harden(originResponse, url) {
     response.headers.delete('expires');
   }
   if ((response.headers.get('content-type') || '').startsWith('text/html')) {
-    response.headers.append('content-security-policy', "frame-ancestors 'none'");
+    const existing = response.headers.get('content-security-policy') || '';
+    if (!existing.includes('frame-ancestors')) {
+      response.headers.append('content-security-policy', "frame-ancestors 'none'");
+    }
   }
+  response.headers.set('x-content-type-options', 'nosniff');
   return response;
 }
 
@@ -101,12 +111,20 @@ export default {
     // every OAuth path gets a plain 404 here and never reaches the origin.
     const isRead = request.method === 'GET' || request.method === 'HEAD';
     if (!isRead || NO_AUTH_PATHS.has(url.pathname) || url.pathname.startsWith('/.well-known/oauth-protected-resource')) {
-      return new Response('Not Found', { status: 404, headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8' } });
+      return new Response('Not Found', {
+        status: 404,
+        headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' },
+      });
     }
 
     if (url.pathname === '/.well-known/api-catalog') {
       return Response.json(API_CATALOG, {
-        headers: { 'content-type': 'application/linkset+json' },
+        headers: {
+          ...CORS,
+          'content-type': 'application/linkset+json',
+          'cache-control': 'public, max-age=3600',
+          'x-content-type-options': 'nosniff',
+        },
       });
     }
 
@@ -120,6 +138,7 @@ export default {
 
       const response = harden(await fetch(request), url);
       response.headers.append('Link', LINK_HEADER);
+      response.headers.append('Vary', 'Accept');
       return response;
     }
 

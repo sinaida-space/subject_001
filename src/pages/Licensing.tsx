@@ -50,7 +50,7 @@ const ROWS: Row[] = [
     code: 'Apache 2.0',
     artwork: 'CC BY-NC-ND 4.0',
     repo: 'https://github.com/sinaida-space/conspace-rooms',
-    files: ['LICENSE', 'LICENSE-ARTWORK', 'NOTICE'],
+    files: ['LICENSE', 'LICENSE-ARTWORK', 'NOTICE', 'THIRD-PARTY.md'],
 },
   {
     project: 'Ethereal Path',
@@ -69,15 +69,15 @@ const ROWS: Row[] = [
   {
     project: 'Infinite Voidsong',
     code: 'Apache 2.0',
-    artwork: 'Field recordings CC0 1.0, from their authors',
+    artwork: 'Concept and content CC BY-NC-ND 4.0; field recordings CC0 1.0',
     repo: 'https://github.com/sinaida-space/infinite-voidsong',
-    files: ['LICENSE'],
-},
+    files: ['LICENSE', 'LICENSE-CONTENT', 'THIRD-PARTY.md'],
+  },
   {
     project: 'Redkie Ptitsy',
     code: 'Not published',
     artwork: 'All rights reserved',
-    repo: '/work/redkie-ptitsy',
+    repo: '/work/redkie-ptitsy/',
     external: false,
   },
   {
@@ -233,8 +233,7 @@ const Licensing = () => {
             </p>
             <p>
               <strong className="text-foreground">All rights reserved</strong> means ask
-              first. It is not a&nbsp;refusal. It is how work involving other artists
-              and venues has to be&nbsp;held.
+              first. Work involving other artists and venues has to be held this&nbsp;way.
             </p>
           </TextSection>
           <TextSection title={<><span className="project-name">Aether Currents</span></>}>
@@ -270,7 +269,7 @@ const Licensing = () => {
               >
                 uvaliss.ru
               </a>
-              . Requests sent to me are forwarded, not&nbsp;answered.
+              . Requests sent to me are forwarded straight to&nbsp;her.
             </p>
           </TextSection>
           <TextSection title={<>Live work and collaborations</>}>

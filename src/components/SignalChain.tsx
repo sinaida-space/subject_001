@@ -28,21 +28,24 @@ export default function SignalChain({ stages }: SignalChainProps) {
           22%, 100% { background: hsl(var(--graphite)); box-shadow: none; }
         }
         @keyframes sc-dot-v {
-          0% { top: 0%; opacity: 0; }
+          0% { transform: translateY(0%); opacity: 0; }
           8% { opacity: 1; }
-          22% { top: 100%; opacity: 1; }
-          26%, 100% { top: 100%; opacity: 0; }
+          22% { transform: translateY(100%); opacity: 1; }
+          26%, 100% { transform: translateY(100%); opacity: 0; }
         }
-        .sc-node { border-radius: 50%; animation: sc-node-glow ${CYCLE}s linear infinite; }
+        .sc-node { border-radius: 50%; animation: sc-node-glow ${CYCLE}s ease-in-out infinite; }
         .sc-connector { position: relative; width: 1px; flex: 1 1 auto; min-height: 24px; background: hsl(var(--graphite)); }
+        .sc-dot-track {
+          position: absolute; inset: 0; left: -2px; width: 5px; pointer-events: none;
+          animation: sc-dot-v ${CYCLE}s ease-in-out infinite;
+        }
         .sc-dot {
-          position: absolute; left: -2px; width: 5px; height: 5px; border-radius: 50%;
+          width: 5px; height: 5px; border-radius: 50%;
           background: hsl(var(--sinaida-red)); box-shadow: 0 0 6px hsl(var(--sinaida-red) / 0.9), 0 0 14px hsl(var(--sinaida-red) / 0.5);
-          animation: sc-dot-v ${CYCLE}s linear infinite;
         }
         @media (prefers-reduced-motion: reduce) {
-          .sc-node, .sc-dot { animation: none; }
-          .sc-dot { display: none; }
+          .sc-node, .sc-dot-track { animation: none; }
+          .sc-dot-track { display: none; }
         }
       `}</style>
 
@@ -56,7 +59,9 @@ export default function SignalChain({ stages }: SignalChainProps) {
               />
               {i < stages.length - 1 && (
                 <div className="sc-connector" aria-hidden="true">
-                  <div className="sc-dot" style={{ animationDelay: `${i * nodeStep - nodeStep * 0.75}s` }} />
+                  <div className="sc-dot-track" style={{ animationDelay: `${i * nodeStep - nodeStep * 0.75}s` }}>
+                    <div className="sc-dot" />
+                  </div>
                 </div>
               )}
             </div>

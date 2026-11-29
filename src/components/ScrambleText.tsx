@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 // ── Character scramble, user-triggered ──
 // Renders `text` as-is until `runId` changes, then sweeps a scramble across it
@@ -35,6 +36,7 @@ export default function ScrambleText({
   const [display, setDisplay] = useState(text);
   const [busy, setBusy] = useState(false);
   const frameRef = useRef(0);
+  const reduced = useReducedMotion();
 
   // Keep the rendered string in sync if the copy itself changes between runs.
   useEffect(() => {
@@ -42,7 +44,7 @@ export default function ScrambleText({
   }, [text]);
 
   useEffect(() => {
-    if (runId === 0) return;
+    if (runId === 0 || reduced) return;
 
     // Per-character resolve points: mostly left to right, with enough jitter
     // that the edge reads as noise settling instead of a wipe.
@@ -91,7 +93,7 @@ export default function ScrambleText({
       setDisplay(text);
       setBusy(false);
     };
-  }, [runId, text, delayMs, durationMs]);
+  }, [runId, text, delayMs, durationMs, reduced]);
 
   // At rest the text is in the DOM once, so scrapers and reader modes do not
   // see every sentence twice. Only while scrambling is it split in two.

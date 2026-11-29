@@ -50,7 +50,7 @@ export default function VHSImage({ src, alt, className = '', aspectRatio = '16/1
         ref={imgRef}
         src={src}
         alt={alt}
-        className="w-full h-full object-cover transition-all duration-200"
+        className="w-full h-full object-cover transition-[transform,filter] duration-200"
         style={{ filter: 'contrast(1.08) brightness(0.92) saturate(0.85)' }}
       />
 

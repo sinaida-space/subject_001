@@ -595,10 +595,10 @@ export const PROJECTS: Project[] = [
         stages: [
           { label: 'The conviction', detail: 'A practice instrument, built from a dancer’s training in gesture and an engineer’s training in signal.' },
           { label: 'Gesture vocabulary', detail: 'Six gestures, deliberately few: position, pinch, height, distance, fist, burst. All of them are movements the body already knows.' },
-          { label: 'Signal path', detail: 'Camera → on-device tracking at 40Hz → granular engine → WebGL. One signal drives both the sound and the light.' },
+          { label: 'Signal path', detail: 'Camera → on-device tracking targeting 40\u00A0Hz → granular engine → WebGL. One signal drives both the sound and the light.' },
           { label: 'Musicality guardrails', detail: 'Pitch is quantized to a scale, so every note stays in key.' },
           { label: 'The play-test loop', detail: 'Versions grow from watching people fail: upload removed, mic-review flow, BPM in the UI, a two-hand chord gesture. Each fix traced to a specific stumble.' },
-          { label: 'PLAYABLE', detail: 'The current cycle: working toward a measured motion-to-sound delay under 100ms, an instrument that survives GPU loss and never silently drops a recording.' },
+          { label: 'PLAYABLE', detail: 'The current cycle: working toward a measured motion-to-sound delay under 100\u00A0ms, an instrument that survives GPU loss and never silently drops a recording.' },
         ],
         footer: '> instrument: Sinaida Krivchenko · music advisor: Kamil Yegelev (TeleFM)',
       },
@@ -621,7 +621,7 @@ export const PROJECTS: Project[] = [
       order: {
         heading: 'For a stage',
         body:
-          'The instrument travels in a laptop and a webcam: no rig, no install, no server. It can be staged as a live gesture performance, opened to an audience as a playable installation, or adapted for a space. The whole tech rider is a table, a camera and a projector.',
+          'The instrument travels as\u00A0a\u00A0link or\u00A0an\u00A0offline build: no\u00A0rig, no\u00A0install, no\u00A0server. It\u00A0can be\u00A0staged as\u00A0a\u00A0live gesture performance, opened to\u00A0an\u00A0audience as\u00A0a\u00A0playable installation, or\u00A0adapted for\u00A0a\u00A0space. The venue provides the\u00A0computer, webcam, sound, and\u00A0projector.',
         suffix: 'to put it in front of an audience.',
       },
     },
@@ -673,7 +673,7 @@ export const PROJECTS: Project[] = [
         {
           heading: 'What it is',
           paragraphs: [
-            'What do you build when the\u00A0controller is\u00A0the\u00A0whole body and\u00A0the\u00A0hands stay empty? Here, a\u00A0browser artwork. You start just below the\u00A0surface, look up\u00A0at\u00A0the\u00A0light and\u00A0dive into a\u00A0tunnel of\u00A0light filaments that opens into a\u00A0nebula. Sinaida made the\u00A0concept, the\u00A0code\u00A0and\u00A0the\u00A0artwork.',
+            'What do you build when the\u00A0controller is\u00A0the\u00A0whole body and\u00A0the\u00A0hands stay empty? Here, a\u00A0browser artwork. You start just below the\u00A0surface, look up\u00A0at\u00A0the\u00A0light and\u00A0dive into a\u00A0tunnel of\u00A0light filaments that opens into a\u00A0nebula. Sinaida directed the\u00A0concept, the\u00A0artwork and\u00A0the\u00A0agentic\u00A0coding.',
             '“A\u00A0pure art experiment\u00A0and\u00A0a\u00A0toy.”',
             'It\u00A0is\u00A0also a\u00A0study for\u00A0larger rooms. Her installations need a\u00A0body to\u00A0drive the\u00A0image with nothing in\u00A0its hands, and\u00A0this piece is\u00A0where she learned to\u00A0read one through an\u00A0ordinary webcam. The\u00A0stack is\u00A0small on\u00A0purpose: plain JavaScript with WebGL2 and\u00A0GLSL, MediaPipe for\u00A0pose tracking, Web Audio for\u00A0sound, no\u00A0framework and\u00A0no\u00A0build\u00A0step.',
           ],
@@ -732,7 +732,7 @@ export const PROJECTS: Project[] = [
       order: {
         heading: 'For a space',
         body:
-          'Picture a\u00A0gallery with an\u00A0empty room and\u00A0a\u00A0question it\u00A0wants visitors to\u00A0carry out of\u00A0it. Sinaida designs the\u00A0experience around the\u00A0body: which movements the\u00A0room asks for\u00A0and\u00A0how the\u00A0light answers them. Underneath sits a\u00A0tracking system she builds to\u00A0run in\u00A0that room, with nothing in\u00A0the\u00A0visitors’\u00A0hands.',
+          'Picture a\u00A0gallery with an\u00A0empty room and\u00A0a\u00A0question it\u00A0wants visitors to\u00A0carry out of\u00A0it. Sinaida designs the\u00A0experience around the\u00A0body: which movements the\u00A0room asks for\u00A0and\u00A0how the\u00A0light answers them. Underneath sits a\u00A0tracking system built through agentic coding to\u00A0run in\u00A0that room, with nothing in\u00A0the\u00A0visitors’\u00A0hands.',
         suffix: 'to plan a body-driven piece for your space.',
       },
     },
@@ -783,7 +783,7 @@ export const PROJECTS: Project[] = [
           heading: 'What it is',
           paragraphs: [
             'How much of\u00A0what we\u00A0see is\u00A0in\u00A0the\u00A0object, and\u00A0how much does the\u00A0observer build? Stereolove asks that with a\u00A0head-coupled op-art piece for\u00A0the\u00A0browser, concept title “The\u00A0Reality Negotiator”. The\u00A0monitor behaves like glass over a\u00A0luminous tunnel of\u00A0wireframe rings and\u00A0spokes. The\u00A0structure moves only when you do, and\u00A0the\u00A0star field drifts through depth on\u00A0its own, so\u00A0every shift in\u00A0the\u00A0picture comes from the\u00A0person in\u00A0front\u00A0of\u00A0the\u00A0screen.',
-            'It\u00A0belongs to\u00A0her perception work. Sinaida made the\u00A0concept, the\u00A0code\u00A0and\u00A0the\u00A0artwork.',
+            'It\u00A0belongs to\u00A0her perception work. Sinaida directed the\u00A0concept, the\u00A0artwork and\u00A0the\u00A0agentic\u00A0coding.',
           ],
         },
         {
@@ -1040,7 +1040,7 @@ export const PROJECTS: Project[] = [
         {
           label: 'The network overview',
           video: 'hwFttiCKbrU',
-          caption: '23 minutes through the\u00A0finished network.',
+          caption: '23\u00A0minutes through the\u00A0finished network.',
         },
       ],
       method: {
