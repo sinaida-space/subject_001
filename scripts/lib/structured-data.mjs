@@ -85,7 +85,7 @@ function breadcrumbNode(route) {
   };
 }
 
-function creativeWorkNode(route) {
+function creativeWorkNode(route, imageUrl) {
   const { work } = route;
   const contributors = work.contributors.map((c) => ({
     '@type': c.type ?? 'Person',
@@ -115,6 +115,7 @@ function creativeWorkNode(route) {
     description: work.blurb ?? work.tagline,
     abstract: work.tagline,
     url: route.canonical,
+    ...(imageUrl ? { image: imageUrl } : {}),
     ...(sameAs.length ? { sameAs } : {}),
     ...(work.kindLabel ? { genre: work.kindLabel } : {}),
     ...(work.practiceLabels.length ? { keywords: work.practiceLabels.join(', ') } : {}),
@@ -176,7 +177,7 @@ function practiceListNode(route) {
   };
 }
 
-function webPageNode(route, { hasBreadcrumb, mainEntityId }) {
+function webPageNode(route, { hasBreadcrumb, mainEntityId, imageUrl }) {
   return {
     // ProfilePage on "/" because the homepage's subject is the person, which
     // is exactly the claim a search or answer engine is trying to resolve.
@@ -189,21 +190,21 @@ function webPageNode(route, { hasBreadcrumb, mainEntityId }) {
     about: ref(mainEntityId),
     mainEntity: ref(mainEntityId),
     ...(hasBreadcrumb ? { breadcrumb: ref(`${route.canonical}#breadcrumb`) } : {}),
-    primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE },
+    primaryImageOfPage: { '@type': 'ImageObject', url: imageUrl || OG_IMAGE },
     inLanguage: 'en',
   };
 }
 
 /** The full `<script type="application/ld+json">` payload for one route. */
-export function buildGraph(route) {
+export function buildGraph(route, { imageUrl } = {}) {
   const breadcrumb = breadcrumbNode(route);
-  const work = route.kind === 'work' ? creativeWorkNode(route) : null;
+  const work = route.kind === 'work' ? creativeWorkNode(route, imageUrl) : null;
   const mainEntityId = work ? work['@id'] : PERSON_ID;
 
   const graph = [
     WEBSITE_NODE,
     PERSON_NODE,
-    webPageNode(route, { hasBreadcrumb: Boolean(breadcrumb), mainEntityId }),
+    webPageNode(route, { hasBreadcrumb: Boolean(breadcrumb), mainEntityId, imageUrl }),
   ];
   if (breadcrumb) graph.push(breadcrumb);
   if (work) graph.push(work);

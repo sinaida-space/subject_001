@@ -1,6 +1,12 @@
 name = "sinaida-agent-gateway"
 main = "index.js"
-compatibility_date = "2026-07-01"
+compatibility_date = "2026-11-29"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 # Runs in front of the whole zone; the Worker passes every request straight
 # through to the GitHub Pages origin except POST /mcp and GET / (which get

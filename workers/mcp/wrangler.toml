@@ -1,6 +1,12 @@
 name = "sinaida-mcp"
 main = "index.js"
-compatibility_date = "2026-07-01"
+compatibility_date = "2026-11-29"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 # More specific than agent-gateway's sinaida.eu/*, so Cloudflare sends /mcp
 # here and only here. Secrets (set once, never committed):

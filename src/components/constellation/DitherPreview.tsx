@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { getDitheredPreview } from '@/lib/ditherPreview';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 // ── Floating dithered project preview ──
 // A specimen-tag-style square that trails the cursor while hovering a row
@@ -45,43 +46,10 @@ export default function DitherPreview({ src, x, y, visible, instant = false, siz
     };
   }, [src]);
 
-  // Track the latest target position; snap instantly on first appearance
-  // (or for keyboard focus) so the square doesn't fly in from a stale spot.
-  useEffect(() => {
-    targetRef.current = { x, y };
-    if (!initializedRef.current || instant) {
-      currentRef.current = { x, y };
-      initializedRef.current = true;
-      applyTransform();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [x, y, instant]);
+  const reduced = useReducedMotion();
+  const snap = instant || reduced;
 
-  useEffect(() => {
-    if (!visible) {
-      initializedRef.current = false;
-      return;
-    }
-
-    const factor = instant ? 1 : 0.2;
-
-    const step = () => {
-      const cur = currentRef.current;
-      const tgt = targetRef.current;
-      cur.x += (tgt.x - cur.x) * factor;
-      cur.y += (tgt.y - cur.y) * factor;
-      applyTransform();
-      rafRef.current = requestAnimationFrame(step);
-    };
-    rafRef.current = requestAnimationFrame(step);
-
-    return () => {
-      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    };
-  }, [visible, instant]);
-
-  const applyTransform = () => {
+  const applyTransform = useCallback(() => {
     const el = elRef.current;
     if (!el) return;
     const { x: cx, y: cy } = currentRef.current;
@@ -95,7 +63,45 @@ export default function DitherPreview({ src, x, y, visible, instant = false, siz
     const top = flipY ? cy - OFFSET - h : cy + OFFSET;
 
     el.style.transform = `translate(${left}px, ${top}px)`;
-  };
+  }, [size]);
+
+  // Track the latest target position; snap instantly on first appearance
+  // (or for keyboard focus / reduced motion) so the square doesn't fly in from a stale spot.
+  useEffect(() => {
+    targetRef.current = { x, y };
+    if (!initializedRef.current || snap) {
+      currentRef.current = { x, y };
+      initializedRef.current = true;
+      applyTransform();
+    }
+  }, [x, y, snap, applyTransform]);
+
+  useEffect(() => {
+    if (!visible) {
+      initializedRef.current = false;
+      return;
+    }
+    if (snap) {
+      currentRef.current = targetRef.current;
+      applyTransform();
+      return;
+    }
+
+    const step = () => {
+      const cur = currentRef.current;
+      const tgt = targetRef.current;
+      cur.x += (tgt.x - cur.x) * 0.2;
+      cur.y += (tgt.y - cur.y) * 0.2;
+      applyTransform();
+      rafRef.current = requestAnimationFrame(step);
+    };
+    rafRef.current = requestAnimationFrame(step);
+
+    return () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    };
+  }, [visible, snap, applyTransform]);
 
   if (!visible || !dataUrl) return null;
 

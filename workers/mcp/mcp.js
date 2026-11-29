@@ -169,8 +169,13 @@ const cacheKey = (name) => new Request(`${SITE}/mcp/__cache/${name}`);
 
 async function daily(name, ctx, load, fresh = DAY) {
   const cache = caches.default;
-  const hit = await cache.match(cacheKey(name));
-  const cached = hit ? await hit.json() : null;
+  let cached = null;
+  try {
+    const hit = await cache.match(cacheKey(name));
+    cached = hit ? await hit.json() : null;
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'cache_read_failed', name, message: String(err?.message || err) }));
+  }
   if (cached && Date.now() - cached.at < fresh * 1000) return cached.value;
   try {
     const value = await load();
@@ -179,6 +184,7 @@ async function daily(name, ctx, load, fresh = DAY) {
     ctx?.waitUntil ? ctx.waitUntil(put) : await put;
     return value;
   } catch (err) {
+    console.error(JSON.stringify({ event: 'daily_load_failed', name, message: String(err?.message || err) }));
     if (cached) return cached.value;
     throw err;
   }
@@ -225,7 +231,9 @@ async function graphql(env, query, variables) {
   if (!res.ok) throw new Error(`Cloudflare analytics failed: ${res.status}`);
   const { data, errors } = await res.json();
   if (errors?.length) throw new Error(`Cloudflare analytics: ${errors[0].message}`);
-  return data.viewer.accounts[0];
+  const accountData = data?.viewer?.accounts?.[0];
+  if (!accountData) throw new Error('Cloudflare analytics returned no account data');
+  return accountData;
 }
 
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -241,7 +249,9 @@ async function loadStarway(env) {
     } } }`,
     { account },
   );
-  const { notOlderThan, maxDuration } = settings.workersInvocationsAdaptive;
+  const adaptive = settings?.workersInvocationsAdaptive;
+  if (!adaptive) throw new Error('Cloudflare analytics settings unavailable');
+  const { notOlderThan, maxDuration } = adaptive;
 
   const today = Math.floor(Date.now() / (DAY * 1000)) * DAY * 1000; // 00:00 UTC
   // Whole days only: the first day must lie completely inside the window,
@@ -306,6 +316,7 @@ export const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'POST, OPTIONS',
   'access-control-allow-headers': 'content-type, accept, mcp-protocol-version, mcp-session-id',
+  'x-content-type-options': 'nosniff',
 };
 
 const reply = (payload, status = 200) => Response.json(payload, { status, headers: CORS });
@@ -352,7 +363,8 @@ export async function handleStarwayJson(env, ctx) {
   try {
     const stars = await readSky(env, ctx);
     return Response.json({ stars, firstLight: FIRST_LIGHT }, { headers });
-  } catch {
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'starway_json_failed', message: String(err?.message || err) }));
     return Response.json({ stars: [] }, { status: 503, headers: dark });
   }
 }
@@ -579,7 +591,8 @@ export async function handleMcp(request, env, ctx) {
         return reply(jsonRpcError(id, -32601, `Unknown method: ${method}`));
     }
   } catch (err) {
-    return reply(jsonRpcError(id, -32603, String(err?.message || err)));
+    console.error(JSON.stringify({ event: 'mcp_request_failed', method, message: String(err?.message || err) }));
+    return reply(jsonRpcError(id, -32603, 'Internal server error'));
   }
 }
 

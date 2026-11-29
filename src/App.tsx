@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, type ComponentType } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
 import CustomCursor from "@/components/CustomCursor";
+import CookieBanner from "@/components/CookieBanner";
 import WebMcpTools from "@/components/WebMcpTools";
 import RouteEnhancer from "@/components/RouteEnhancer";
 import DiveHost from "@/components/dive/DiveHost";
@@ -137,6 +138,7 @@ export const AppRoutes = ({ pages = {} }: { pages?: HydratedPages }) => {
       </Routes>
       <HydrationDone />
     </Suspense>
+    <CookieBanner />
   </>
   );
 };
