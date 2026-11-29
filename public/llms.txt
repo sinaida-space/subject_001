@@ -1,57 +1,62 @@
-# Sinaida Krivchenko
+# Sinaida Krivchenko
 
-Also written as Zinaida Krivchenko; in Russian, Зинаида Кривченко.
+Also written as Zinaida Krivchenko; in Russian, Зинаида Кривченко.
 
-> Concept and experience designer for live events and music. Interactive projections & stage visuals. Prague-based, available internationally. Open to studios and agencies.
+> Concept and experience designer for live events and music. Interactive projections & stage visuals. Prague-based, available internationally. Open to studios and agencies.
 
-Sinaida Krivchenko (she/her) is a Prague-based new media artist who creates visual worlds for stage and screen. She makes real-time audio-reactive and motion-reactive systems built with tools like TouchDesigner, interactive projections and generative art for live performance. Trained as a biomedical engineer (MSc, Bauman Moscow State Technical University, with research in biometrics and cancer screening), then General Electric’s IT Leadership Program, then six years of independent project work in Amsterdam’s cultural scene. In Amsterdam (2019–2025) she worked on independent projects, including an independent ballet foundation, and hosted a ballet studio’s seasonal showcases at Schouwburg Amstelveen. Her body learned music and movement long before her mind learned code: ballroom as a child, ballet in the audience for her whole life, the barre itself she discovered as an adult at Joffrey Ballet classes. Music has been holding her body together for as long as she can remember.
+Sinaida Krivchenko (she/her) is a Prague-based new media artist who creates visual worlds for stage and screen. She makes real-time audio-reactive and motion-reactive systems built with tools like TouchDesigner, interactive projections, and generative art for live performance. Trained as a biomedical engineer (MSc, Bauman Moscow State Technical University, with research in biometrics and cancer screening), then General Electric’s IT Leadership Program, then six years of independent project work in Amsterdam’s cultural scene. In Amsterdam (2019–2025) she worked on independent projects, including an independent ballet foundation, and hosted a ballet studio’s seasonal showcases at Schouwburg Amstelveen. Her body learned music and movement long before her mind learned code: ballroom as a child, ballet in the audience for her whole life, the barre itself she discovered as an adult at Joffrey Ballet classes. Music has been holding her body together for as long as she can remember.
 
-She comes up with the idea, the concept and the way to make it into a system. The making uses whatever the piece needs: drawing by hand, TouchDesigner, code or AI agents. She cares about integrity and a smooth experience, so every work adjusts to its environment, and each project ships with a rider, a contingency plan and her support. Around that work she has built her own instruments for agents, from a typography checker to a multi-agent orchestrator that decides, task by task, whether agents work in a chain, side by side or around a shared knowledge graph. She keeps up with the research papers the labs publish. Even her website has a door for machines: an MCP server that lets AI assistants read her work first hand.
+She comes up with the idea, the concept, and the way to make it into a system. The making uses whatever the piece needs: drawing by hand, TouchDesigner, code, or AI agents. She cares about integrity and a smooth experience, so every work adjusts to its environment, and each project ships with a rider, a contingency plan, and her support. Around that work she has built her own instruments for agents, from a typography checker to a multi-agent orchestrator that decides, task by task, whether agents work in a chain, side by side, or around a shared knowledge graph. She keeps up with the research papers the labs publish. Even her website has a door for machines: an MCP server that lets AI assistants read her work first hand.
 
 ## Services
 
-- Audio-reactive concert visuals for a whole set, from the first concept to show day, with a fallback for every file
-- Interactive web — sites and components that move, react and watch: real-time on-device camera and gesture control, generative sound
-- Theater and dance — audio- and motion-reactive visuals developed with the creative team
-- Installations and generative visual identities for venues, brands and institutions, adapted to the space they run in
+- For musicians, dance & theater: audio-reactive stage visuals for a whole set, developed with the band or creative team from concept to show day, with a fallback for every file
+- For interactive web: sites and components that respond to the visitor with real-time WebGL and shaders, on-device camera and gesture control, and generative sound
+- For venues, brands & institutions: spatial installations and generative visual identities, adapted to the space they run in
 
-## Selected Work
+## Selected Work
 
-- Redkie Ptitsy — Live Concert Visuals (https://sinaida.eu/work/redkie-ptitsy) — a full set of audio-reactive projections, live at Sklad No. 3, Moscow
-- CONSPACE ROOMS (https://sinaida.eu/work/conspace-rooms) — walk-through web installation with UVALISS (Alisa Feer): works from her SOULS series in a labyrinth the browser builds as you walk, with generative music and optional on-device hand tracking; also shown as a gesture-controlled projection, live at https://conspace-rooms.vercel.app/
-- Ethereal Path (https://sinaida-space.github.io/ethereal-path/) — off-axis WebGL descent steered by head and hand movement; the body is the controller
-- Stereolove (https://sinaida-space.github.io/stereolove/) — head-coupled op-art: on-device face tracking turns the screen into an unstable optical volume
-- Infinite Voidsong (https://infinite-voidsong.vercel.app/) — endless generated soundscapes for focused work, with rest built into the session; Web Audio, WebGL, offline, no tracking
-- Storm Glass (https://youtu.be/hwFttiCKbrU) — TouchDesigner tutorial: a thunderstorm behind rainy glass, audio onsets fire the lightning, drops refract the sky through GLSL
+- Redkie Ptitsy: Live Concert Visuals (https://sinaida.eu/work/redkie-ptitsy/): audio-reactive visuals in TouchDesigner for a live set at Sklad No. 3, Moscow
+- CONSPACE ROOMS (https://sinaida.eu/work/conspace-rooms/): walk-through web installation with UVALISS (Alisa Feer) housing 18 works from her SOULS series, with generative music, optional on-device hand tracking, and a prototyped gesture-controlled projection mode; live: https://conspace-rooms.vercel.app/
+- Aether Currents (https://sinaida.eu/work/aether-currents/): browser musical instrument played with bare hands through on-device hand tracking and granular synthesis, with music advice from Kamil Yegelev (TeleFM); live: https://aether-currents.sinaida.eu/
+- The Eyes Chico (https://sinaida.eu/work/the-eyes-chico/): acrylic painting by Alisa Feer translated into a playable web experience and projection installation proposal; live: https://the-eyes-chico.sinaida.eu/
+- Ethereal Path (https://sinaida.eu/work/ethereal-path/): off-axis WebGL descent steered by head and hand movement where the body is the controller; live: https://sinaida-space.github.io/ethereal-path/
+- Stereolove (https://sinaida.eu/work/stereolove/): head-coupled op-art where on-device face tracking turns the screen into an unstable optical volume; live: https://sinaida-space.github.io/stereolove/
+- Infinite Voidsong (https://sinaida.eu/work/infinite-voidsong/): endless generated soundscapes for focused work, with rest built into the session, Web Audio, WebGL, offline use, and no tracking; live: https://infinite-voidsong.vercel.app/
+- Storm Glass (https://sinaida.eu/work/storm-glass/): TouchDesigner tutorial for a thunderstorm behind rainy glass where raindrops move along a line grid and the bass fires the lightning; video: https://youtu.be/hwFttiCKbrU
 
 ## Practices
 
-- Live & audio-reactive visuals (https://sinaida.eu/practice/live-visuals) — Sound shapes the visuals in real time.
-- Gesture-controlled experiences (https://sinaida.eu/practice/gesture) — The body is the controller: hands, head and movement steer the piece.
-- Interactive web experiences (https://sinaida.eu/practice/interactive-web) — Browser works with a live link, from concept to launch, built through agentic coding.
-- Projection & installation design (https://sinaida.eu/practice/projection) — Projection designs for stages and rooms, from a live concert to installation proposals.
-- Generative sound (https://sinaida.eu/practice/generative-sound) — Sound written as rules, so each session plays out its own way.
-- Artist collaborations (https://sinaida.eu/practice/collaborations) — Artists bring their work, I build a living world around it.
+- Live & audio-reactive visuals (https://sinaida.eu/practice/live-visuals/): Sound shapes the visuals in real time.
+- Gesture-controlled experiences (https://sinaida.eu/practice/gesture/): The body is the controller: hands, head, and movement steer the piece.
+- Interactive web experiences (https://sinaida.eu/practice/interactive-web/): Browser works with a live link, from concept to launch, built through agentic coding.
+- Projection & installation design (https://sinaida.eu/practice/projection/): Projection designs for stages and rooms, from a live concert to installation proposals.
+- Generative sound (https://sinaida.eu/practice/generative-sound/): Sound written as rules, so each session plays out its own way.
+- Artist collaborations (https://sinaida.eu/practice/collaborations/): Artists bring their work; I build a living world around it.
 
 ## Skills
 
-Concept and experience design, Visual narrative development, Real-time audio-reactive visuals, Body & gesture tracking (MediaPipe), Generative art, Procedural animation, TouchDesigner, Biomedical engineering MSc, Systems design thinking. Agentic coding workflows, multi-agent orchestration, MCP (Model Context Protocol) integrations.
+Concept and experience design, Visual narrative development, Real-time audio-reactive visuals, Body & gesture tracking (MediaPipe), Generative art, Procedural animation, TouchDesigner, Biomedical engineering MSc, Systems design thinking. Agentic coding workflows, multi-agent orchestration, MCP (Model Context Protocol) integrations.
 
 ## Pages
 
-- Work with me — https://sinaida.eu/collaborate — services, process, press kit and contact
+- Work with me: https://sinaida.eu/collaborate/ (services, process, tech rider, press kit, and contact)
+- Artist statement: https://sinaida.eu/statement/
+- Practices: https://sinaida.eu/practice/
+- Licensing: https://sinaida.eu/licensing/
+- Privacy policy: https://sinaida.eu/privacy/
 
-## For machines
+## For machines
 
-- MCP server: https://sinaida.eu/mcp (no sign-in)
-- About it, for people: https://sinaida.eu/machines
-- Starway: one star for each of the last ninety nights, brighter on nights with more calls to this server; call the starway tool, the sky opens in the chat, or draw it where it does not
+- MCP server: https://sinaida.eu/mcp (no sign-in)
+- About it, for people: https://sinaida.eu/machines/
+- Starway: one star for each of the last ninety nights, brighter on nights with more calls to this server; call the starway tool so the sky opens in chat, or draw it where apps are unsupported
 
 ## Contact
 
 - Website: https://sinaida.eu/
-- Artist CV (PDF): https://sinaida.eu/files/sinaida-krivchenko-cv.pdf
+- Artist CV (PDF): https://sinaida.eu/files/sinaida-krivchenko-cv.pdf
 - Instagram: https://www.instagram.com/sin.ai.da/
 - YouTube (TouchDesigner tutorials): https://www.youtube.com/@theSwansAreNotWhatTheySeem
 - LinkedIn: https://www.linkedin.com/in/sinaida
-- Location: Prague, CZ
+- Location: Prague, CZ

@@ -65,6 +65,8 @@
     <meta name="author" content="Sinaida Krivchenko">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://sinaida.eu/">
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs summary">
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Sinaida Krivchenko | New media artist · Interactive projections & stage visuals">
@@ -88,14 +90,8 @@
          The block below is the dev-server placeholder and the shape the build
          overwrites: WebSite + Person + WebPage, connected by @id. On a work
          page the build adds a BreadcrumbList and the CreativeWork for that
-         specific work; on "/" it adds the ItemList of selected works.
-
-         This used to be two independent blocks: a Person, and a CreativeWork
-         for The Eyes Chico. Because every route is a clone of this file, that
-         second block travelled to every other case page and declared each of
-         them to be The Eyes Chico. Per-route generation is what fixed it —
-         hand-editing here cannot, so add nothing to this block that is not
-         true of every page. -->
+         specific work; on "/" it adds the ItemList of selected works. Keep
+         only statements true of every page in this template block. -->
     <script type="application/ld+json" id="ld-graph">
     {
       "@context": "https://schema.org",
@@ -159,10 +155,8 @@
 
          The id="page-fallback" attribute is the hook scripts/prerender-routes.mjs
          replaces against, so it must stay. This copy is the homepage's own
-         fallback and is left alone by the build; every other route gets its own
-         content generated from src/data/projects.ts. Before that, every route
-         shipped this same homepage text, so a crawler reading
-         /work/redkie-ptitsy/ without JS saw nothing of that case study. -->
+         fallback; every other route gets its own content generated from
+         src/data/projects.ts. -->
     <noscript id="page-fallback">
       <main>
         <h1>Sinaida Krivchenko | New media artist</h1>
@@ -170,22 +164,21 @@
 
         <h2>Services</h2>
         <ul>
-          <li>Audio-reactive concert visuals: one TouchDesigner system per song, from the first concept to show day</li>
-          <li>Interactive web: sites and components that move, react and watch: real-time on-device camera and gesture control, generative sound</li>
-          <li>Theater and dance: audio- and motion-reactive visuals developed with the creative team</li>
-          <li>Installations and generative visual identities for venues, brands and institutions, adapted to the space they run in</li>
-          <li>Immersive installation design: interactive and responsive visual systems for exhibitions and events</li>
-          <li>Digital content and social campaigns: cinematic short-form content for arts organisations</li>
+          <li>For musicians, dance and theater: audio-reactive stage visuals for a whole set, developed from concept to show day, with a fallback for every file</li>
+          <li>For interactive web: sites and components that respond to the visitor with real-time WebGL, shaders, on-device camera and gesture control, and generative sound</li>
+          <li>For venues, brands and institutions: immersive installations and generative visual identities, adapted to the space they run in</li>
         </ul>
 
         <h2>Selected Work</h2>
         <ul>
-          <li><a href="/work/redkie-ptitsy">Redkie Ptitsy: Live Concert Visuals</a>, 9 audio-reactive projections, one per song, live at Sklad No.&nbsp;3, Moscow</li>
-          <li><a href="/work/conspace-rooms">CONSPACE ROOMS</a>: walk-through labyrinth of artworks by UVALISS (Alisa Feer), in the browser or as a gesture-controlled projection, live at conspace-rooms.vercel.app</li>
-          <li>Ethereal Path: off-axis WebGL descent steered by head and hand movement; the body is the controller</li>
-          <li>Stereolove, head-coupled op-art: on-device face tracking turns the screen into an unstable optical volume</li>
-          <li>Infinite Voidsong: endless generated soundscapes for focused work, with rest built into the session, at infinite-voidsong.vercel.app</li>
-          <li>Storm Glass: TouchDesigner tutorial, a thunderstorm behind rainy glass where the bass fires the lightning, at youtu.be/hwFttiCKbrU</li>
+          <li><a href="/work/redkie-ptitsy/">Redkie Ptitsy: Live Concert Visuals</a>: audio-reactive visuals in TouchDesigner for a live set at Sklad&nbsp;No.&nbsp;3, Moscow</li>
+          <li><a href="/work/conspace-rooms/">CONSPACE ROOMS</a>: walk-through labyrinth of artworks by UVALISS (Alisa Feer), in the browser or prototyped as a gesture-controlled projection</li>
+          <li><a href="/work/aether-currents/">Aether Currents</a>: browser musical instrument played with bare hands through on-device hand tracking and granular synthesis</li>
+          <li><a href="/work/the-eyes-chico/">The Eyes Chico</a>: acrylic painting by Alisa Feer translated into a playable web experience and projection installation proposal</li>
+          <li><a href="/work/ethereal-path/">Ethereal Path</a>: off-axis WebGL descent steered by head and hand movement; the body is the controller</li>
+          <li><a href="/work/stereolove/">Stereolove</a>: head-coupled op-art where on-device face tracking turns the screen into an unstable optical volume</li>
+          <li><a href="/work/infinite-voidsong/">Infinite Voidsong</a>: endless generated soundscapes for focused work, with rest built into the session</li>
+          <li><a href="/work/storm-glass/">Storm Glass</a>: TouchDesigner tutorial, a thunderstorm behind rainy glass where the bass fires the lightning</li>
         </ul>
 
         <h2>Capabilities</h2>

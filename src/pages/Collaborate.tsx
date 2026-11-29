@@ -36,7 +36,7 @@ function CopyButton({ text }: { text: string }) {
       onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true), () => setCopied(false))}
       className="clinical-label text-primary-legible transition-opacity hover:opacity-70"
     >
-      {copied ? 'Copied' : 'Copy boilerplate'}
+      <span aria-live="polite">{copied ? 'Copied' : 'Copy boilerplate'}</span>
     </button>
   );
 }
@@ -135,7 +135,7 @@ export default function Collaborate() {
               },
               {
                 label: 'Tech rider',
-                value: 'A projector or LED surface, a dedicated playback/render machine, and a feed from the live audio mix where the work is audio-reactive.',
+                value: 'Provided by the venue: a projector or LED surface, a dedicated playback/render machine, and sound (plus a live audio feed where the work is audio-reactive). I supply the software as a link or an offline build.',
                 note: 'Exact specs are confirmed once the venue and format are known.',
               },
               {

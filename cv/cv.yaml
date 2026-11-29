@@ -77,22 +77,22 @@ cards:
   - image: images/CURRENTS.png
     dithered: true
     title: Aether Currents
-    url: https://sinaida.eu/work/aether-currents
+    url: https://sinaida.eu/work/aether-currents/
     body: An instrument played with bare hands. A camera reads your fingers and the field answers, so the body is the whole controller.
-    meta: Web tool · 2026
+    meta: Interactive web · 2026
 
   - image: images/CONSPACE.png
     dithered: true
     title: CONSPACE ROOMS
-    url: https://sinaida.eu/work/conspace-rooms
+    url: https://sinaida.eu/work/conspace-rooms/
     body: A labyrinth for eighteen paintings from the SOULS cycle by UVALISS. Candles lead the way, and the rooms change with every visit.
     meta: Browser labyrinth · 2026
 
   - image: images/PTITSY.png
     dithered: true
     title: Redkie Ptitsy
-    url: https://sinaida.eu/work/redkie-ptitsy
+    url: https://sinaida.eu/work/redkie-ptitsy/
     body: "Live visuals for the band Redkie Ptitsy: a full set built in TouchDesigner, with a fallback for every file."
     meta: Sklad No. 3, Moscow · 2026
 
-footer: Sinaida Krivchenko | October 2026 | new media artist, Prague
+footer: Sinaida Krivchenko | November 2026 | new media artist, Prague

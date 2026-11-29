@@ -8,7 +8,7 @@ import { notifyCookieBannerAcknowledged, notifyCookieBannerAway } from '@/lib/co
 // suffix when the policy changes substantively more than once in a day.
 //
 // Matches the "last updated" date on the privacy page.
-export const PRIVACY_POLICY_VERSION = '2026-10-15';
+export const PRIVACY_POLICY_VERSION = '2026-11-29';
 
 // Removes the stored acknowledgement and reloads so the notice shows again.
 // Guarded in a try/catch: Safari private mode throws on localStorage access.
@@ -53,6 +53,7 @@ const CookieBanner = () => {
       if (travel > 40) goAway();
     };
     const onPress = (e: Event) => {
+      if (e instanceof KeyboardEvent && ['Tab', 'Shift', 'Escape', 'Alt', 'Control', 'Meta'].includes(e.key)) return;
       if (outside(e)) goAway();
     };
     document.addEventListener('scroll', onScroll, { passive: true, capture: true });
@@ -113,13 +114,12 @@ const CookieBanner = () => {
       {/* Same container and gutter as Footer.tsx, so the notice's text starts
           on the site's own left edge instead of a narrower one of its own. */}
       <div className="site-frame">
-        {/* One row on phones too: stacked, the notice stood ~130px tall and
-            covered the hero's positioning line in the first screen. */}
+        {/* One row on phones so the notice stays compact at the bottom edge. */}
         <div className="flex flex-row items-center justify-between gap-4">
           <p className="font-clinical text-xs text-muted-foreground">
             No tracking cookies. Aggregate visit statistics only.{' '}
             <a
-              href="/privacy"
+              href="/privacy/"
               className="underline transition-colors"
             >
               Privacy Policy

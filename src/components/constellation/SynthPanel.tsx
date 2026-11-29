@@ -84,7 +84,7 @@ export default function SynthPanel({ onReset, onClose, showUnlockCard, onDismiss
     // bar only shows while a meaningful chunk of the graph is on screen and
     // never blocks anything once it's scrolled away.
     <div
-      className={`pointer-events-none fixed inset-x-0 z-60 flex flex-col items-center gap-3 px-3 transition-[opacity,bottom] duration-300 ${bannerShowing ? 'bottom-24 sm:bottom-20' : 'bottom-4'}`}
+      className={`pointer-events-none fixed inset-x-0 bottom-4 z-60 flex flex-col items-center gap-3 px-3 transition-[opacity,transform] duration-300 ${bannerShowing ? '-translate-y-20 sm:-translate-y-16' : 'translate-y-0'}`}
       style={{ opacity: visible ? 1 : 0, visibility: visible ? 'visible' : 'hidden' }}
     >
         {/* "You found it" window — retro-OS framing, matches the project readout */}
@@ -93,6 +93,7 @@ export default function SynthPanel({ onReset, onClose, showUnlockCard, onDismiss
           className="pointer-events-auto w-[min(92vw,380px)] border border-primary/60 bg-black/85 font-mono backdrop-blur-md"
           style={{ boxShadow: '0 0 24px hsl(var(--primary) / 0.28)' }}
           role="dialog"
+          aria-modal="true"
           aria-label="Audio unlocked"
         >
           <div className="flex items-center justify-between border-b border-primary/40 px-3 py-1.5">

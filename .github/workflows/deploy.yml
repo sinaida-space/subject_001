@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -40,6 +43,9 @@ jobs:
       # Fails the deploy on a high or critical advisory.
       - name: Audit dependencies
         run: npm audit --audit-level=high
+
+      - name: Typecheck and unit tests
+        run: npx tsc --noEmit && npm test
 
       # `npm run build` already materializes every SPA route as a real static
       # page (scripts/prerender-routes.mjs, chained after `vite build`): it
@@ -82,6 +88,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages

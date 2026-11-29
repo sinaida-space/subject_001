@@ -28,12 +28,10 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 // The two ways in under LET'S TALK: write, or book a call. COPY EMAIL puts the
-// address on the clipboard and never on the page, so neither scrapers nor
-// visitors see it; the line beside the buttons says what to do next. Opening a
-// mail app was dropped: on desktops most people write from webmail, and a mail
-// app opening unasked is what they hate. Only if the copy fails does the
-// address show, so nobody is left without it. Without JavaScript the link leads
-// to the address written out in the privacy policy.
+// address on the clipboard and never on the page, so visitors can paste it into
+// any mail client. Only if the copy fails does the address show, so nobody is
+// left without it. Without JavaScript the link leads to the privacy policy's
+// contact section.
 export default function ContactLinks() {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   // counts copies, so a second press redraws the hint line as fresh feedback
@@ -61,7 +59,7 @@ export default function ContactLinks() {
         href="/privacy/#contact-me"
         role="button"
         onClick={onCopy}
-        className={`font-mono text-[12px] uppercase tracking-[0.15em] px-6 py-3 transition-all duration-300 cursor-pointer select-none ${linkFocus}`}
+        className={`font-mono text-[12px] uppercase tracking-[0.15em] px-6 py-3 transition-[color,background-color,border-color] duration-300 cursor-pointer select-none ${linkFocus}`}
         style={style}
         onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }}
         onPointerLeave={() => setHover(false)}
@@ -76,7 +74,7 @@ export default function ContactLinks() {
       <a
         href="https://calendly.com/sinaida"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
         className={`font-mono text-[13px] text-foreground/60 transition-colors hover:text-primary-legible ${linkFocus}`}
       >
         Book a call ↗

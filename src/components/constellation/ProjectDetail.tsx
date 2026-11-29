@@ -456,7 +456,7 @@ export default function ProjectDetail({
       )}
       <div
         ref={cardRef}
-        className="relative w-full max-w-3xl transition-all duration-180 ease-out md:max-w-[1400px]"
+        className="relative w-full max-w-3xl transition-[opacity,transform] duration-180 ease-out md:max-w-[1400px]"
         style={{
           background: 'hsl(var(--background))',
           border: '1px solid hsl(var(--sinaida-red))',
