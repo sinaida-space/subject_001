@@ -361,10 +361,8 @@ export default function HeroSection() {
           onMouseMove={glowing ? undefined : enterTunnel}
           onMouseLeave={stopTunnel}
         >
-          {/* The scramble writes noise into the DOM for the length of the reveal,
-              so assistive tech reading early got garbage (audit 2026-08-02, F-006).
-              Every visual layer is hidden from it and the true string is exposed
-              once, unanimated. */}
+          {/* Every visual scramble layer is hidden from assistive tech, and the
+              true string is exposed once, unanimated. */}
           <span className="sr-only">{EYEBROW}</span>
           {/* the one-line eyebrow, measured: plain text in the same face */}
           <span ref={eyebrowMeasureRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 whitespace-nowrap">{EYEBROW}</span>
