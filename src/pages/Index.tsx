@@ -8,7 +8,6 @@ import ServicesTerminal from '@/components/ServicesTerminal';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import MoleculeBreak, { SectionBand } from '@/components/MoleculeBreak';
-import WorkBuild from '@/components/WorkBuild';
 import QuoteGate from '@/components/QuoteGate';
 import QuoteStage from '@/components/QuoteStage';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -119,13 +118,7 @@ const Index = () => {
         )}
         <MoleculeBreak id="dopamine" />
         {/* HOW + WHAT — skills and every project, one living Signal Map */}
-        {full ? (
-          <WorkBuild>
-            <Constellation />
-          </WorkBuild>
-        ) : (
-          <Constellation />
-        )}
+        <Constellation />
         <MoleculeBreak id="serotonin" />
         <ServicesTerminal />
         <MoleculeBreak id="oxytocin" raised={full} />

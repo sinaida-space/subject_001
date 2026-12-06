@@ -109,7 +109,6 @@ export default function Constellation() {
             <div
               ref={graphBoundsRef}
               data-build-track
-              className={mode === 'full' && !IS_COARSE ? 'md:sticky md:top-[5vh]' : undefined}
             >
               {mode === 'full' && (
                 <Suspense fallback={<ConstellationLite onActiveProject={setActive} />}>
@@ -144,8 +143,6 @@ export default function Constellation() {
             {/* Readout opens as a fixed-position modal window (ProjectDetail) —
                same treatment on every screen size, doesn't affect page layout. */}
             {openProject && <ProjectDetail project={openProject} onClose={closeProject} origin={mode === 'full' ? openOrigin : undefined} />}
-
-            {mode === 'full' && !IS_COARSE && <div data-build-room aria-hidden="true" className="hidden md:block" style={{ height: '90vh' }} />}
             </div>
           </div>
         </div>
