@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { projectById, PROJECTS } from '@/data/projects';
 import VideoEmbed from '@/components/VideoEmbed';
@@ -11,15 +11,12 @@ import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { useRenderMode } from '@/hooks/useRenderMode';
-import { useMounted } from '@/lib/hydration';
 import { usePageMeta, SITE_NAME } from '@/hooks/usePageMeta';
 import { CaseDiveControls, ProcessFloor, RelatedWorks } from '@/components/dive/CaseDive';
 import { markHomeReturn } from '@/lib/homeScroll';
 import { withProjectNames } from '@/lib/projectNames';
 import { DitherHeading, DrawnRule } from '@/components/PageParts';
 import WorkFacts from '@/components/WorkFacts';
-
-const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 const INLINE_LINK_CLASS =
   'text-primary-legible underline decoration-primary-legible/40 underline-offset-2 transition-opacity hover:opacity-70';
@@ -81,7 +78,6 @@ export default function WorkCase() {
   const cs = project?.caseStudy;
   const [heroLoaded, setHeroLoaded] = useState(false);
   // the starfield is browser-only, after the first commit
-  const mounted = useMounted();
   const { mode } = useRenderMode();
   // DEPTH 02: the process floor lives on the same route
   const [search] = useSearchParams();
@@ -109,14 +105,7 @@ export default function WorkCase() {
   const next = cases[(at + 1) % cases.length];
 
   return (
-    <div className="relative min-h-screen bg-background">
-      {/* Same starfield as the homepage, dialed way down — a subtle sense of
-          continuity behind a page that's mostly here to be read. */}
-      {mode === 'full' && mounted && (
-        <Suspense fallback={null}>
-          <ParticleField />
-        </Suspense>
-      )}
+    <div className="relative min-h-screen">
       <Header />
       <main id="main-content" tabIndex={-1} className="container relative z-10 mx-auto max-w-6xl px-6 pt-40 pb-24 md:pt-32 lg:pt-36">
         {depth === 2 ? (

@@ -3,7 +3,7 @@ import { useRenderMode } from '@/hooks/useRenderMode';
 import { heroTunnelBus } from '@/lib/heroTunnelBus';
 import { pointerArmed } from '@/lib/pointerIntent';
 import { MoleculeNote } from '@/components/MoleculeBreak';
-import { useHeroWhisper, WHISPER_QUESTIONS } from '@/components/HeroSection';
+import { useHeroWhisper, WHISPER_QUESTIONS } from '@/hooks/useHeroWhisper';
 import DitherPreview from '@/components/constellation/DitherPreview';
 import ProjectDetail from '@/components/constellation/ProjectDetail';
 import { PROJECTS, type Project, type ProjectKind } from '@/data/projects';

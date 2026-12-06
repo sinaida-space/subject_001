@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { Button } from '@/components/ui/button';
 import { notifyCookieBannerAcknowledged, notifyCookieBannerAway } from '@/lib/cookieBannerVisibility';
 
 // Bump this when the Privacy Policy's substance changes, so an acknowledgement
@@ -127,14 +126,13 @@ const CookieBanner = () => {
           </p>
 
           <div className="shrink-0">
-            <Button
+            <button
+              type="button"
               onClick={handleAcknowledge}
-              variant="outline"
-              size="sm"
-              className="font-clinical text-xs tracking-widest uppercase border-border text-foreground hover:bg-accent/10 hover:text-foreground"
+              className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md border border-border bg-background px-3 font-clinical text-xs font-medium uppercase tracking-widest text-foreground ring-offset-background transition-colors hover:bg-accent/10 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               GOT IT
-            </Button>
+            </button>
           </div>
         </div>
       </div>

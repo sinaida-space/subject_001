@@ -486,7 +486,7 @@ const CSS_ENTRIES: Entry[] = [
     what: 'Static paper grain with rare red points over the Chalk page (html[data-mode="lite"] body::after).',
     stage: 'the Chalk render mode, a fixed layer on the whole page',
     params: [
-      ['tile', 'public/grain-lite.png at 256 px'],
+      ['tile', 'public/grain-lite.avif (.webp fallback) at 256 px'],
       ['blend', 'multiply, opacity 0.28'],
       ['z-index', '45', 'under the header (z-50)'],
     ],

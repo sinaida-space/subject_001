@@ -1,7 +1,8 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, type ComponentType } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useState, type ComponentType } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
 import CustomCursor from "@/components/CustomCursor";
 import CookieBanner from "@/components/CookieBanner";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import WebMcpTools from "@/components/WebMcpTools";
 import RouteEnhancer from "@/components/RouteEnhancer";
 import DiveHost from "@/components/dive/DiveHost";
@@ -21,10 +22,61 @@ const WorkCase = lazy(routeChunks.work);
 const Practice = lazy(routeChunks.practice);
 const EffectsOverview = lazy(routeChunks.effects);
 const NotFound = lazy(routeChunks.notFound);
+const ParticleField = lazy(() => import("@/components/ParticleField"));
 
 const RouteFallback = () => (
   <div className="min-h-screen bg-background" aria-hidden="true" />
 );
+
+// Single persistent WebGL starfield shared across routes (full mode only).
+// Mounted once the browser is idle after hydration so Three.js never competes
+// with first paint, and kept alive across client-side navigations so the WebGL
+// context and shaders are not torn down and recompiled per page.
+const SiteField = () => {
+  const { mode } = useRenderMode();
+  const { pathname } = useLocation();
+  const [ready, setReady] = useState(false);
+  const full = mode === "full";
+  const hidden = pathname.startsWith("/drafts/effects");
+
+  useEffect(() => {
+    if (!full || ready) return;
+    let live = true;
+    let cancelIdle: (() => void) | undefined;
+    afterHydration(() => {
+      if (!live) return;
+      const w = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (w.requestIdleCallback) {
+        const id = w.requestIdleCallback(() => {
+          if (live) setReady(true);
+        }, { timeout: 1200 });
+        cancelIdle = () => w.cancelIdleCallback?.(id);
+      } else {
+        const id = window.setTimeout(() => {
+          if (live) setReady(true);
+        }, 200);
+        cancelIdle = () => window.clearTimeout(id);
+      }
+    });
+    return () => {
+      live = false;
+      cancelIdle?.();
+    };
+  }, [full, ready]);
+
+  if (!full || !ready || hidden) return null;
+  const isHome = pathname === "/" || pathname === "";
+  return (
+    <ErrorBoundary fallback={null} onError={(e) => console.error("ParticleField crashed:", e)}>
+      <Suspense fallback={null}>
+        <ParticleField flight={isHome} subtle={!isHome} />
+      </Suspense>
+    </ErrorBoundary>
+  );
+};
 
 // Full mode only: the red halation on large display headlines. Idle at rest.
 const SiteLight = () => {
@@ -114,6 +166,7 @@ export const AppRoutes = ({ pages = {} }: { pages?: HydratedPages }) => {
     <RouteEnhancer />
     <DiveHost />
     {/* site-wide, every route: the red arrow in both modes, on Void and on Chalk */}
+    <SiteField />
     <CustomCursor />
     <SiteLight />
     <WebMcpTools />

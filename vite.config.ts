@@ -73,6 +73,6 @@ export default defineConfig(() => ({
   plugins: [react()],
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, "./src") },
-    dedupe: ["react", "react-dom", "react/jsx-runtime", "three", "@react-three/fiber", "@react-three/drei"],
+    dedupe: ["react", "react-dom", "react/jsx-runtime", "three", "@react-three/fiber"],
   },
 }));

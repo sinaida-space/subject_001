@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
@@ -9,11 +8,7 @@ import { DrawnRule, KICKER_CLASS, H2_CLASS, LEAD_CLASS, BODY_CLASS, PAGE_MAIN_CL
 import NotFound from '@/pages/NotFound';
 import { PROJECTS, KIND_LABEL, type Project } from '@/data/projects';
 import { PRACTICES, PRACTICE_SHARED_LINE, practiceById, practicePath, type Practice as PracticeT } from '@/data/practices';
-import { useRenderMode } from '@/hooks/useRenderMode';
-import { useMounted } from '@/lib/hydration';
 import { usePageMeta, SITE_NAME } from '@/hooks/usePageMeta';
-
-const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 // Practice pages: one page per practice tag, listing every work in
 // it, plus an index of all practices at /practice. Their job is finding work
@@ -125,19 +120,11 @@ function PracticeDetail({ practice }: { practice: PracticeT }) {
 
 export default function Practice() {
   const { slug } = useParams();
-  const { mode } = useRenderMode();
-  // the starfield is browser-only, after the first commit
-  const mounted = useMounted();
   const practice = slug ? practiceById(slug) : undefined;
   if (slug && !practice) return <NotFound />;
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      {mode === 'full' && mounted && (
-        <Suspense fallback={null}>
-          <ParticleField />
-        </Suspense>
-      )}
+    <div className="relative min-h-screen text-foreground">
       <Header />
       <main id="main-content" tabIndex={-1} className={PAGE_MAIN_CLASS}>
         {practice ? <PracticeDetail practice={practice} /> : <PracticeIndex />}

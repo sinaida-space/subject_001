@@ -1,13 +1,10 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { useRenderMode } from '@/hooks/useRenderMode';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import Starway from '@/components/Starway';
 import { BackLink, H1_CLASS, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, RuledRows } from '@/components/PageParts';
-
-const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 const MCP_URL = 'https://sinaida.eu/mcp';
 
@@ -47,15 +44,8 @@ const Machines = () => {
     canonical: 'https://sinaida.eu/machines/',
   });
 
-  const { mode } = useRenderMode();
-
   return (
-    <div className="relative min-h-screen bg-background">
-      {mode === 'full' && (
-        <Suspense fallback={null}>
-          <ParticleField />
-        </Suspense>
-      )}
+    <div className="relative min-h-screen">
       <Header />
       <main id="main-content" tabIndex={-1} className={PAGE_MAIN_CLASS}>
         <BackLink />

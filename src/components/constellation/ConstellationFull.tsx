@@ -275,10 +275,9 @@ function labelSize(base: number, min: number): number {
 
 interface Props {
   onActiveProject?: (p: GraphNode['project'] | null) => void;
-  onPointerPosition?: (x: number, y: number) => void;
 }
 
-export default function ConstellationFull({ onActiveProject, onPointerPosition }: Props) {
+export default function ConstellationFull({ onActiveProject }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -1425,7 +1424,6 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
       setActive(node ? node.id : null);
       if (node) showTooltip(node);
       else setTooltip(null);
-      onPointerPosition?.(e.clientX, e.clientY);
     }
     const overStar = !!hitTest(x, y);
     canvasRef.current!.style.cursor = overStar ? 'pointer' : 'grab';
