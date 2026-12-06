@@ -74,12 +74,12 @@ sections:
       - {label: "Based in", value: "Prague, CZ"}
 
 cards:
-  - image: images/CURRENTS.png
+  - image: images/WILIS_VEIL.png
     dithered: true
-    title: Aether Currents
-    url: https://sinaida.eu/work/aether-currents/
-    body: An instrument played with bare hands. A camera reads your fingers and the field answers, so the body is the whole controller.
-    meta: Interactive web · 2026
+    title: Wili’s Veil
+    url: https://sinaida.eu/work/wilis-veil/
+    body: An interactive guide to Giselle structured as the 1841 Salle Le Peletier. Archival engravings become WebGL2 fields of light, and Adam’s motifs are synthesised live.
+    meta: Experience design · 2026
 
   - image: images/CONSPACE.png
     dithered: true
@@ -95,4 +95,4 @@ cards:
     body: "Live visuals for the band Redkie Ptitsy: a full set built in TouchDesigner, with a fallback for every file."
     meta: Sklad No. 3, Moscow · 2026
 
-footer: Sinaida Krivchenko | November 2026 | new media artist, Prague
+footer: Sinaida Krivchenko | December 2026 | new media artist, Prague

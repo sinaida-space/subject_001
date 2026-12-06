@@ -22,6 +22,13 @@ import conspacePraktika01 from '@/assets/conspace-praktika-01.avif';
 import conspacePraktika02 from '@/assets/conspace-praktika-02.avif';
 import conspacePraktika03 from '@/assets/conspace-praktika-03.avif';
 import conspacePraktika04 from '@/assets/conspace-praktika-04.avif';
+import workWilisVeil from '@/assets/work-wilis-veil.webp';
+import workWilisVeil640 from '@/assets/work-wilis-veil-640.webp';
+import workWilisVeil1024 from '@/assets/work-wilis-veil-1024.webp';
+import wilisVeilRitman from '@/assets/wilis-veil-ritman-library.webp';
+import wilisVeilPiano from '@/assets/wilis-veil-piano-sheets.webp';
+import wilisVeilScreenScenes from '@/assets/wilis-veil-screen-scenes.webp';
+import wilisVeilScreenGramophone from '@/assets/wilis-veil-screen-gramophone.webp';
 import type { Dialect } from '@/lib/diveBus';
 
 export type ProjectKind =
@@ -101,6 +108,12 @@ export interface CaseStudy {
   sections?: { heading: string; paragraphs: string[] }[];
   /** exhibitions where the piece was shown, with documentation photos */
   exhibitions?: CaseExhibition[];
+  /** research or process photographs and screenshots shown in a labeled gallery */
+  gallery?: {
+    heading: string;
+    note?: string;
+    photos: (CaseExhibitionPhoto & { caption?: string; wide?: boolean })[];
+  };
   /** labeled video sections, in order */
   media?: CaseMedia[];
   method?: CaseMethod;
@@ -178,6 +191,8 @@ export interface Project {
   listed?: boolean;
   /** bright star in the constellation, but left out of the plain index */
   unlisted?: boolean;
+  /** set to false to omit from the Constellation graph while keeping the case page and strip */
+  constellation?: boolean;
   /** full written piece behind the project, opens as a text popup */
   essay?: {
     contentWarning?: string;
@@ -588,6 +603,121 @@ export const PROJECTS: Project[] = [
   },
 
   {
+    id: 'wilis-veil',
+    dialect: 'dither',
+    madeBy: [
+      'Idea, research, experience design, art direction, agentic coding: Sinaida Krivchenko',
+    ],
+    title: 'Wili’s\u00A0Veil',
+    kind: 'game',
+    tagline: 'An 1841 Paris opera house rebuilt as a living interactive guide to Giselle',
+    short: 'Experience design and\u00A0an\u00A0AI-native living archive for\u00A0Giselle',
+    blurb:
+      'An\u00A0interactive guide to\u00A0the\u00A0ballet Giselle, structured as\u00A0the\u00A01841 Salle Le\u00A0Peletier in\u00A0Paris. Visitors walk inside 1840s engravings rebuilt in\u00A0WebGL2, hear Adolphe Adam’s motifs synthesised live, and\u00A0compare productions across primary\u00A0sources.',
+    role: 'Idea, research, experience design, art direction, agentic coding',
+    practices: ['interactive-web', 'generative-sound'],
+    made: 'Plain HTML, CSS and\u00A0ES modules with WebGL2, live Web Audio synthesis and\u00A0local depth-map models, built through agentic\u00A0coding',
+    skills: ['creative-web', 'generative-sound', 'algorithmic-systems', 'perception-media'],
+    url: 'https://wilis-veil.sinaida.eu/',
+    image: workWilisVeil,
+    imageSrcSet: `${workWilisVeil640} 640w, ${workWilisVeil1024} 1024w, ${workWilisVeil} 1456w`,
+    links: [
+      { label: 'Enter Wili’s\u00A0Veil', url: 'https://wilis-veil.sinaida.eu/' },
+      { label: 'Sources', url: 'https://wilis-veil.sinaida.eu/sources.html' },
+      { label: 'GitHub', url: 'https://github.com/sinaida-space/wilis-veil' },
+    ],
+    badges: ['sound'],
+    featured: true,
+    weight: 1.3,
+    caseStudy: {
+      kindLabel: 'Experience design',
+      intro: [
+        'Wili’s Veil is\u00A0an\u00A0interactive guide to\u00A0the\u00A0ballet Giselle. It\u00A0opens onto the\u00A01841 floor plan of\u00A0the\u00A0Salle Le\u00A0Peletier in\u00A0Paris, where each room opens a\u00A0chapter of\u00A0the\u00A0story.',
+        'Sinaida researched the\u00A0ballet across books, piano scores and\u00A0public-domain museum archives, designed the\u00A0experience, and\u00A0directed AI coding agents to\u00A0build the\u00A0site.',
+      ],
+      heroCta: { label: 'Enter Wili’s\u00A0Veil', url: 'https://wilis-veil.sinaida.eu/' },
+      sections: [
+        {
+          heading: 'Design',
+          paragraphs: [
+            'The\u00A0visual system follows Armin Hofmann’s 1959 Basel poster for\u00A0Giselle (MoMA). Stage pages stay black (#000) with 1840s engravings unfolded into points of\u00A0light; reading pages shift to\u00A0Swiss 12-column magazine paper (#f2f0ec).',
+            'First-time viewers can start with Ballet\u00A0101; researchers can compare productions on\u00A0Through the\u00A0Veil, strictly where published sources place\u00A0them. The\u00A0whole archive also compiles into a\u00A0plain-text edition that reads without\u00A0JavaScript.',
+          ],
+        },
+        {
+          heading: 'How it was made',
+          paragraphs: [
+            'Depth maps: Sinaida started with Depth Anything V2 Small, whose 512\u00A0px output left ragged edges on\u00A01600–2000\u00A0px prints. Depth Anything V2 Large carries a\u00A0CC BY-NC 4.0 licence, so\u00A0she switched to\u00A0Marigold depth v1-0 under Apache\u00A02.0. Both models ran locally from Hugging Face to\u00A0unfold each engraving into 3D\u00A0points.',
+            'Sound: synthesised live in\u00A0the\u00A0browser with the\u00A0Web Audio API, with no\u00A0audio files. Optical music recognition (OMR) failed on\u00A0the\u00A01841 piano score, so\u00A0Claude Opus read the\u00A0pages at\u00A0600\u00A0dpi as\u00A0images.',
+            'Workflow: plain HTML, CSS and\u00A0ES modules directed through Sinaida’s own agent skills, [aliens-built-my-website](https://github.com/sinaida-space/aliens-built-my-website) and\u00A0the\u00A0orchestrator [Mahler](https://github.com/sinaida-space/mahler-the-orchestrator). Cover image: Midjourney.',
+          ],
+        },
+      ],
+      gallery: {
+        heading: 'Process',
+        photos: [
+          {
+            image: wilisVeilRitman,
+            alt: 'Symbolism in Nineteenth-Century Ballet by Margaret Fleming-Markarian on a reading table at the Ritman Library',
+            caption: 'Ritman Library, Amsterdam. Photo by\u00A0Sinaida.',
+            width: 959,
+            height: 1280,
+          },
+          {
+            image: wilisVeilPiano,
+            alt: 'Piano score of Giselle ou Les Wilis by Adolphe Adam on an upright piano',
+            caption: 'Piano score of\u00A0Adolphe Adam’s Giselle. Photo by\u00A0Sinaida.',
+            width: 816,
+            height: 1250,
+          },
+          {
+            image: wilisVeilScreenScenes,
+            alt: 'Act II moonlit forest scene in Wili’s Veil rendered as WebGL2 points of light',
+            caption: 'Website screenshot: [Act\u00A0II in\u00A0WebGL2 ↗](https://wilis-veil.sinaida.eu/theatre.html#scene-8), an\u00A01845 engraving unfolded into 3D\u00A0points of\u00A0light.',
+            width: 1440,
+            height: 900,
+            wide: true,
+          },
+          {
+            image: wilisVeilScreenGramophone,
+            alt: 'The gramophone player in Wili’s Veil synthesising Adolphe Adam’s 1841 score in Web Audio',
+            caption: 'Website screenshot: [The\u00A0gramophone ↗](https://wilis-veil.sinaida.eu/gramophone.html), Adolphe Adam’s 1841 motifs synthesised live in\u00A0Web\u00A0Audio.',
+            width: 1440,
+            height: 900,
+            wide: true,
+          },
+        ],
+      },
+      method: {
+        trace: '> experience_pipeline.trace() // archive → theatre',
+        stages: [
+          { label: 'Research', detail: 'Books, 1841 piano score and\u00A0public-domain museum prints with strict Public Domain and\u00A0CC0 hygiene.' },
+          { label: 'Theatre floor plan', detail: 'The\u00A01841 Salle Le\u00A0Peletier plan organises fourteen pages into six\u00A0rooms.' },
+          { label: 'Local depth + WebGL2', detail: 'Marigold depth v1-0 (Apache 2.0) run locally from Hugging Face, unfolding 1840s prints into 3D\u00A0points.' },
+          { label: 'Live Web Audio', detail: '1841 score read at\u00A0600\u00A0dpi by\u00A0Claude Opus and\u00A0synthesised live in\u00A0the\u00A0browser.' },
+          { label: 'Agentic build', detail: 'Plain ES modules directed with aliens-built-my-website and\u00A0Mahler, checked by\u00A0Playwright smoke\u00A0tests.' },
+        ],
+        footer: '> idea, research, experience design, art direction, agentic coding: Sinaida Krivchenko · Apache 2.0 code · texts & concept © 2026 Sinaida Krivchenko',
+      },
+      credits: [
+        'Concept, research, experience design, art direction & agentic coding: Sinaida Krivchenko · sinaida.eu · @sin.ai.da',
+        'Archival prints & sources: NYPL, Library of Congress, Metropolitan Museum of Art, Musée Carnavalet, Internet Archive (full list on https://wilis-veil.sinaida.eu/sources.html)',
+        'Typefaces: Inter & Geist Pixel (SIL Open Font License)',
+      ],
+      links: [
+        { label: 'Sources', url: 'https://wilis-veil.sinaida.eu/sources.html' },
+        { label: 'GitHub', url: 'https://github.com/sinaida-space/wilis-veil' },
+      ],
+      order: {
+        heading: 'For a theatre, museum or brand',
+        body:
+          'An\u00A0archive, a\u00A0repertoire, a\u00A0collection or\u00A0a\u00A0complex story turned into a\u00A0fast, navigable world in\u00A0the\u00A0browser. Sinaida handles the\u00A0idea, research, experience design and\u00A0AI-native build end to\u00A0end, with strict licensing hygiene and\u00A0zero\u00A0tracking.',
+        suffix: 'to build a digital exhibition or interactive world.',
+      },
+    },
+  },
+
+  {
     id: 'aether-currents',
     dialect: 'ascii',
     madeBy: [
@@ -614,7 +744,6 @@ export const PROJECTS: Project[] = [
       { label: 'GitHub', url: 'https://github.com/sinaida-space/aether-currents' },
     ],
     badges: ['camera', 'sound'],
-    featured: true,
     weight: 1.2,
     essay: {
       paragraphs: [
@@ -709,7 +838,6 @@ export const PROJECTS: Project[] = [
     badges: ['camera'],
     weight: 0.7,
     background: true,
-    listed: true,
     caseStudy: {
       kindLabel: 'Interactive web',
       intro: [

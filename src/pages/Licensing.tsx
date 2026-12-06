@@ -44,7 +44,7 @@ const ROWS: Row[] = [
   {
     project: 'CONSPACE ROOMS',
     code: 'Apache 2.0',
-    artwork: 'CC BY-NC-ND 4.0',
+    artwork: 'Environment and visual design CC BY-NC-ND 4.0; SOULS artworks & voice by Alisa Feer: all rights reserved',
     repo: 'https://github.com/sinaida-space/conspace-rooms',
     files: ['LICENSE', 'LICENSE-ARTWORK', 'NOTICE', 'THIRD-PARTY.md'],
 },
@@ -95,6 +95,13 @@ const ROWS: Row[] = [
     code: 'Project files for Patreon members',
     artwork: 'All rights reserved',
     repo: 'https://youtu.be/hwFttiCKbrU',
+  },
+  {
+    project: 'Wili’s Veil',
+    code: 'Apache 2.0',
+    artwork: 'Texts, research and design: all rights reserved; archival prints keep their own licences',
+    repo: 'https://github.com/sinaida-space/wilis-veil',
+    files: ['LICENSE', 'NOTICE'],
   },
 ];
 

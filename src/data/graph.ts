@@ -94,10 +94,12 @@ export function buildGraph(): { nodes: GraphNode[]; edges: GraphEdge[] } {
   const nodes: GraphNode[] = [];
   const edges: GraphEdge[] = [];
 
+  const graphProjects = PROJECTS.filter((p) => p.constellation !== false);
+
   // Only include skills that at least one project actually uses, so the
   // graph never shows an orphan star.
   const usedSkills = new Set<string>();
-  PROJECTS.forEach((p) => p.skills.forEach((s) => usedSkills.add(s)));
+  graphProjects.forEach((p) => p.skills.forEach((s) => usedSkills.add(s)));
 
   SKILLS.filter((s) => usedSkills.has(s.id)).forEach((s) => {
     nodes.push({
@@ -111,7 +113,7 @@ export function buildGraph(): { nodes: GraphNode[]; edges: GraphEdge[] } {
     });
   });
 
-  PROJECTS.forEach((p) => {
+  graphProjects.forEach((p) => {
     // A project inherits the colour of its dominant category (first skill's).
     const firstSkill = p.skills.map(skillById).find(Boolean);
     const category: Category = firstSkill ? firstSkill.category : 'code';

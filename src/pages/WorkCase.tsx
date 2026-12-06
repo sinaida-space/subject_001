@@ -264,6 +264,47 @@ export default function WorkCase() {
               </section>
             ))}
 
+            {/* ── Research / process photo gallery ── */}
+            {cs.gallery && cs.gallery.photos.length > 0 && (
+              <section className="mt-10">
+                <h2 className="clinical-label mb-3 text-primary-legible">{cs.gallery.heading}</h2>
+                {cs.gallery.note && (
+                  <p className="max-w-[70ch] font-mono text-[15px] leading-relaxed text-foreground/80">
+                    {cs.gallery.note}
+                  </p>
+                )}
+                <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  {cs.gallery.photos.map((photo) => (
+                    <figure key={photo.image} className={photo.wide ? 'sm:col-span-2' : undefined}>
+                      {photo.wide ? (
+                        <img
+                          src={photo.image}
+                          alt={photo.alt}
+                          width={photo.width}
+                          height={photo.height}
+                          loading="lazy"
+                          className="w-full object-cover"
+                          style={{ border: '1px solid hsl(var(--sinaida-red) / 0.35)' }}
+                        />
+                      ) : (
+                        <DitherReveal
+                          src={photo.image}
+                          alt={photo.alt}
+                          aspect={photo.width / photo.height}
+                          className="w-full"
+                        />
+                      )}
+                      {photo.caption && (
+                        <figcaption className="mt-2 font-mono text-[13px] leading-relaxed text-foreground/65">
+                          {renderInline(photo.caption)}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* ── Exhibitions — where the work was shown, with documentation photos ── */}
             {cs.exhibitions?.map((ex) => (
               <section key={`${ex.title}-${ex.dates}`} className="mt-10">
