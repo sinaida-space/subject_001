@@ -57,11 +57,9 @@ export default function Constellation() {
     <section ref={sectionRef} id="work" className="relative z-10 py-16 md:py-20">
       <div className="site-frame">
         <div className={mode === 'full' ? 'flex flex-col gap-8 md:gap-12' : 'flex flex-col'}>
-          {/* The heading spans the frame above the map. In full mode it is a
-              StarTitle like every section name; WorkBuild times its
-              pull on the h2 inside it. */}
+          {/* The heading spans the frame above the map. */}
           {mode === 'full' ? (
-            <div ref={headingRef} data-work-heading className="shrink-0">
+            <div ref={headingRef} className="shrink-0">
               <StarTitle
                 text="Body of Work"
                 caption={
@@ -72,7 +70,7 @@ export default function Constellation() {
               />
             </div>
           ) : (
-            <div ref={headingRef} data-work-heading>
+            <div ref={headingRef}>
               <LiteTitle
                 text="Body of Work"
                 titleStyle={{ fontSize: 'clamp(26px, 7.5vw, 40px)' }}
@@ -102,14 +100,8 @@ export default function Constellation() {
                whole flex-1 wrapper below — that wrapper also contains the
                plain list, which would let the card's clamp range extend
                down into that list's text. */}
-            {/* In full mode on desktop the graph holds still while it builds
-                itself (WorkBuild): sticky over its own scroll room below. */}
-            {/* the graph and its build room share one box, so the graph lets go where the room ends */}
             <div>
-            <div
-              ref={graphBoundsRef}
-              data-build-track
-            >
+            <div ref={graphBoundsRef}>
               {mode === 'full' && (
                 <Suspense fallback={<ConstellationLite onActiveProject={setActive} />}>
                   <ConstellationFull onActiveProject={setActive} onPointerPosition={(x, y) => setPointerPos({ x, y })} />

@@ -55,8 +55,7 @@ const RULE = 'pointer-events-none absolute inset-x-0 h-px bg-foreground/15';
 
 function BioRows() {
   return (
-    // data-work-source: WorkBuild pours BODY OF WORK out of this table
-    <div className="relative" data-work-source>
+    <div className="relative">
       {BIO_ROWS.map(([key, val]) => (
         <div
           key={key}
