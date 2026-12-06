@@ -23,7 +23,6 @@ const MOBILE_RESERVED_HEIGHT = Math.max(MOBILE_BAND_HEIGHT, Math.round(buildGrap
 export default function Constellation() {
   const { mode } = useRenderMode();
   const [active, setActive] = useState<GraphNode['project'] | null>(null);
-  const [pointerPos, setPointerPos] = useState({ x: 0, y: 0 });
   const [openId, setOpenId] = useState<string | null>(null);
   const openedByDive = useRef(false);
   const [openOrigin, setOpenOrigin] = useState<FocusOrigin | undefined>();
@@ -104,7 +103,7 @@ export default function Constellation() {
             <div ref={graphBoundsRef}>
               {mode === 'full' && (
                 <Suspense fallback={<ConstellationLite onActiveProject={setActive} />}>
-                  <ConstellationFull onActiveProject={setActive} onPointerPosition={(x, y) => setPointerPos({ x, y })} />
+                  <ConstellationFull onActiveProject={setActive} />
                 </Suspense>
               )}
             </div>

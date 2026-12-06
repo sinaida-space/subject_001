@@ -7,7 +7,7 @@ import workRedkiePtitsy from '@/assets/work-redkie-ptitsy.webp';
 import workRedkiePtitsy640 from '@/assets/work-redkie-ptitsy-640.webp';
 import workRedkiePtitsy1024 from '@/assets/work-redkie-ptitsy-1024.webp';
 import workEyesChico from '@/assets/work-eyes-chico.webp';
-import eyesChicoPainting from '@/assets/work-eyes-chico-painting.jpg';
+import eyesChicoPainting from '@/assets/work-eyes-chico-painting.avif';
 import workAetherCurrents from '@/assets/work-aether-currents.webp';
 import workAetherCurrents640 from '@/assets/work-aether-currents-640.webp';
 import workAetherCurrents1024 from '@/assets/work-aether-currents-1024.webp';
@@ -18,10 +18,10 @@ import workStormGlass from '@/assets/work-storm-glass.webp';
 import workConspaceRooms from '@/assets/work-conspace-rooms.webp';
 import workConspaceRooms640 from '@/assets/work-conspace-rooms-640.webp';
 import workConspaceRooms1024 from '@/assets/work-conspace-rooms-1024.webp';
-import conspacePraktika01 from '@/assets/conspace-praktika-01.webp';
-import conspacePraktika02 from '@/assets/conspace-praktika-02.webp';
-import conspacePraktika03 from '@/assets/conspace-praktika-03.webp';
-import conspacePraktika04 from '@/assets/conspace-praktika-04.webp';
+import conspacePraktika01 from '@/assets/conspace-praktika-01.avif';
+import conspacePraktika02 from '@/assets/conspace-praktika-02.avif';
+import conspacePraktika03 from '@/assets/conspace-praktika-03.avif';
+import conspacePraktika04 from '@/assets/conspace-praktika-04.avif';
 import type { Dialect } from '@/lib/diveBus';
 
 export type ProjectKind =

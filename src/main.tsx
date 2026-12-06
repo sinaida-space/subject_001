@@ -1,6 +1,4 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
-// Must be evaluated before render: it reads the static shell React replaces.
-import "./lib/staticShell";
 import App from "./App.tsx";
 import { hydration } from "./lib/hydration";
 import { routeChunks } from "./lib/routeChunks";
