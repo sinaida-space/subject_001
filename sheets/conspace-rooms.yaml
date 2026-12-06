@@ -56,8 +56,8 @@ sections:
   - track: left
     heading: Contact
     fields:
-      - {label: "Live", value: "conspace-rooms.vercel.app", url: "https://conspace-rooms.vercel.app/?lang=en"}
-      - {label: "Rider", value: "gallery rider", url: "https://conspace-rooms.vercel.app/rider.html?lang=en"}
+      - {label: "Live", value: "conspace.sinaida.eu", url: "https://conspace.sinaida.eu/?lang=en"}
+      - {label: "Rider", value: "gallery rider", url: "https://conspace.sinaida.eu/rider.html?lang=en"}
       - {label: "Write", value: "sinaida.eu/#contact", url: "https://sinaida.eu/#contact"}
 
 cards:

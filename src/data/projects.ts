@@ -394,12 +394,12 @@ export const PROJECTS: Project[] = [
       'A walk-through web installation made with UVALISS (Alisa Feer). Works from her SOULS series hang in a labyrinth of half-lit rooms that the browser builds as you walk: hospital corridors, a grandmother\u2019s flat, pale rooms dissolving into light. The music is generated as you go, and nothing about the visitor is\u00A0kept.',
     practices: ['gesture', 'interactive-web', 'projection', 'generative-sound', 'collaborations'],
     skills: ['interactive-installations', 'body-tracking', 'creative-web', 'generative-sound'],
-    url: 'https://conspace-rooms.vercel.app/',
+    url: 'https://conspace.sinaida.eu/',
     video: 'oSWzQ4ds8BI',
     image: workConspaceRooms,
     imageSrcSet: `${workConspaceRooms640} 640w, ${workConspaceRooms1024} 1024w, ${workConspaceRooms} 1344w`,
     links: [
-      { label: 'Visit the experience', url: 'https://conspace-rooms.vercel.app/' },
+      { label: 'Visit the experience', url: 'https://conspace.sinaida.eu/' },
       { label: 'Project sheet (PDF)', url: '/files/conspace-rooms-project-sheet.pdf' },
       { label: 'GitHub', url: 'https://github.com/sinaida-space/conspace-rooms' },
     ],
@@ -417,7 +417,7 @@ export const PROJECTS: Project[] = [
         'CONSPACE ROOMS is an artwork, 16+. It holds fear, loss and the memory of\u00A0loved ones. If something touches you too deeply, talk to someone close or a\u00A0psychologist.',
         'Inside: flashing and flickering light, sudden loud sounds, darkness, and images of fear, loss and grief. Not recommended for people with photosensitive\u00A0epilepsy.',
       ],
-      heroCta: { label: 'Walk the labyrinth', url: 'https://conspace-rooms.vercel.app/?lang=en' },
+      heroCta: { label: 'Walk the labyrinth', url: 'https://conspace.sinaida.eu/?lang=en' },
       stat: {
         value: '18',
         heading: 'Works in a labyrinth that is never the same twice',
@@ -518,7 +518,7 @@ export const PROJECTS: Project[] = [
       links: [
         { label: 'UVALISS', url: 'https://uvaliss.ru/' },
         { label: 'The SOULS cycle', url: 'https://uvaliss.ru/souls' },
-        { label: 'Gallery rider', url: 'https://conspace-rooms.vercel.app/rider.html?lang=en' },
+        { label: 'Gallery rider', url: 'https://conspace.sinaida.eu/rider.html?lang=en' },
         { label: 'Project sheet (PDF)', url: '/files/conspace-rooms-project-sheet.pdf' },
       ],
       order: {
