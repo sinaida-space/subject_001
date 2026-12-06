@@ -21,8 +21,9 @@ interface DitherRevealProps {
 }
 
 const MASK_SCALE = 4; // mask cell = 4 device px
-const RADIUS = 0.22; // disc radius as a share of frame width
-const DECAY_TAU = 0.85; // seconds; the trail still reads at 1 s and is gone by ~2.5 s
+const RADIUS = 0.26; // disc radius as a share of frame width
+const HOLD_S = 5.0; // seconds a scratched area stays clean after hover
+const FADE_OUT_S = 3.0; // seconds to dissolve back into dither after hold
 const EPS = 0.03; // below the lowest Bayer threshold, invisible
 const SMEAR_PX = 8; // max colour offset against pointer velocity
 // The dither is pixel art: one dot per css px reads the same on every screen
@@ -54,6 +55,7 @@ export default function DitherReveal({ src, alt, className = '', aspect = 4 / 3,
     let imageData: ImageData | null = null;
     let out: Uint32Array | null = null;
     let mask = new Float32Array(0);
+    let hold = new Float32Array(0);
     let mw = 0;
     let mh = 0;
     let raf = 0;
@@ -83,6 +85,7 @@ export default function DitherReveal({ src, alt, className = '', aspect = 4 / 3,
       mw = Math.ceil(w / MASK_SCALE);
       mh = Math.ceil(h / MASK_SCALE);
       mask = new Float32Array(mw * mh);
+      hold = new Float32Array(mw * mh);
       dirtyY0 = dirtyY1 = 0;
     };
 
@@ -116,9 +119,10 @@ export default function DitherReveal({ src, alt, className = '', aspect = 4 / 3,
         for (let x = x0; x <= x1; x++) {
           const d = Math.hypot(x - cx, y - cy) / r;
           if (d >= 1) continue;
-          const v = Math.min(1, (1 - d) * 1.8);
+          const v = Math.min(1, (1 - d) * 2.4);
           const i = y * mw + x;
           if (v > mask[i]) mask[i] = v;
+          if (v > EPS) hold[i] = HOLD_S;
         }
       }
     };
@@ -185,10 +189,20 @@ export default function DitherReveal({ src, alt, className = '', aspect = 4 / 3,
     const tick = (t: number) => {
       const dt = Math.min(0.1, Math.max(0, (t - lastT) / 1000));
       lastT = t;
-      const k = Math.exp(-dt / DECAY_TAU);
-      for (let i = 0; i < mask.length; i++) mask[i] = mask[i] > EPS ? mask[i] * k : 0;
-      vx *= k;
-      vy *= k;
+      const velK = Math.exp(-dt / 0.85);
+      for (let i = 0; i < mask.length; i++) {
+        if (mask[i] <= EPS) {
+          mask[i] = 0;
+          hold[i] = 0;
+        } else if (hold[i] > 0) {
+          hold[i] = Math.max(0, hold[i] - dt);
+        } else {
+          const next = mask[i] - dt / FADE_OUT_S;
+          mask[i] = next > EPS ? next : 0;
+        }
+      }
+      vx *= velK;
+      vy *= velK;
       raf = composite() ? requestAnimationFrame(tick) : 0;
     };
 
@@ -251,6 +265,7 @@ export default function DitherReveal({ src, alt, className = '', aspect = 4 / 3,
 
     revealRef.current = () => {
       mask.fill(0);
+      hold.fill(0);
       dirtyY0 = dirtyY1 = 0;
       showFull(revealedRef.current);
     };

@@ -193,12 +193,11 @@ const PrivacyPolicy = () => {
               label=""
               className="text-primary-legible underline underline-offset-2 hover:text-accent transition-colors"
             >
-              {/* Readable without JavaScript, and copies clean. The hidden
-                  decoys break the address for scrapers: one that reads the
-                  raw HTML finds no contiguous address, one that reads the
-                  text gets a wrong one. display:none keeps them out of
-                  sight, copy and screen readers. */}
-              sinaida<span className="hidden">.nospam</span>.studio<span className="hidden">.invalid</span>@<span className="hidden">example.</span>gmail.com
+              {/* Readable and accurate without JavaScript or CSS (including text
+                  browsers and screen readers), while still avoiding a raw
+                  contiguous mailto address in static HTML. Clicking with JS
+                  opens the assembled mailto: link. */}
+              sinaida.studio [at] gmail.com
             </ObfuscatedMailto>
           </p>
 

@@ -59,6 +59,7 @@ const PINS: Record<string, [number, number]> = {
   'touchdesigner': [0.4775, 0.3274],
   'creative-web': [0.5296, 0.5404],
   'aether-currents': [0.8358, 0.4836],
+  'wilis-veil': [0.68, 0.44],
   'perception-media': [0.2573, 0.7232],
   'head-coupled': [0.3836, 0.8029],
   'body-tracking': [0.588, 0.8489],
