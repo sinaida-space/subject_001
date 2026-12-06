@@ -18,6 +18,10 @@ import workStormGlass from '@/assets/work-storm-glass.webp';
 import workConspaceRooms from '@/assets/work-conspace-rooms.webp';
 import workConspaceRooms640 from '@/assets/work-conspace-rooms-640.webp';
 import workConspaceRooms1024 from '@/assets/work-conspace-rooms-1024.webp';
+import conspacePraktika01 from '@/assets/conspace-praktika-01.webp';
+import conspacePraktika02 from '@/assets/conspace-praktika-02.webp';
+import conspacePraktika03 from '@/assets/conspace-praktika-03.webp';
+import conspacePraktika04 from '@/assets/conspace-praktika-04.webp';
 import type { Dialect } from '@/lib/diveBus';
 
 export type ProjectKind =
@@ -54,6 +58,23 @@ export interface CaseMedia {
   date?: string;
 }
 
+/** One exhibition documentation photograph on a case page. */
+export interface CaseExhibitionPhoto {
+  image: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+/** One exhibition where the work was shown, with documentation photos. */
+export interface CaseExhibition {
+  title: string;
+  venue: string;
+  dates: string;
+  note: string;
+  photos: CaseExhibitionPhoto[];
+}
+
 /** Content of the animated signal-chain diagram on a case page. */
 export interface CaseMethod {
   trace: string;
@@ -78,6 +99,8 @@ export interface CaseStudy {
   stat?: { value: string; heading: string; body: string };
   /** headed story sections after the stat card, for long cases that need to stay scannable */
   sections?: { heading: string; paragraphs: string[] }[];
+  /** exhibitions where the piece was shown, with documentation photos */
+  exhibitions?: CaseExhibition[];
   /** labeled video sections, in order */
   media?: CaseMedia[];
   method?: CaseMethod;
@@ -449,6 +472,40 @@ export const PROJECTS: Project[] = [
           paragraphs: [
             'Sinaida loves deep conversations and strange questions, and many of her projects carry them. Here they rise from candle smoke and wait on the final card. They ask how we look at our own fears, how we see our past, and what we allow ourselves to hope\u00A0for.',
             'So CONSPACE ROOMS has two lives. For Alisa it is a visual exploration of her cycle. For everyone else it is a slow walk past eighteen works, with open questions on the walls and time to think about\u00A0them.',
+          ],
+        },
+      ],
+      exhibitions: [
+        {
+          title: 'DECāDENCE: Russian Toska',
+          venue: 'Praktika Space, Marata\u00A052, St\u00A0Petersburg',
+          dates: '3–6\u00A0December\u00A02026',
+          note: 'Shown on a\u00A0CRT television set on a\u00A0plinth over a\u00A0woven rug, with visitors walking the labyrinth using a\u00A0game\u00A0controller.',
+          photos: [
+            {
+              image: conspacePraktika01,
+              alt: 'Visitor looking at CONSPACE ROOMS on a CRT television showing a green hospital corridor at DECāDENCE: Russian Toska, Praktika Space, St Petersburg',
+              width: 1280,
+              height: 856,
+            },
+            {
+              image: conspacePraktika02,
+              alt: 'Two visitors playing CONSPACE ROOMS with a game controller on a CRT television at Praktika Space, St Petersburg',
+              width: 1280,
+              height: 857,
+            },
+            {
+              image: conspacePraktika03,
+              alt: 'Installation view of CONSPACE ROOMS on a CRT television over a woven rug in the brick gallery room at Praktika Space',
+              width: 960,
+              height: 1280,
+            },
+            {
+              image: conspacePraktika04,
+              alt: 'Visitors exploring CONSPACE ROOMS with a game controller at the CRT television station at DECāDENCE: Russian Toska',
+              width: 960,
+              height: 1280,
+            },
           ],
         },
       ],

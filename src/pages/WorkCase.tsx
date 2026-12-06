@@ -274,6 +274,38 @@ export default function WorkCase() {
               </section>
             ))}
 
+            {/* ── Exhibitions — where the work was shown, with documentation photos ── */}
+            {cs.exhibitions?.map((ex) => (
+              <section key={`${ex.title}-${ex.dates}`} className="mt-10">
+                <h2 className="clinical-label mb-3 text-primary-legible">Exhibition</h2>
+                <p className="max-w-[70ch] font-mono text-[17px] leading-relaxed text-foreground">
+                  {ex.title}
+                </p>
+                <p className="mt-1 max-w-[70ch] font-mono text-[14px] leading-relaxed text-foreground/65">
+                  {ex.dates} · {ex.venue}
+                </p>
+                <p className="mt-3 max-w-[70ch] font-mono text-[15px] leading-relaxed text-foreground/80">
+                  {ex.note}
+                </p>
+                {ex.photos.length > 0 && (
+                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {ex.photos.map((photo) => (
+                      <img
+                        key={photo.image}
+                        src={photo.image}
+                        alt={photo.alt}
+                        width={photo.width}
+                        height={photo.height}
+                        loading="lazy"
+                        className="h-auto w-full object-cover"
+                        style={{ border: '1px solid hsl(var(--graphite))' }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            ))}
+
             {/* ── Labeled media sections (lazy YouTube embeds) ── */}
             {cs.media?.map((m) => (
               <div key={m.video} className="mt-10">
