@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import StatementRoom from '@/components/StatementRoom';
 import StatementCases from '@/components/StatementCases';
@@ -7,11 +6,8 @@ import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { FEATURED_WORKS } from '@/data/projects';
 import { useRenderMode } from '@/hooks/useRenderMode';
-import { useMounted } from '@/lib/hydration';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { BackLink, BODY_CLASS, DitherHeading, H1_CLASS, H2_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, StillsRow } from '@/components/PageParts';
-
-const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 const LEDE =
   'I work in concept and experience design: visual worlds where light, sound, movement and people meet in one room.';
@@ -49,18 +45,11 @@ const Statement = () => {
   });
 
   const { mode } = useRenderMode();
-  // the starfield is browser-only, after the first commit
-  const mounted = useMounted();
   const works = FEATURED_WORKS.slice(0, 3);
 
   const interactive = mode === 'full';
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      {mode === 'full' && mounted && (
-        <Suspense fallback={null}>
-          <ParticleField />
-        </Suspense>
-      )}
+    <div className="relative min-h-screen text-foreground">
       <Header />
       <main
         id="main-content"

@@ -941,6 +941,7 @@ export default function ParticleField({ subtle = false, flight = false }: Partic
         >
           <ForceViewportSize />
           <Particles
+            key={`${flight}-${subtle}`}
             subtle={subtle}
             flight={flight}
             onFirstFrame={() => setVisible(true)}

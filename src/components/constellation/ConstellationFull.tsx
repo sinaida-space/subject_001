@@ -5,8 +5,7 @@ import { constellationBus } from '@/lib/constellationBus';
 import { diveBus, DIVE_LAND_AT } from '@/lib/diveBus';
 import { synth, type VoiceKind } from '@/lib/constellationSynth';
 import SynthPanel from './SynthPanel';
-import { workBuildBus } from '@/lib/workBuildBus';
-import { buildTimeline, ecg, type BuildTimeline } from './buildTimeline';
+import { ecg } from './buildTimeline';
 
 // ── Runtime node (base "home" from layout + live physics) ──
 interface RNode {
@@ -26,7 +25,9 @@ interface RNode {
   vy: number;
   depth: number; // parallax depth factor (skills drift more than heavy stars)
   r: number; // core radius (css px)
-  drawX?: number; // where the last frame drew it (after the globe and the lean), for hit tests
+  zBase: number; // initial Z-plane depth for the Deep Z-Dive entrance
+  lockBias: number; // scroll stagger before this star starts diving forward
+  drawX?: number; // where the last frame drew it (after Z-dive and lean), for hit tests
   drawY?: number;
 }
 
@@ -158,15 +159,62 @@ function buildFigures(nodes: RNode[]): { a: RNode; b: RNode; cat: Category }[] {
 }
 const CATEGORIES = Object.keys(CATEGORY_LABEL) as Category[];
 
-// ── Build: names and stars develop out of 3 px Bayer cells ──
+// ── Deep Z-Dive entrance: helpers, tunnel stars, and Bayer label reveal ──
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const lin = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
-const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
-// once the map is whole: it leans up to TILT toward the pointer (desktop)
-// and turns by DRIFT_* across the rest of Work (all devices); radians
+const smoothstep = (x: number) => {
+  const t = clamp01(x);
+  return t * t * (3 - 2 * t);
+};
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
+const easeOutQuart = (t: number) => 1 - Math.pow(1 - clamp01(t), 4);
+const DIVE_DEPTH = 1.45;
+const DEPTH_PLANES = [0.9, 1.8, 2.8, 3.9];
+// once the map is whole: it leans up to TILT toward the pointer (desktop); radians
 const TILT = (4 * Math.PI) / 180;
-const DRIFT_YAW = (-3 * Math.PI) / 180;
-const DRIFT_PITCH = (2 * Math.PI) / 180;
+function makeRng(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashStr(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function diveParams(id: string, kind: 'project' | 'skill', accent?: boolean): { zBase: number; lockBias: number } {
+  const r1 = ((hashStr(id) % 1000) / 1000);
+  const r2 = ((hashStr(`${id}:b`) % 1000) / 1000);
+  if (kind === 'project') {
+    return accent
+      ? { zBase: 1.5 + r1 * 0.5, lockBias: 0 }
+      : { zBase: 2.2 + r1 * 1.4, lockBias: 0.06 + r2 * 0.1 };
+  }
+  return { zBase: 3.1 + r1 * 2.1, lockBias: 0.14 + r2 * 0.14 };
+}
+// 3D tunnel stars around the camera axis that fly past the lens during the Z-dive
+const TUNNEL_STARS = (() => {
+  const rand = makeRng(20261206);
+  const count = IS_COARSE ? 55 : 110;
+  return Array.from({ length: count }, () => {
+    const ang = rand() * Math.PI * 2;
+    const rad = 0.14 + Math.pow(rand(), 0.72) * 0.82;
+    return {
+      nx: Math.cos(ang) * rad,
+      ny: Math.sin(ang) * rad * 0.82,
+      z0: 0.25 + rand() * 5.2,
+      size: 0.8 + rand() * 1.5,
+      alpha: 0.22 + rand() * 0.55,
+      red: rand() < 0.14,
+    };
+  });
+})();
 const bayer8 = (x: number, y: number) => {
   let v = 0;
   for (let bit = 0; bit < 3; bit++) {
@@ -189,18 +237,6 @@ function maskTile(level: number, cell: number): HTMLCanvasElement {
   maskTiles.set(key, c);
   return c;
 }
-// the globe's surface: a Fibonacci sphere (even spread), lat, lon, reveal order, red?
-const GLOBE: [number, number, number, boolean][] = (() => {
-  const n = IS_COARSE ? 320 : 640;
-  const out: [number, number, number, boolean][] = [];
-  for (let i = 0; i < n; i++) {
-    const y = 1 - ((i + 0.5) / n) * 2;
-    const lat = Math.asin(y) * 0.92;
-    const lon = (((i * 2.399963) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-    out.push([lat, lon * 0.98, ((i * 37) % 101) / 101, i % 9 === 0]);
-  }
-  return out;
-})();
 let revealCanvas: HTMLCanvasElement | null = null;
 // paint() into a scratch canvas, keep only the cells under threshold t, stamp it back
 function revealDraw(ctx: CanvasRenderingContext2D, dpr: number, box: { x1: number; y1: number; x2: number; y2: number }, t: number, paint: (c: CanvasRenderingContext2D) => void) {
@@ -239,10 +275,9 @@ function labelSize(base: number, min: number): number {
 
 interface Props {
   onActiveProject?: (p: GraphNode['project'] | null) => void;
-  onPointerPosition?: (x: number, y: number) => void;
 }
 
-export default function ConstellationFull({ onActiveProject, onPointerPosition }: Props) {
+export default function ConstellationFull({ onActiveProject }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -300,11 +335,9 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
   // the drop keeps its rubbery wobble. Reset (panel ■) clears this.
   const pinnedRef = useRef<Map<string, { x: number; y: number }>>(new Map());
   const figuresRef = useRef<{ a: RNode; b: RNode; cat: Category }[]>([]);
-  const timelineRef = useRef<BuildTimeline | null>(null);
   const onScreenRef = useRef(false); // set by the IntersectionObserver below
-  // Turning the map by hand: dragging empty space folds the flat map into its
-  // globe and turns it; letting go springs it back to the flat home view.
-  const spinRef = useRef({ on: false, sph: 0, rot: 0, tilt: 0, lastX: 0, lastY: 0 });
+  // Deep Z-Dive scroll entrance state (0 = deep Z horizon, 1 = locked flat at z = 0)
+  const diveRef = useRef({ u: 0, targetU: 0, prevU: 0, lastNow: 0, beatT: -1, beatFired: false });
   // One-second full-graph bloom on every drop: ramps to 1 on trigger, eases
   // back to 0. Purely user-action-driven (a drop), so motion-law compliant.
   const shineRef = useRef(0);
@@ -390,10 +423,10 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
         // Skills (connective haze) drift more; heavy hero stars stay steadier.
         depth: n.kind === 'project' ? 0.5 + (1.4 - Math.min(n.weight, 1.4)) * 0.4 : 1,
         r,
+        ...diveParams(n.id, n.kind, n.accent),
       };
     });
     figuresRef.current = buildFigures(nodesRef.current);
-    timelineRef.current = buildTimeline(nodesRef.current, figuresRef.current);
     if (DEV_LAYOUT) {
       const saved = readDevPins();
       writeDevPins(saved);
@@ -592,37 +625,36 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
 
     const nodeById = (id: string) => nodes.find((n) => n.id === id)!;
 
-    // ── the build: what has assembled so far, a pure function of B ──
-    const B = workBuildBus.get();
-    const tl = timelineRef.current;
-    const building = B < 1 && !!tl;
-    const lit = (n: RNode) => !building || (n.kind === 'skill' ? B >= (tl!.ignite.get(n.id) ?? 0) : B >= (tl!.work.get(n.id)?.[1] ?? 0));
-    const beatU = building ? lin(B, tl!.beat[0], tl!.beat[1]) : 0;
-    const beat = beatU > 0 && beatU < 1 ? ecg(beatU) : 0;
-    // the volume: while the figures grow, the map is a globe of stars turning
-    // with the scroll, each constellation swinging to the front as it lights;
-    // then the globe unrolls into the flat, readable map. The flat map is the
-    // globe's equirectangular unwrap, so every star keeps its place.
-    const spin = spinRef.current;
-    if (!building) {
-      // the globe folds in while held, unrolls and turns home when let go
-      spin.sph += ((spin.on ? 1 : 0) - spin.sph) * 0.14;
-      if (!spin.on) {
-        const homeRot = Math.round(spin.rot / (Math.PI * 2)) * Math.PI * 2;
-        spin.rot += (homeRot - spin.rot) * 0.12;
-        spin.tilt += (0 - spin.tilt) * 0.12;
-        if (spin.sph < 0.002 && Math.abs(homeRot - spin.rot) < 0.002) {
-          spin.sph = 0;
-          spin.rot = 0;
-          spin.tilt = 0;
-        }
-      }
-      if (spin.on || spin.sph > 0) settling = true;
+    // ── Deep Z-Dive entrance: scroll-driven forward camera flight into z = 0 ──
+    const dive = diveRef.current;
+    const dt = dive.lastNow ? Math.min(0.05, (now - dive.lastNow) / 1000) : 0.016;
+    dive.lastNow = now;
+    dive.prevU = dive.u;
+    dive.u += (dive.targetU - dive.u) * Math.min(1, dt * 10);
+    if (Math.abs(dive.targetU - dive.u) < 0.0008) {
+      dive.u = dive.targetU;
+    } else {
+      settling = true;
     }
-    // ── once whole: the map leans toward the pointer (desktop, eased,
-    // settles) and turns a few degrees with the scroll across the rest of Work
+    const diveU = dive.u;
+    const diving = diveU < 0.998;
+    const diveVel = Math.min(1, Math.abs(diveU - dive.prevU) / Math.max(0.004, dt * 0.65));
+
+    // One subtle ECG heartbeat when the constellation settles onto z = 0
+    if (!dive.beatFired && diveU > 0.93) {
+      dive.beatFired = true;
+      dive.beatT = 0;
+    }
+    if (dive.beatT >= 0) {
+      dive.beatT += dt * 1.45;
+      if (dive.beatT > 1) dive.beatT = -1;
+      else settling = true;
+    }
+    const beat = dive.beatT >= 0 ? ecg(dive.beatT) : 0;
+
+    // ── once settled: the map leans subtly toward the pointer (desktop) ──
     const lean = leanRef.current;
-    const leaning = !building && !IS_COARSE && ptr.inside && !spin.on && !(drag.node && drag.moved);
+    const leaning = !IS_COARSE && ptr.inside && !(drag.node && drag.moved);
     const lx = leaning ? Math.max(-1, Math.min(1, (ptr.x - w / 2) / (w / 2 || 1))) * TILT : 0;
     const ly = leaning ? -Math.max(-1, Math.min(1, (ptr.y - h / 2) / (h / 2 || 1))) * TILT : 0;
     lean.x += (lx - lean.x) * 0.08;
@@ -632,64 +664,127 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
       lean.x = lx;
       lean.y = ly;
     }
-    const driftV = building ? 0 : workBuildBus.getDrift();
-    const yaw = lean.x + driftV * DRIFT_YAW, pitch = lean.y + driftV * DRIFT_PITCH;
+    const yaw = lean.x, pitch = lean.y;
     const turned = Math.abs(yaw) + Math.abs(pitch) > 1e-5;
-    const sph = building ? 1 - (() => { const t = lin(B, tl!.unfold[0], tl!.unfold[1]); return t * t * (3 - 2 * t); })() : spin.sph;
-    const home = sph > 0 || turned ? nodes.map((n) => [n.x, n.y] as const) : null;
-    const facing = new Map<string, number>(); // 1 front .. 0.2 back of the globe
-    let globe: { gx: number; gy: number; R: number; F: number; rot: number; tilt: number; LON: number } | null = null;
-    if (sph > 0) {
-      const vh = window.innerHeight;
-      const top = wrapRef.current?.getBoundingClientRect().top ?? 0;
-      const R = Math.min(w, vh, h) * 0.36;
-      // the globe sits in the middle of the part of the canvas that is on screen
-      const gx = w / 2, gy = Math.max(R + 20, Math.min(vh / 2 - top, h - R - 20));
-      const LON = Math.PI * 0.98;
-      const lonOf = (x: number) => ((x - w / 2) / (w / 2)) * LON;
-      // the turn: keyframes that bring each constellation round to the front as it completes
-      const keys: [number, number][] = [];
-      let last = -Infinity;
-      for (const cat of ['sound', 'space', 'code', 'body'] as Category[]) {
-        const m = nodes.filter((n) => n.kind === 'skill' && n.category === cat);
-        if (!m.length) continue;
-        let r = -lonOf(m.reduce((acc, n) => acc + n.hx, 0) / m.length);
-        while (r <= last + 0.6) r += Math.PI * 2;
-        keys.push([tl!.catEnd.get(cat) ?? 0, r]);
-        last = r;
+    const home = diving || turned ? nodes.map((n) => [n.x, n.y] as const) : null;
+
+    // ── Deep Z-Dive atmospheric layers (vanishing glow, depth rings, passing tunnel stars) ──
+    const cx = w / 2;
+    const vh = window.innerHeight || h;
+    const rectTop = diving ? (wrapRef.current?.getBoundingClientRect().top ?? 0) : 0;
+    // On tall mobile canvases (h > vh), anchor the vanishing point to the visible
+    // viewport slice so the dive stays centered on screen instead of below the fold.
+    const cy = h > vh * 1.05
+      ? Math.max(Math.min(h * 0.25, 220), Math.min(vh * 0.5 - rectTop, h - 180))
+      : h / 2;
+    const tunnelH = Math.min(h, vh);
+    const pxOff = ptr.inside ? ((ptr.x - cx) / (w || 1)) * 16 : 0;
+    const pyOff = ptr.inside ? ((ptr.y - cy) / (tunnelH || 1)) * 12 : 0;
+    if (diving) {
+      const travel = easeOutCubic(diveU) * 4.4 * DIVE_DEPTH;
+      const diveEnergy = Math.sin(clamp01(diveU) * Math.PI);
+
+      // Subtle vanishing-point glow in deep center during active dive
+      if (diveEnergy > 0.02) {
+        const vg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(w, tunnelH) * 0.48);
+        vg.addColorStop(0, `rgba(205, 0, 0, ${(0.085 * diveEnergy).toFixed(3)})`);
+        vg.addColorStop(0.45, `rgba(242, 239, 233, ${(0.022 * diveEnergy).toFixed(3)})`);
+        vg.addColorStop(1, 'rgba(5, 5, 5, 0)');
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, w, h);
       }
-      keys.unshift([0, keys[0][1] - 1.4]);
-      keys.push([tl!.unfold[1], Math.ceil((last + 0.5) / (Math.PI * 2)) * Math.PI * 2]);
-      let rot = building ? keys[keys.length - 1][1] : spin.rot;
-      const tilt = building ? 0 : spin.tilt;
-      for (let i = 1; building && i < keys.length; i++) {
-        if (B <= keys[i][0]) {
-          const t = lin(B, keys[i - 1][0], keys[i][0]);
-          // a quick swing that settles: each constellation arrives at the front, then holds a beat
-          const e3 = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-          rot = keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * e3;
-          break;
+
+      // Faint perspective depth rings receding past the lens
+      for (const zPlane of DEPTH_PLANES) {
+        const zRel = zPlane * DIVE_DEPTH - travel * 0.75;
+        if (zRel <= 0.12 || zRel > 4.5) continue;
+        const pRing = 1 / (0.38 + zRel * 0.65);
+        const rx = w * 0.38 * pRing;
+        const ry = tunnelH * 0.38 * pRing;
+        const fadeNear = smoothstep((zRel - 0.12) / 0.55);
+        const fadeFar = 1 - smoothstep((zRel - 2.6) / 1.9);
+        const ra = 0.075 * fadeNear * fadeFar * (0.25 + 0.75 * diveEnergy);
+        if (ra < 0.004) continue;
+        ctx.strokeStyle = `rgba(242,239,233,${ra.toFixed(3)})`;
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.ellipse(cx - pxOff * 0.2, cy - pyOff * 0.2, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Foreground & mid-space tunnel stars whipping past the camera
+      const restFade = 1 - smoothstep((diveU - 0.84) / 0.16);
+      if (restFade > 0.01) {
+        for (const ts of TUNNEL_STARS) {
+          const z = ts.z0 * DIVE_DEPTH - travel;
+          if (z <= 0.08) continue;
+          const persp = 1 / (0.25 + z * 0.85);
+          const sx = cx + ts.nx * w * 0.55 * persp - pxOff * 0.35 * persp;
+          const sy = cy + ts.ny * tunnelH * 0.55 * persp - pyOff * 0.35 * persp;
+          if (sx < -60 || sx > w + 60 || sy < -60 || sy > h + 60) continue;
+
+          const nearFade = smoothstep((z - 0.08) / 0.35);
+          const farFade = 1 - smoothstep((z - 3.6) / 2.2);
+          const a = ts.alpha * nearFade * farFade * restFade;
+          if (a < 0.012) continue;
+
+          const streakFactor = (0.04 + 0.22 * Math.max(diveVel, diveEnergy * 0.45)) * DIVE_DEPTH;
+          const zPrev = z + streakFactor;
+          const perspPrev = 1 / (0.25 + zPrev * 0.85);
+          const tx = cx + ts.nx * w * 0.55 * perspPrev - pxOff * 0.35 * perspPrev;
+          const ty = cy + ts.ny * tunnelH * 0.55 * perspPrev - pyOff * 0.35 * perspPrev;
+
+          const col = ts.red ? '205,0,0' : '242,239,233';
+          if (Math.hypot(sx - tx, sy - ty) > 1.5) {
+            const sg = ctx.createLinearGradient(tx, ty, sx, sy);
+            sg.addColorStop(0, `rgba(${col},0)`);
+            sg.addColorStop(1, `rgba(${col},${(a * 0.85).toFixed(3)})`);
+            ctx.strokeStyle = sg;
+            ctx.lineWidth = Math.min(2.6, ts.size * (0.45 + 0.55 * persp));
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(sx, sy);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = `rgba(${col},${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, Math.min(3.2, ts.size * (0.35 + 0.55 * persp)), 0, Math.PI * 2);
+          ctx.fill();
         }
       }
-      const F = R * 3.2;
-      globe = { gx, gy, R, F, rot, tilt, LON };
-      const ct = Math.cos(tilt), st = Math.sin(tilt);
+    }
+
+    // ── Project nodes through Deep Z-Dive + pointer lean ──
+    const diveFocusMap = new Map<string, number>();
+    const divePerspMap = new Map<string, number>();
+    const divePrevMap = new Map<string, [number, number]>();
+    if (diving) {
       for (const n of nodes) {
-        const lon = lonOf(n.x) + rot;
-        const lat = Math.max(-1.35, Math.min(1.35, ((n.y - h / 2) / (h / 2)) * 1.25));
-        const X = R * Math.cos(lat) * Math.sin(lon), Y0 = R * Math.sin(lat), Z0 = R * Math.cos(lat) * Math.cos(lon);
-        // tipped toward or away from the viewer (a vertical drag, desktop)
-        const Y = Y0 * ct - Z0 * st, Z = Y0 * st + Z0 * ct;
-        const k = F / (F - Z);
-        n.x = n.x + (gx + X * k - n.x) * sph;
-        n.y = n.y + (gy + Y * k - n.y) * sph;
-        facing.set(n.id, 1 - sph * (1 - (0.2 + 0.8 * (Z / R + 1) / 2)));
+        const hoverBoost = active && (n.id === active || neighbors?.has(n.id)) ? 1 : 0;
+        const localU = clamp01((diveU - n.lockBias) / Math.max(0.15, 1 - n.lockBias));
+        const f = Math.max(easeOutQuart(localU), hoverBoost);
+        const z = n.zBase * DIVE_DEPTH * (1 - f);
+        const persp = 1 / (1 + z * 0.95);
+        const zPrev = z + (0.18 + 0.55 * diveVel) * (1 - f) * DIVE_DEPTH;
+        const perspPrev = 1 / (1 + zPrev * 0.95);
+        const dropY = (1 - persp) * 32;
+        const prevDropY = (1 - perspPrev) * 32;
+        const nx = n.x;
+        const ny = n.y;
+        n.x = cx + (nx - cx) * persp;
+        n.y = cy + (ny - cy) * persp + dropY;
+        diveFocusMap.set(n.id, f);
+        divePerspMap.set(n.id, persp);
+        divePrevMap.set(n.id, [cx + (nx - cx) * perspPrev, cy + (ny - cy) * perspPrev + prevDropY]);
       }
     }
-    const face = (n: RNode) => facing.get(n.id) ?? 1;
-    // the lean and the turn: the flat map as a plane in perspective, skills a
-    // little nearer than the heavy works (parallax); identity at rest
-    if (turned && sph < 1) {
+    const focusOf = (n: RNode) => (diving ? diveFocusMap.get(n.id) ?? 1 : 1);
+    const perspOf = (n: RNode) => (diving ? divePerspMap.get(n.id) ?? 1 : 1);
+
+    // the lean: the flat map as a plane in perspective, skills a little nearer
+    // than the heavy works (parallax); identity at rest
+    if (turned) {
       const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
       const Fp = Math.max(w, h) * 2;
       for (const n of nodes) {
@@ -698,114 +793,33 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
         const X1 = X * cyw + Z * syw, Z1 = -X * syw + Z * cyw;
         const Y1 = Y * cp - Z1 * sp, Z2 = Y * sp + Z1 * cp;
         const k = (Fp - Z) / (Fp - Z2);
-        n.x += (w / 2 + X1 * k - n.x) * (1 - sph);
-        n.y += (h / 2 + Y1 * k - n.y) * (1 - sph);
+        n.x = w / 2 + X1 * k;
+        n.y = h / 2 + Y1 * k;
       }
     }
     for (const n of nodes) {
       n.drawX = n.x;
       n.drawY = n.y;
     }
-    // ── the formed sweep: a band of light crosses stars and lines once
-    // the build is whole; what it has passed stays a little brighter
-    const sweepV = building ? 0 : workBuildBus.getSweep();
-    const bandAt = -0.2 + 1.4 * sweepV;
-    const bandQ = (x: number, y: number) => (x / (w || 1)) * 0.75 + (y / (h || 1)) * 0.25;
-    const bump = (x: number, y: number) => (sweepV > 0 && sweepV < 1 ? Math.exp(-Math.pow((bandQ(x, y) - bandAt) / 0.08, 2)) : 0);
-    const passed = (x: number, y: number) => {
-      if (sweepV >= 1) return 1;
-      const t = clamp01((bandAt - bandQ(x, y)) / 0.12 + 0.5);
-      return t * t * (3 - 2 * t);
-    };
-
-
-    // ── the globe's surface: dither cells on a sphere, turning with it and
-    // unrolling with the map, dissolving as it flattens ──
-    if (globe) {
-      const { gx, gy, R, F, rot, tilt, LON } = globe;
-      const ct = Math.cos(tilt), st = Math.sin(tilt);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
-      // the big bang out of About (WorkBuild) pulls its stars onto the globe;
-      // the globe's own cells fade in as they land
-      const pour = building ? workBuildBus.getPour() : 1;
-      const landed = Math.min(1, Math.max(0, (pour - 0.85) / 0.15));
-      const r0 = R;
-      // the stars that lit just now send a ring across the globe
-      const waves: { lat: number; lon: number; age: number }[] = [];
-      if (building) {
-        for (const n of nodes) {
-          if (n.kind !== 'skill') continue;
-          const ig = tl!.ignite.get(n.id) ?? 0;
-          const age = (B - ig) / 0.06;
-          if (age > 0 && age < 1) waves.push({ lat: Math.max(-1.35, Math.min(1.35, ((n.hy - h / 2) / (h / 2)) * 1.25)), lon: ((n.hx - w / 2) / (w / 2)) * LON, age });
-        }
-      }
-      for (let i = 0; i < GLOBE.length; i++) {
-        const [lat, lon0, th, red] = GLOBE[i];
-        const lon = lon0 + rot;
-        const X = r0 * Math.cos(lat) * Math.sin(lon), Y0 = r0 * Math.sin(lat), Z0 = r0 * Math.cos(lat) * Math.cos(lon);
-        const Y = Y0 * ct - Z0 * st, Z = Y0 * st + Z0 * ct;
-        const k = F / (F - Z);
-        // its place on the flat map: the same unwrap the stars use
-        const fx = w / 2 + (lon0 / LON) * (w / 2), fy = h / 2 + (lat / 1.25) * (h / 2);
-        const x = fx + (gx + X * k - fx) * sph, y = fy + (gy + Y * k - fy) * sph;
-        const front = (Z / r0 + 1) / 2;
-        // the near side bright, the far side a faint haze, the limb lit like a rim;
-        // as the globe flattens its cells go on a Bayer-like order
-        const limb = Math.exp(-Math.pow((front - 0.5) / 0.09, 2));
-        let a = Math.min(1, 0.07 + 0.75 * front * front + 0.55 * limb) * (th < sph * 1.1 ? 1 : 0);
-        const px = x, py = y;
-        let hot = 0;
-        a *= landed;
-        for (const wv of waves) {
-          // angular distance from the lit star, the ring travelling out from it
-          const d = Math.acos(Math.max(-1, Math.min(1, Math.sin(lat) * Math.sin(wv.lat) + Math.cos(lat) * Math.cos(wv.lat) * Math.cos(lon0 - wv.lon))));
-          hot = Math.max(hot, Math.exp(-Math.pow((d - wv.age * 2.2) / 0.16, 2)) * (1 - wv.age));
-        }
-        if (a <= 0.01 && hot <= 0.01) continue;
-        ctx.fillStyle = hot > 0.15 ? `rgba(255,58,46,${Math.min(1, (0.3 + hot) * (0.35 + front)).toFixed(3)})` : red ? `rgba(205,0,0,${(a * 1.3).toFixed(3)})` : `rgba(240,235,227,${a.toFixed(3)})`;
-        const c = (front > 0.55 ? 2.4 : 1.6) + hot * 1.2;
-        ctx.fillRect(px - c / 2, py - c / 2, c, c);
-      }
-    }
 
     // ── edges ──
-    ctx.lineWidth = 1.3;
     for (let i = 0; i < GEDGES.length; i++) {
       const e = GEDGES[i];
       const a = nodeById(e.a);
       const b = nodeById(e.b);
+      const pairFocus = Math.min(focusOf(a), focusOf(b));
+      const drawP = diving ? smoothstep((pairFocus - 0.12) / 0.65) : 1;
+      if (drawP <= 0.01) continue;
       const touchesActive = !!active && (e.a === active || e.b === active);
-      // Hero chains lit at rest, fading (heroFadeRef) once the pointer
-      // engages the canvas at all; everything else a much quieter haze — a
-      // lighter ambient web reads as spacious instead of a dense net of lines.
       let op = HERO_EDGES.has(i) ? 0.34 * heroFadeRef.current : 0.13;
       if (active) op = touchesActive ? 0.65 : 0.04;
-      if (building) {
-        const [pj, sk] = a.kind === 'project' ? [a, b] : [b, a];
-        const win = tl!.work.get(pj.id);
-        const t = win ? lin(B, win[0], win[1]) : 1;
-        if (t <= 0) continue;
-        const e2 = easeOut(t);
-        const hx = sk.x + (pj.x - sk.x) * e2, hy = sk.y + (pj.y - sk.y) * e2;
-        ctx.strokeStyle = hexA(e.color, Math.min(1, op + 0.3 * beat));
-        ctx.beginPath();
-        ctx.moveTo(sk.x, sk.y);
-        ctx.lineTo(hx, hy);
-        ctx.stroke();
-        // the impulse running in toward the work
-        if (t < 1) {
-          ctx.fillStyle = '#ff3a2e';
-          ctx.fillRect(hx - 1.5, hy - 1.5, 3, 3);
-        }
-        continue;
-      }
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      ctx.strokeStyle = hexA(e.color, Math.min(1, op * (1 + 0.3 * passed(mx, my)) + 0.4 * bump(mx, my)));
+      const depthAtten = 0.35 + 0.65 * Math.min(perspOf(a), perspOf(b));
+      const beatBoost = HERO_EDGES.has(i) ? 0.32 * beat : 0.1 * beat;
+      ctx.lineWidth = (touchesActive ? 1.5 : 1.3) * (0.55 + 0.45 * depthAtten);
+      ctx.strokeStyle = hexA(e.color, Math.min(1, (op * depthAtten + beatBoost) * drawP));
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      ctx.lineTo(a.x + (b.x - a.x) * drawP, a.y + (b.y - a.y) * drawP);
       ctx.stroke();
     }
 
@@ -835,34 +849,42 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
     ctx.setLineDash([2, 5]);
     ctx.lineWidth = 1;
     for (const f of figuresRef.current) {
-      let fo = f.cat === activeCat || f.a.category === activeCat || f.b.category === activeCat ? 0.55 : 0.2;
-      let fx = f.b.x, fy = f.b.y;
-      if (building) {
-        const hop = tl!.figure.get(`${f.a.id}|${f.b.id}`);
-        // a stroke between two figures comes in once both ends are lit
-        const t = hop ? lin(B, hop.u0, hop.u1) : lin(B, Math.max(tl!.ignite.get(f.a.id) ?? 0, tl!.ignite.get(f.b.id) ?? 0), Math.max(tl!.ignite.get(f.a.id) ?? 0, tl!.ignite.get(f.b.id) ?? 0) + 0.03);
-        if (t <= 0) continue;
-        const e2 = hop ? easeOut(t) : 1;
-        fx = f.a.x + (f.b.x - f.a.x) * e2;
-        fy = f.a.y + (f.b.y - f.a.y) * e2;
-        // the growing axon burns brighter than the finished figure
-        fo = (hop && t < 1 ? 0.75 : hop ? 0.45 : 0.3 * t) + 0.3 * beat;
-      } else {
-        const mx = (f.a.x + f.b.x) / 2, my = (f.a.y + f.b.y) / 2;
-        fo = fo * (1 + 0.3 * passed(mx, my)) + 0.35 * bump(mx, my);
-      }
-      ctx.strokeStyle = hexA(CATEGORY_COLORS[f.cat], Math.min(1, fo) * Math.min(face(f.a), face(f.b)));
+      const pairFocus = Math.min(focusOf(f.a), focusOf(f.b));
+      const drawP = diving ? smoothstep((pairFocus - 0.18) / 0.65) : 1;
+      if (drawP <= 0.01) continue;
+      const fo = (f.cat === activeCat || f.a.category === activeCat || f.b.category === activeCat ? 0.55 : 0.2) + 0.18 * beat;
+      ctx.strokeStyle = hexA(CATEGORY_COLORS[f.cat], Math.min(1, fo * drawP));
       ctx.beginPath();
       ctx.moveTo(f.a.x, f.a.y);
-      ctx.lineTo(fx, fy);
+      ctx.lineTo(f.a.x + (f.b.x - f.a.x) * drawP, f.a.y + (f.b.y - f.a.y) * drawP);
       ctx.stroke();
     }
     ctx.setLineDash([]);
 
-    // ── node glows (additive) — static size, no time-driven pulsing ──
+    // ── node glows + radial Z-streaks during dive ──
     for (const n of nodes) {
       const isActive = n.id === active;
       const isNeighbor = neighbors?.has(n.id);
+      const nf = focusOf(n);
+      const np = perspOf(n);
+
+      // Radial Z-streak while star is diving forward
+      if (diving && nf < 0.96) {
+        const prevPt = divePrevMap.get(n.id);
+        if (prevPt && Math.hypot(n.x - prevPt[0], n.y - prevPt[1]) > 1.8) {
+          const streakA = 0.42 * (1 - nf) * (0.35 + 0.65 * np);
+          const sg = ctx.createLinearGradient(prevPt[0], prevPt[1], n.x, n.y);
+          sg.addColorStop(0, 'rgba(242,239,233,0)');
+          sg.addColorStop(1, hexA(n.kind === 'project' ? n.color : OFF_WHITE, streakA));
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = Math.max(0.8, (n.kind === 'project' ? 1.8 : 1.0) * np);
+          ctx.beginPath();
+          ctx.moveTo(prevPt[0], prevPt[1]);
+          ctx.lineTo(n.x, n.y);
+          ctx.stroke();
+        }
+      }
+
       let intensity = 1;
       if (active && !isActive && !isNeighbor) intensity = n.accent ? 0.55 : 0.28;
       const hover = isActive ? 1.7 : isNeighbor ? 1.25 : n.accent ? 1.15 : 1;
@@ -873,86 +895,35 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
             ? 8 + n.weight * 8
             : 12 + n.weight * 12
           : 9;
-      let s = base * hover;
-      if (building) {
-        if (!lit(n)) {
-          // a skill's star condenses out of dust just before the impulse reaches it
-          const ig = tl!.ignite.get(n.id);
-          const g = n.kind === 'skill' && ig !== undefined ? lin(B, ig - 0.04, ig) : 0;
-          if (g > 0) {
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = n.color;
-            const k = 1 - g * g;
-            for (let j = 0; j < 12; j++) {
-              const a2 = j * 2.39996 + n.hx * 0.01, r2 = (18 + ((j * 37) % 40)) * k;
-              ctx.fillRect(n.x + Math.cos(a2) * r2 - 1, n.y + Math.sin(a2) * r2 - 1, 2, 2);
-            }
-          }
-          continue;
-        }
-        const at = n.kind === 'skill' ? tl!.ignite.get(n.id) ?? 0 : tl!.work.get(n.id)?.[1] ?? 0;
-        const flash = Math.exp(-Math.pow((B - at) / 0.012, 2));
-        s *= 1 + 1.6 * flash + 0.9 * beat;
-      }
-      const nb = building ? 0 : bump(n.x, n.y);
-      ctx.globalAlpha = Math.min(1, (n.kind === 'project' ? 0.75 : 0.4) * intensity * face(n) * (1 + 0.6 * nb));
-      s *= (0.6 + 0.4 * face(n)) * (1 + 0.7 * nb);
+      const depthScaleR = 0.32 + 0.68 * np;
+      const dofSoft = diving ? 1 + (1 - nf) * 1.1 : 1;
+      const pulseBoost = n.accent ? 0.65 * beat : 0.2 * beat;
+      const s = base * hover * depthScaleR * dofSoft * (1 + pulseBoost);
+      ctx.globalAlpha = Math.min(1, (n.kind === 'project' ? 0.75 : 0.4) * intensity * (0.25 + 0.75 * nf) * (1 + 0.45 * pulseBoost));
       ctx.drawImage(spr, n.x - s / 2, n.y - s / 2, s, s);
-    }
-    // the impulse itself: a hot red head with a short tail of cells
-    if (building) {
-      for (const hop of tl!.hops) {
-        const t = lin(B, hop.u0, hop.u1);
-        if (t <= 0 || t >= 1) continue;
-        const to = nodeById(hop.to);
-        const from = hop.from ? nodeById(hop.from) : null;
-        const ax = from ? from.x : -20, ay = from ? from.y : 40;
-        for (let k = 0; k < 7; k++) {
-          const tt = Math.max(0, easeOut(t) - k * 0.04);
-          ctx.globalAlpha = 0.95 - k * 0.13;
-          ctx.fillStyle = '#ff3a2e';
-          ctx.fillRect(ax + (to.x - ax) * tt - 1.5, ay + (to.y - ay) * tt - 1.5, 3, 3);
-        }
-        const hx = ax + (to.x - ax) * easeOut(t), hy = ay + (to.y - ay) * easeOut(t);
-        ctx.globalAlpha = 0.8;
-        ctx.drawImage(glowSprite('#ff3a2e'), hx - 14, hy - 14, 28, 28);
-      }
-      // on each beat a faint ring leaves the centre
-      if (beatU > 0 && beatU < 1) {
-        for (const c of [0.28, 0.72]) {
-          const r = (beatU - c) * 9;
-          if (r <= 0 || r > 1) continue;
-          ctx.globalAlpha = 0.35 * (1 - r);
-          ctx.strokeStyle = '#cd0000';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(w / 2, h / 2, Math.min(w, h) * (0.1 + r * 0.6), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      }
     }
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
 
     // ── node cores ──
     for (const n of nodes) {
-      if (!lit(n)) continue;
       const isActive = n.id === active;
       const isNeighbor = neighbors?.has(n.id);
+      const nf = focusOf(n);
+      const np = perspOf(n);
       let intensity = 1;
       if (active && !isActive && !isNeighbor) intensity = n.accent ? 0.6 : 0.35;
-      const rr = n.r * (isActive ? 1.5 : n.accent ? 1.15 : 1);
+      const rr = Math.max(0.9, n.r * (0.3 + 0.7 * np)) * (isActive ? 1.5 : n.accent ? 1.15 : 1);
+      const coreA = 0.9 * intensity * (0.25 + 0.75 * nf);
       ctx.beginPath();
       ctx.arc(n.x, n.y, rr, 0, Math.PI * 2);
-      // OFF_WHITE, same constant the project label uses below — was a pure
-      // '#ffffff' that made the dot read colder than its own text.
-      ctx.fillStyle = n.kind === 'project' ? hexA(OFF_WHITE, 0.9 * intensity) : hexA(n.color, 0.9 * intensity * face(n));
+      ctx.fillStyle = n.kind === 'project' ? hexA(OFF_WHITE, coreA) : hexA(n.color, coreA);
       ctx.fill();
       if (n.kind === 'project') {
         ctx.beginPath();
-        ctx.arc(n.x, n.y, rr + 1.5, 0, Math.PI * 2);
-        ctx.strokeStyle = hexA(n.color, 0.8 * intensity);
-        ctx.lineWidth = 1.2;
+        ctx.arc(n.x, n.y, rr + 1.5 * np, 0, Math.PI * 2);
+        ctx.strokeStyle = hexA(n.color, 0.8 * intensity * (0.25 + 0.75 * nf));
+        ctx.lineWidth = 1.2 * (0.5 + 0.5 * np);
         ctx.stroke();
       }
     }
@@ -1023,11 +994,9 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
           useCategoryColor = false; // gray at rest, by importance
         }
       }
-      alpha *= Math.pow(face(n), 2);
       if (alpha <= 0.02) continue;
-      const lw = building ? tl!.label.get(n.id) : undefined;
-      const reveal = lw ? lin(B, lw[0], lw[1]) : 1;
-      if (reveal <= 0) continue;
+      const reveal = diving ? smoothstep((focusOf(n) - 0.56) / 0.38) : 1;
+      if (reveal <= 0.01) continue;
       ctx.font = `${fontWeight} ${fs}px 'Geist Pixel', monospace`;
       const label = n.kind === 'project' ? n.label.toUpperCase() : n.label;
       const tw = ctx.measureText(label).width;
@@ -1160,8 +1129,7 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
         if (o < best.o) best = { x, y, o };
         if (o === 0) break;
       }
-      const ce = building ? tl!.catEnd.get(cat) ?? 0 : 0;
-      const nameT = building ? lin(B, ce - 0.005, ce + 0.04) : 1;
+      const nameT = diving ? smoothstep((diveU - 0.68) / 0.28) : 1;
       const nameColor = hexA(CATEGORY_COLORS[cat], cat === activeCat ? 0.95 : 0.5);
       const nameFont = ctx.font;
       revealDraw(ctx, dpr, { x1: best.x - tw / 2 - 2, y1: best.y - 10, x2: best.x + tw / 2 + 2, y2: best.y + 10 }, nameT, (c) => {
@@ -1337,12 +1305,35 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
     };
     document.addEventListener('visibilitychange', onVis);
 
-    // the build steps with the scroll: one frame per step
-    const unsubBuild = workBuildBus.subscribe(() => {
-      if (!onScreenRef.current) return;
-      lastInputRef.current = performance.now();
-      start();
-    });
+    // Deep Z-Dive scroll progress: natural viewport entrance with zero scroll-lock
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const updateDiveScroll = () => {
+      if (reducedMotion) {
+        diveRef.current.u = 1;
+        diveRef.current.targetU = 1;
+        return;
+      }
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const startY = vh * 0.98;
+      const endY = vh * 0.22;
+      const nextU = clamp01((startY - rect.top) / Math.max(200, startY - endY));
+      if (nextU < 0.25) diveRef.current.beatFired = false;
+      if (Math.abs(nextU - diveRef.current.targetU) > 0.001) {
+        diveRef.current.targetU = nextU;
+        if (onScreenRef.current) {
+          lastInputRef.current = performance.now();
+          start();
+        }
+      }
+    };
+    updateDiveScroll();
+    // Seed initial u cleanly when landing directly on #work (e.g. from nav link)
+    diveRef.current.u = diveRef.current.targetU;
+    window.addEventListener('scroll', updateDiveScroll, { passive: true });
+    window.addEventListener('resize', updateDiveScroll, { passive: true });
 
     // cross-highlight from lists
     const unsub = constellationBus.subscribe((id) => {
@@ -1358,12 +1349,13 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
     return () => {
       mountedRef.current = false;
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', updateDiveScroll);
+      window.removeEventListener('resize', updateDiveScroll);
       ro.disconnect();
       if (IS_COARSE) window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVis);
       io.disconnect();
       unsub();
-      unsubBuild();
       stop();
     };
   }, [layout, start, stop, setActive, updateScrollParallax, showTooltip]);
@@ -1402,8 +1394,6 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
         /* pointer may not be capturable (e.g. synthetic events) */
       }
     }
-    spinRef.current.lastX = x;
-    spinRef.current.lastY = y;
     start();
   };
 
@@ -1428,44 +1418,12 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
         synth.updateDrone(e.clientX / (window.innerWidth || 1), e.clientY / (window.innerHeight || 1), stretch);
       }
     }
-    // empty space held and dragged: turn the globe. On touch only a sideways
-    // drag turns it; an upward or downward one stays the page's scroll.
-    const spin = spinRef.current;
-    if (!drag.node && drag.downTime && workBuildBus.get() >= 1) {
-      const mouse = e.pointerType === 'mouse';
-      if (!drag.moved) {
-        const dx = Math.abs(x - drag.downX), dy = Math.abs(y - drag.downY);
-        if (Math.max(dx, dy) > (mouse ? 4 : 9) && (mouse || dx > dy)) {
-          drag.moved = true;
-          spin.on = true;
-          setActive(null);
-          setTooltip(null);
-          try {
-            canvasRef.current?.setPointerCapture(e.pointerId);
-          } catch {
-            /* ignore */
-          }
-        }
-      }
-      if (spin.on) {
-        spin.rot += (x - spin.lastX) * 0.0085;
-        if (mouse) spin.tilt = Math.max(-0.9, Math.min(0.9, spin.tilt + (y - spin.lastY) * 0.006));
-        canvasRef.current!.style.cursor = 'grabbing';
-      }
-    }
-    spin.lastX = x;
-    spin.lastY = y;
-    if (spin.on) {
-      start();
-      return;
-    }
     // hover highlight + tooltip (desktop)
     if (e.pointerType === 'mouse' && !drag.moved) {
       const node = hitTest(x, y);
       setActive(node ? node.id : null);
       if (node) showTooltip(node);
       else setTooltip(null);
-      onPointerPosition?.(e.clientX, e.clientY);
     }
     const overStar = !!hitTest(x, y);
     canvasRef.current!.style.cursor = overStar ? 'pointer' : 'grab';
@@ -1549,8 +1507,7 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
         setTooltip(null);
       }
     }
-    // release drag → spring back handled by physics (home); a turned globe unrolls home
-    spinRef.current.on = false;
+    // release drag → spring back handled by physics (home)
     dragRef.current = { node: null, moved: false, downX: 0, downY: 0, downTime: 0, offX: 0, offY: 0 };
     lastInputRef.current = performance.now();
     start();
@@ -1560,7 +1517,6 @@ export default function ConstellationFull({ onActiveProject, onPointerPosition }
   // pointer) — kill the drone and drop the drag without treating it as a tap.
   const onPointerCancel = () => {
     if (dragRef.current.moved && dragRef.current.node) synth.endDrone();
-    spinRef.current.on = false;
     dragRef.current = { node: null, moved: false, downX: 0, downY: 0, downTime: 0, offX: 0, offY: 0 };
     lastInputRef.current = performance.now();
     start();

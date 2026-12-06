@@ -281,162 +281,9 @@
   }
 }
 
-@utility hero-layer {
-  /* Hero name/role + headline hover effect — sustained for exactly as long
-     as hovered (JS-state-driven via .hero-glow-active, see HeroSection.tsx),
-     not CSS :hover. Replaces the old shake-based sitewide hover-glitch for
-     the hero specifically (hero opts out via .no-hover-fx below): letters
-     drift slowly in 3D space (Y axis locked, X/Z free — "version 5" of the
-     hover exploration), a soft heartbeat-rhythm glow breathes on the base
-     layer, and on each beat a brief red/white double-vision ghost passes
-     through. Zero animation at all while idle — every rule below is scoped
-     under .hero-glow-active, nothing runs unhovered. */
-  display: block;
-}
-
-@utility hero-layer-base {
-  position: relative;
-  z-index: 3;
-
-  .hero-glow-active & {
-    animation: hero-beat-glow 1.1s ease-in-out infinite;
-  }
-}
-
-@utility hero-ghost {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  opacity: 0;
-  pointer-events: none;
-}
-
-@utility hero-ghost-red {
-  color: hsl(var(--sinaida-red));
-  .hero-glow-active & {
-    animation: hero-flash-red 1.1s ease-in-out infinite;
-  }
-}
-
-@utility hero-ghost-white {
-  color: #fff;
-  mix-blend-mode: screen;
-  .hero-glow-active & {
-    animation: hero-flash-white 1.1s ease-in-out infinite;
-  }
-}
-
-@utility hero-ltr {
-  display: inline-block;
-  white-space: pre;
-  will-change: transform;
-
-  /* While a glyph is still scramble noise, the settled character keeps the
-     layout (hidden) and the noise is drawn over it, so the line never re-wraps. */
-  position: relative;
-
-  .hero-glow-active & {
-    animation: hero-drift-v5-a 6.2s ease-in-out infinite;
-  }
-}
-
-@utility hero-sizer {
-  visibility: hidden;
-}
-
-@utility hero-noise {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-
-@utility hero-word {
-  /* Each glyph above is its own inline-block so the hover drift can animate
-     characters independently — and an inline-block is a line-break
-     opportunity, so a bare run of them lets the browser break between ANY two
-     characters. That is how the eyebrow rendered as "SINAIDA KRIVCHENKO | NE"
-     / "W MEDIA ARTIST" at ~676px wide: nothing in the markup said a word was
-     a unit, so the line simply filled to the pixel and broke.
-
-     .hero-word restores the break rule the design assumes: words are atomic,
-     the spaces between them are the only place a line may break. Anything
-     rendering .hero-ltr runs must group words this way (see Letters in
-     HeroSection.tsx). */
-  display: inline-block;
-  white-space: nowrap;
-}
-
-@utility hero-space {
-  /* The space between two words: kept literal (the glyph spans do their own
-     spacing) but still breakable, which plain `pre` would forbid. */
-  white-space: pre-wrap;
-  .hero-glue & {
-    white-space: nowrap;
-  }
-}
-
-@utility hero-glue {
-  /* A glued run (HeroSection HeadlineRuns) never breaks inside itself. */
-  white-space: nowrap;
-  & .hero-space {
-    white-space: nowrap;
-  }
-}
-
-@utility hero-glow-active {
-  & .hero-ltr {
-    animation: hero-drift-v5-a 6.2s ease-in-out infinite;
-  }
-  /* Which of the four drift paths a letter takes. The variant is
-     stamped on from the letter's index (not :nth-child, which restarts at
-     every .hero-word group) within the whole run (see Letters in HeroSection.tsx), so the pattern
-     stays continuous across a line no matter how it is grouped. */
-  & .hero-ltr-b {
-    animation-name: hero-drift-v5-b;
-  }
-  & .hero-ltr-c {
-    animation-name: hero-drift-v5-c;
-  }
-  & .hero-ltr-d {
-    animation-name: hero-drift-v5-d;
-  }
-
-  & .hero-layer-base {
-    animation: hero-beat-glow 1.1s ease-in-out infinite;
-  }
-  & .hero-ghost-red {
-    animation: hero-flash-red 1.1s ease-in-out infinite;
-  }
-  & .hero-ghost-white {
-    animation: hero-flash-white 1.1s ease-in-out infinite;
-  }
-}
-
-@utility hero-ltr-b {
-  /* Which of the four drift paths a letter takes. The variant is
-     stamped on from the letter's index (not :nth-child, which restarts at
-     every .hero-word group) within the whole run (see Letters in HeroSection.tsx), so the pattern
-     stays continuous across a line no matter how it is grouped. */
-  .hero-glow-active & {
-    animation-name: hero-drift-v5-b;
-  }
-}
-
-@utility hero-ltr-c {
-  .hero-glow-active & {
-    animation-name: hero-drift-v5-c;
-  }
-}
-
-@utility hero-ltr-d {
-  .hero-glow-active & {
-    animation-name: hero-drift-v5-d;
-  }
-}
-
 @utility hero-whisper {
   /* Whisper question — surfaces mid-hover/hold over the starfield (see
-     useHeroWhisper in HeroSection.tsx). Evaporates via blur+scale rather
+     useHeroWhisper in hooks/useHeroWhisper.ts). Evaporates via blur+scale rather
      than a plain fade so it reads as dissolving into the galaxy, not a UI
      toast appearing/disappearing. */
   opacity: 0;
@@ -1129,7 +976,11 @@
        translucent, so above the header it let the page show through there */
     z-index: 45;
     pointer-events: none;
-    background: url('/grain-lite.png') repeat;
+    background: url('/grain-lite.webp') repeat;
+    background-image: image-set(
+      url('/grain-lite.avif') type('image/avif'),
+      url('/grain-lite.webp') type('image/webp')
+    );
     background-size: 256px 256px;
     mix-blend-mode: multiply;
     opacity: 0.28;
@@ -1190,37 +1041,6 @@
 }
 
 @layer components {
-  @keyframes hero-drift-v5-a { 0%, 100% { transform: perspective(700px) translate3d(0,0,0); } 50% { transform: perspective(700px) translate3d(4px,0,10px); } }
-  @keyframes hero-drift-v5-b { 0%, 100% { transform: perspective(700px) translate3d(0,0,0); } 50% { transform: perspective(700px) translate3d(-5px,0,-12px); } }
-  @keyframes hero-drift-v5-c { 0%, 100% { transform: perspective(700px) translate3d(0,0,0); } 50% { transform: perspective(700px) translate3d(6px,0,14px); } }
-  @keyframes hero-drift-v5-d { 0%, 100% { transform: perspective(700px) translate3d(0,0,0); } 50% { transform: perspective(700px) translate3d(-4px,0,-10px); } }
-
-  @keyframes hero-beat-glow {
-    0%, 6%, 100% { filter: drop-shadow(0 0 0px transparent); }
-    8%  { filter: drop-shadow(0 0 10px hsl(var(--primary) / 0.6)) brightness(1.08); }
-    16% { filter: drop-shadow(0 0 0px transparent) brightness(1); }
-    24% { filter: drop-shadow(0 0 18px hsl(var(--primary) / 0.6)) brightness(1.15); }
-    36% { filter: drop-shadow(0 0 0px transparent) brightness(1); }
-  }
-
-  @keyframes hero-flash-red {
-    0%, 6%, 100% { opacity: 0; transform: translate(0,0); }
-    8%  { opacity: 0.55; transform: translate(-3px,0.5px); }
-    12% { opacity: 0; }
-    22% { opacity: 0; }
-    24% { opacity: 0.7; transform: translate(-4px,-0.5px); }
-    29% { opacity: 0; transform: translate(0,0); }
-  }
-
-  @keyframes hero-flash-white {
-    0%, 6%, 100% { opacity: 0; transform: translate(0,0); }
-    8%  { opacity: 0.4; transform: translate(3px,-0.5px); }
-    12% { opacity: 0; }
-    22% { opacity: 0; }
-    24% { opacity: 0.55; transform: translate(4px,0.5px); }
-    29% { opacity: 0; transform: translate(0,0); }
-  }
-
   @keyframes cursor-lock-trace {
     from {
       stroke-dashoffset: 1;

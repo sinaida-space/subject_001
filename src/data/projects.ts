@@ -7,7 +7,7 @@ import workRedkiePtitsy from '@/assets/work-redkie-ptitsy.webp';
 import workRedkiePtitsy640 from '@/assets/work-redkie-ptitsy-640.webp';
 import workRedkiePtitsy1024 from '@/assets/work-redkie-ptitsy-1024.webp';
 import workEyesChico from '@/assets/work-eyes-chico.webp';
-import eyesChicoPainting from '@/assets/work-eyes-chico-painting.jpg';
+import eyesChicoPainting from '@/assets/work-eyes-chico-painting.avif';
 import workAetherCurrents from '@/assets/work-aether-currents.webp';
 import workAetherCurrents640 from '@/assets/work-aether-currents-640.webp';
 import workAetherCurrents1024 from '@/assets/work-aether-currents-1024.webp';
@@ -18,6 +18,10 @@ import workStormGlass from '@/assets/work-storm-glass.webp';
 import workConspaceRooms from '@/assets/work-conspace-rooms.webp';
 import workConspaceRooms640 from '@/assets/work-conspace-rooms-640.webp';
 import workConspaceRooms1024 from '@/assets/work-conspace-rooms-1024.webp';
+import conspacePraktika01 from '@/assets/conspace-praktika-01.avif';
+import conspacePraktika02 from '@/assets/conspace-praktika-02.avif';
+import conspacePraktika03 from '@/assets/conspace-praktika-03.avif';
+import conspacePraktika04 from '@/assets/conspace-praktika-04.avif';
 import type { Dialect } from '@/lib/diveBus';
 
 export type ProjectKind =
@@ -54,6 +58,23 @@ export interface CaseMedia {
   date?: string;
 }
 
+/** One exhibition documentation photograph on a case page. */
+export interface CaseExhibitionPhoto {
+  image: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+/** One exhibition where the work was shown, with documentation photos. */
+export interface CaseExhibition {
+  title: string;
+  venue: string;
+  dates: string;
+  note: string;
+  photos: CaseExhibitionPhoto[];
+}
+
 /** Content of the animated signal-chain diagram on a case page. */
 export interface CaseMethod {
   trace: string;
@@ -78,6 +99,8 @@ export interface CaseStudy {
   stat?: { value: string; heading: string; body: string };
   /** headed story sections after the stat card, for long cases that need to stay scannable */
   sections?: { heading: string; paragraphs: string[] }[];
+  /** exhibitions where the piece was shown, with documentation photos */
+  exhibitions?: CaseExhibition[];
   /** labeled video sections, in order */
   media?: CaseMedia[];
   method?: CaseMethod;
@@ -394,12 +417,12 @@ export const PROJECTS: Project[] = [
       'A walk-through web installation made with UVALISS (Alisa Feer). Works from her SOULS series hang in a labyrinth of half-lit rooms that the browser builds as you walk: hospital corridors, a grandmother\u2019s flat, pale rooms dissolving into light. The music is generated as you go, and nothing about the visitor is\u00A0kept.',
     practices: ['gesture', 'interactive-web', 'projection', 'generative-sound', 'collaborations'],
     skills: ['interactive-installations', 'body-tracking', 'creative-web', 'generative-sound'],
-    url: 'https://conspace-rooms.vercel.app/',
+    url: 'https://conspace.sinaida.eu/',
     video: 'oSWzQ4ds8BI',
     image: workConspaceRooms,
     imageSrcSet: `${workConspaceRooms640} 640w, ${workConspaceRooms1024} 1024w, ${workConspaceRooms} 1344w`,
     links: [
-      { label: 'Visit the experience', url: 'https://conspace-rooms.vercel.app/' },
+      { label: 'Visit the experience', url: 'https://conspace.sinaida.eu/' },
       { label: 'Project sheet (PDF)', url: '/files/conspace-rooms-project-sheet.pdf' },
       { label: 'GitHub', url: 'https://github.com/sinaida-space/conspace-rooms' },
     ],
@@ -417,7 +440,7 @@ export const PROJECTS: Project[] = [
         'CONSPACE ROOMS is an artwork, 16+. It holds fear, loss and the memory of\u00A0loved ones. If something touches you too deeply, talk to someone close or a\u00A0psychologist.',
         'Inside: flashing and flickering light, sudden loud sounds, darkness, and images of fear, loss and grief. Not recommended for people with photosensitive\u00A0epilepsy.',
       ],
-      heroCta: { label: 'Walk the labyrinth', url: 'https://conspace-rooms.vercel.app/?lang=en' },
+      heroCta: { label: 'Walk the labyrinth', url: 'https://conspace.sinaida.eu/?lang=en' },
       stat: {
         value: '18',
         heading: 'Works in a labyrinth that is never the same twice',
@@ -449,6 +472,40 @@ export const PROJECTS: Project[] = [
           paragraphs: [
             'Sinaida loves deep conversations and strange questions, and many of her projects carry them. Here they rise from candle smoke and wait on the final card. They ask how we look at our own fears, how we see our past, and what we allow ourselves to hope\u00A0for.',
             'So CONSPACE ROOMS has two lives. For Alisa it is a visual exploration of her cycle. For everyone else it is a slow walk past eighteen works, with open questions on the walls and time to think about\u00A0them.',
+          ],
+        },
+      ],
+      exhibitions: [
+        {
+          title: 'DECāDENCE: Russian Toska',
+          venue: 'Praktika Space, Marata\u00A052, St\u00A0Petersburg',
+          dates: '3–6\u00A0December\u00A02026',
+          note: 'Shown on a\u00A0CRT television set on a\u00A0plinth over a\u00A0woven rug, with visitors walking the labyrinth using a\u00A0game\u00A0controller.',
+          photos: [
+            {
+              image: conspacePraktika01,
+              alt: 'Visitor looking at CONSPACE ROOMS on a CRT television showing a green hospital corridor at DECāDENCE: Russian Toska, Praktika Space, St Petersburg',
+              width: 1280,
+              height: 856,
+            },
+            {
+              image: conspacePraktika02,
+              alt: 'Two visitors playing CONSPACE ROOMS with a game controller on a CRT television at Praktika Space, St Petersburg',
+              width: 1280,
+              height: 857,
+            },
+            {
+              image: conspacePraktika03,
+              alt: 'Installation view of CONSPACE ROOMS on a CRT television over a woven rug in the brick gallery room at Praktika Space',
+              width: 960,
+              height: 1280,
+            },
+            {
+              image: conspacePraktika04,
+              alt: 'Visitors exploring CONSPACE ROOMS with a game controller at the CRT television station at DECāDENCE: Russian Toska',
+              width: 960,
+              height: 1280,
+            },
           ],
         },
       ],
@@ -518,7 +575,7 @@ export const PROJECTS: Project[] = [
       links: [
         { label: 'UVALISS', url: 'https://uvaliss.ru/' },
         { label: 'The SOULS cycle', url: 'https://uvaliss.ru/souls' },
-        { label: 'Gallery rider', url: 'https://conspace-rooms.vercel.app/rider.html?lang=en' },
+        { label: 'Gallery rider', url: 'https://conspace.sinaida.eu/rider.html?lang=en' },
         { label: 'Project sheet (PDF)', url: '/files/conspace-rooms-project-sheet.pdf' },
       ],
       order: {

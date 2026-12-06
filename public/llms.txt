@@ -17,7 +17,7 @@ She comes up with the idea, the concept, and the way to make it into a s
 ## Selected Work
 
 - Redkie Ptitsy: Live Concert Visuals (https://sinaida.eu/work/redkie-ptitsy/): audio-reactive visuals in TouchDesigner for a live set at Sklad No. 3, Moscow
-- CONSPACE ROOMS (https://sinaida.eu/work/conspace-rooms/): walk-through web installation with UVALISS (Alisa Feer) housing 18 works from her SOULS series, with generative music, optional on-device hand tracking, and a prototyped gesture-controlled projection mode; live: https://conspace-rooms.vercel.app/
+- CONSPACE ROOMS (https://sinaida.eu/work/conspace-rooms/): walk-through web installation with UVALISS (Alisa Feer) housing 18 works from her SOULS series, with generative music, optional on-device hand tracking, and a prototyped gesture-controlled projection mode; live: https://conspace.sinaida.eu/
 - Aether Currents (https://sinaida.eu/work/aether-currents/): browser musical instrument played with bare hands through on-device hand tracking and granular synthesis, with music advice from Kamil Yegelev (TeleFM); live: https://aether-currents.sinaida.eu/
 - The Eyes Chico (https://sinaida.eu/work/the-eyes-chico/): acrylic painting by Alisa Feer translated into a playable web experience and projection installation proposal; live: https://the-eyes-chico.sinaida.eu/
 - Ethereal Path (https://sinaida.eu/work/ethereal-path/): off-axis WebGL descent steered by head and hand movement where the body is the controller; live: https://sinaida-space.github.io/ethereal-path/

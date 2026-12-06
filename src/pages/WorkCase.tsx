@@ -1,8 +1,9 @@
-import { Fragment, lazy, Suspense, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { projectById, PROJECTS } from '@/data/projects';
 import VideoEmbed from '@/components/VideoEmbed';
 import DisplacementImage from '@/components/DisplacementImage';
+import DitherReveal from '@/components/DitherReveal';
 import HeartbeatPlaceholder from '@/components/HeartbeatPlaceholder';
 import SignalChain from '@/components/SignalChain';
 import NotFound from '@/pages/NotFound';
@@ -10,15 +11,12 @@ import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { useRenderMode } from '@/hooks/useRenderMode';
-import { useMounted } from '@/lib/hydration';
 import { usePageMeta, SITE_NAME } from '@/hooks/usePageMeta';
 import { CaseDiveControls, ProcessFloor, RelatedWorks } from '@/components/dive/CaseDive';
 import { markHomeReturn } from '@/lib/homeScroll';
 import { withProjectNames } from '@/lib/projectNames';
 import { DitherHeading, DrawnRule } from '@/components/PageParts';
 import WorkFacts from '@/components/WorkFacts';
-
-const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 const INLINE_LINK_CLASS =
   'text-primary-legible underline decoration-primary-legible/40 underline-offset-2 transition-opacity hover:opacity-70';
@@ -80,7 +78,6 @@ export default function WorkCase() {
   const cs = project?.caseStudy;
   const [heroLoaded, setHeroLoaded] = useState(false);
   // the starfield is browser-only, after the first commit
-  const mounted = useMounted();
   const { mode } = useRenderMode();
   // DEPTH 02: the process floor lives on the same route
   const [search] = useSearchParams();
@@ -108,14 +105,7 @@ export default function WorkCase() {
   const next = cases[(at + 1) % cases.length];
 
   return (
-    <div className="relative min-h-screen bg-background">
-      {/* Same starfield as the homepage, dialed way down — a subtle sense of
-          continuity behind a page that's mostly here to be read. */}
-      {mode === 'full' && mounted && (
-        <Suspense fallback={null}>
-          <ParticleField />
-        </Suspense>
-      )}
+    <div className="relative min-h-screen">
       <Header />
       <main id="main-content" tabIndex={-1} className="container relative z-10 mx-auto max-w-6xl px-6 pt-40 pb-24 md:pt-32 lg:pt-36">
         {depth === 2 ? (
@@ -271,6 +261,35 @@ export default function WorkCase() {
                     {renderInline(p)}
                   </p>
                 ))}
+              </section>
+            ))}
+
+            {/* ── Exhibitions — where the work was shown, with documentation photos ── */}
+            {cs.exhibitions?.map((ex) => (
+              <section key={`${ex.title}-${ex.dates}`} className="mt-10">
+                <h2 className="clinical-label mb-3 text-primary-legible">Exhibition</h2>
+                <p className="max-w-[70ch] font-mono text-[17px] leading-relaxed text-foreground">
+                  {ex.title}
+                </p>
+                <p className="mt-1 max-w-[70ch] font-mono text-[14px] leading-relaxed text-foreground/65">
+                  {ex.dates} · {ex.venue}
+                </p>
+                <p className="mt-3 max-w-[70ch] font-mono text-[15px] leading-relaxed text-foreground/80">
+                  {ex.note}
+                </p>
+                {ex.photos.length > 0 && (
+                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {ex.photos.map((photo) => (
+                      <DitherReveal
+                        key={photo.image}
+                        src={photo.image}
+                        alt={photo.alt}
+                        aspect={photo.width / photo.height}
+                        className="w-full"
+                      />
+                    ))}
+                  </div>
+                )}
               </section>
             ))}
 

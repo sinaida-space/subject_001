@@ -1,17 +1,13 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ContactChannel from '@/components/ContactChannel';
 import { SERVICES } from '@/data/services';
 import { FEATURED_WORKS } from '@/data/projects';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { useRenderMode } from '@/hooks/useRenderMode';
-import { useMounted } from '@/lib/hydration';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { withProjectNames } from '@/lib/projectNames';
 import { BackLink, BODY_CLASS, H1_CLASS, KICKER_CLASS, LEAD_CLASS, PAGE_MAIN_CLASS, PageSection, RuledRows, StillsRow } from '@/components/PageParts';
-
-const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 const PROCESS_STEPS = [
   { label: 'Brief', detail: 'You send the occasion and the space: a setlist with tempos and stems, or plans and photos, and what the room’s light does.' },
@@ -69,17 +65,9 @@ export default function Collaborate() {
   });
 
   const stills = FEATURED_WORKS.slice(0, 3);
-  const { mode } = useRenderMode();
-  // the starfield is browser-only, after the first commit
-  const mounted = useMounted();
 
   return (
-    <div className="relative min-h-screen bg-background">
-      {mode === 'full' && mounted && (
-        <Suspense fallback={null}>
-          <ParticleField />
-        </Suspense>
-      )}
+    <div className="relative min-h-screen">
       <Header />
       <main id="main-content" tabIndex={-1} className={PAGE_MAIN_CLASS}>
         <BackLink />

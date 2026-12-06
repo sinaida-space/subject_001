@@ -1,13 +1,9 @@
-import { lazy, Suspense } from 'react';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { useRenderMode } from '@/hooks/useRenderMode';
 import ObfuscatedMailto from '@/components/ObfuscatedMailto';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
 import { BackLink, H1_CLASS, KICKER_CLASS, PAGE_MAIN_CLASS, TextSection } from '@/components/PageParts';
-
-const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 const PrivacyPolicy = () => {
   usePageMeta({
@@ -16,17 +12,8 @@ const PrivacyPolicy = () => {
     canonical: 'https://sinaida.eu/privacy/',
   });
 
-  const { mode } = useRenderMode();
-
   return (
-    <div className="relative min-h-screen bg-background">
-      {/* Same starfield as the case study template — dialed down, a subtle
-          sense of continuity behind a page that's mostly here to be read. */}
-      {mode === 'full' && (
-        <Suspense fallback={null}>
-          <ParticleField />
-        </Suspense>
-      )}
+    <div className="relative min-h-screen">
       <Header />
       <main id="main-content" tabIndex={-1} className={PAGE_MAIN_CLASS}>
         <BackLink />

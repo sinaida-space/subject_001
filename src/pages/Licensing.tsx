@@ -1,6 +1,4 @@
-import { lazy, Suspense } from 'react';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { useRenderMode } from '@/hooks/useRenderMode';
 import Header from '@/components/Header';
 import ContactChannel from '@/components/ContactChannel';
 import Footer from '@/components/Footer';
@@ -16,8 +14,6 @@ const LAST_UPDATED = (() => {
     .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     .replace(/ /g, '\u00a0');
 })();
-
-const ParticleField = lazy(() => import('@/components/ParticleField'));
 
 /* Licensing terms for the site and for every project shown on it.
    Deliberately split in two: the code is open, the artwork is not.
@@ -110,15 +106,8 @@ const Licensing = () => {
     canonical: 'https://sinaida.eu/licensing/',
   });
 
-  const { mode } = useRenderMode();
-
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      {mode === 'full' && (
-        <Suspense fallback={null}>
-          <ParticleField />
-        </Suspense>
-      )}
+    <div className="relative min-h-screen text-foreground">
       <Header />
       <main
         id="main-content"

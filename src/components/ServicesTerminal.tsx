@@ -1,10 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { SERVICES, type Service } from '@/data/services';
 import { projectById } from '@/data/projects';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import DitherReveal from './DitherReveal';
-import ServicesTesseract from './ServicesTesseract';
 import StarTitle, { LiteTitle } from './StarTitle';
+
+const ServicesTesseract = lazy(() => import('./ServicesTesseract'));
 
 const NBSP = ' ';
 
@@ -101,11 +103,13 @@ export default function ServicesTerminal() {
         // the track's top overlaps the strip above: it must not take its hover;
         // the service screens switch their own pointer events back on
         <div className="pointer-events-none" style={{ marginTop: 'calc(-7vh - 25svh)' }}>
-          <ServicesTesseract>
-            {SERVICES.map((service, i) => (
-              <ServiceScreen key={service.code} service={service} flip={i % 2 === 1} fit />
-            ))}
-          </ServicesTesseract>
+          <Suspense fallback={null}>
+            <ServicesTesseract>
+              {SERVICES.map((service, i) => (
+                <ServiceScreen key={service.code} service={service} flip={i % 2 === 1} fit />
+              ))}
+            </ServicesTesseract>
+          </Suspense>
         </div>
       )}
     </section>
