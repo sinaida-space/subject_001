@@ -3,6 +3,7 @@ import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { projectById, PROJECTS } from '@/data/projects';
 import VideoEmbed from '@/components/VideoEmbed';
 import DisplacementImage from '@/components/DisplacementImage';
+import DitherReveal from '@/components/DitherReveal';
 import HeartbeatPlaceholder from '@/components/HeartbeatPlaceholder';
 import SignalChain from '@/components/SignalChain';
 import NotFound from '@/pages/NotFound';
@@ -290,15 +291,12 @@ export default function WorkCase() {
                 {ex.photos.length > 0 && (
                   <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {ex.photos.map((photo) => (
-                      <img
+                      <DitherReveal
                         key={photo.image}
                         src={photo.image}
                         alt={photo.alt}
-                        width={photo.width}
-                        height={photo.height}
-                        loading="lazy"
-                        className="h-auto w-full object-cover"
-                        style={{ border: '1px solid hsl(var(--graphite))' }}
+                        aspect={photo.width / photo.height}
+                        className="w-full"
                       />
                     ))}
                   </div>
