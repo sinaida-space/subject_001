@@ -70,7 +70,7 @@ sections:
     heading: Contacts
     fields:
       - {label: "Website", value: "sinaida.eu", url: "https://sinaida.eu/"}
-      - {label: "Instagram", value: "@sin.ai.da", url: "https://www.instagram.com/sin.ai.da/"}
+      - {label: "Instagram", value: "@theswansarenotwhattheyseem", url: "https://www.instagram.com/theswansarenotwhattheyseem/"}
       - {label: "Based in", value: "Prague, CZ"}
 
 cards:
