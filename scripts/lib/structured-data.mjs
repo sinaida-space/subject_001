@@ -31,7 +31,7 @@ const PERSON_NODE = {
   url: `${SITE_URL}/`,
   image: OG_IMAGE,
   sameAs: [
-    'https://www.instagram.com/sin.ai.da/',
+    'https://www.instagram.com/theswansarenotwhattheyseem/',
     'https://www.linkedin.com/in/sinaida',
     'https://www.behance.net/sinaida',
     'https://github.com/sinaida-space',

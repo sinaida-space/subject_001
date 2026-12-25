@@ -29,7 +29,7 @@ const COLUMNS: { label: string; items: Item[]; hover?: CityHover }[] = [
     label: 'Connect',
     hover: 'connect',
     items: [
-      { label: 'Instagram', href: 'https://www.instagram.com/sin.ai.da/' },
+      { label: 'Instagram', href: 'https://www.instagram.com/theswansarenotwhattheyseem/' },
       { label: 'YouTube', href: 'https://www.youtube.com/@theSwansAreNotWhatTheySeem' },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sinaida' },
       { label: 'GitHub', href: 'https://github.com/sinaida-space' },

@@ -700,7 +700,7 @@ export const PROJECTS: Project[] = [
         footer: '> idea, research, experience design, art direction, agentic coding: Sinaida Krivchenko · Apache 2.0 code · texts & concept © 2026 Sinaida Krivchenko',
       },
       credits: [
-        'Concept, research, experience design, art direction & agentic coding: Sinaida Krivchenko · sinaida.eu · @sin.ai.da',
+        'Concept, research, experience design, art direction & agentic coding: Sinaida Krivchenko · sinaida.eu · @theswansarenotwhattheyseem',
         'Archival prints & sources: NYPL, Library of Congress, Metropolitan Museum of Art, Musée Carnavalet, Internet Archive (full list on https://wilis-veil.sinaida.eu/sources.html)',
         'Typefaces: Inter & Geist Pixel (SIL Open Font License)',
       ],
@@ -752,7 +752,7 @@ export const PROJECTS: Project[] = [
         'Kamil Yegelev (TeleFM), a musician in Belgrade, advised on the music. Everything runs on the device, with no server and no cloud. The visuals carry the same signal as the audio, so what your hands do to the sound, the light shows back to you.',
       ],
       credits: [
-        'Instrument: Sinaida Krivchenko · sinaida.eu · @sin.ai.da',
+        'Instrument: Sinaida Krivchenko · sinaida.eu · @theswansarenotwhattheyseem',
         'Music advisor: Kamil Yegelev (TeleFM) · telefm.bandcamp.com',
       ],
     },
@@ -797,7 +797,7 @@ export const PROJECTS: Project[] = [
         role: 'musician, TeleFM',
       },
       credits: [
-        'Instrument: Sinaida Krivchenko · sinaida.eu · @sin.ai.da',
+        'Instrument: Sinaida Krivchenko · sinaida.eu · @theswansarenotwhattheyseem',
         'Music advisor: Kamil Yegelev (TeleFM) · telefm.bandcamp.com',
       ],
       links: [
@@ -912,7 +912,7 @@ export const PROJECTS: Project[] = [
         ],
         footer: '> concept & artwork: Sinaida Krivchenko · Apache 2.0 code, CC BY-NC-ND 4.0 artwork',
       },
-      credits: ['Concept, artwork & agentic coding: Sinaida Krivchenko · sinaida.eu · @sin.ai.da'],
+      credits: ['Concept, artwork & agentic coding: Sinaida Krivchenko · sinaida.eu · @theswansarenotwhattheyseem'],
       links: [{ label: 'GitHub', url: 'https://github.com/sinaida-space/ethereal-path' }],
       order: {
         heading: 'For a space',
@@ -1020,7 +1020,7 @@ export const PROJECTS: Project[] = [
         footer: '> concept & artwork: Sinaida Krivchenko · Apache 2.0 code, CC BY-NC-ND 4.0 artwork',
       },
       credits: [
-        'Concept, artwork & agentic coding: Sinaida Krivchenko · sinaida.eu · @sin.ai.da',
+        'Concept, artwork & agentic coding: Sinaida Krivchenko · sinaida.eu · @theswansarenotwhattheyseem',
         'Title typeface: Bitmgothic, 1001Fonts',
       ],
       links: [{ label: 'GitHub', url: 'https://github.com/sinaida-space/stereolove' }],
@@ -1128,7 +1128,7 @@ export const PROJECTS: Project[] = [
         footer: '> concept & design: Sinaida Krivchenko · Apache 2.0 · field recordings CC0 (BigSoundBank)',
       },
       credits: [
-        'Concept, design & agentic coding: Sinaida Krivchenko · sinaida.eu · @sin.ai.da',
+        'Concept, design & agentic coding: Sinaida Krivchenko · sinaida.eu · @theswansarenotwhattheyseem',
         'Field recordings: CC0, BigSoundBank',
         'Typeface: Geist Pixel',
       ],
@@ -1240,7 +1240,7 @@ export const PROJECTS: Project[] = [
         footer: '> network & tutorial: Sinaida Krivchenko · water map: Etienne Patry (Adobe Substance 3D Community Assets)',
       },
       credits: [
-        'Network & tutorial: Sinaida Krivchenko · sinaida.eu · @sin.ai.da',
+        'Network & tutorial: Sinaida Krivchenko · sinaida.eu · @theswansarenotwhattheyseem',
         'Water map: stylized_water by Etienne Patry, from Adobe Substance 3D Community Assets',
       ],
       links: [
