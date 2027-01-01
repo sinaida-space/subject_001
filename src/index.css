@@ -679,9 +679,9 @@
     opacity: 0.55;
   }
 
-  /* Snake easter egg open: its backdrop-filter blur would pull this layer's
+  /* Heartline easter egg open: its backdrop-filter blur would pull this layer's
      grain into the frosted glass and wash out the panel's border. Hide it. */
-  :root[data-snake-open] & {
+  :root[data-heartline-open] & {
     display: none;
   }
 
@@ -700,14 +700,14 @@
   }
 }
 
-@utility snake-backdrop {
-  /* Snake: the backdrop dims with the page's own ground (Void, or Chalk in
+@utility heartline-backdrop {
+  /* Heartline: the backdrop dims with the page's own ground (Void, or Chalk in
      lite), and the window opens on the click that summoned it. */
   background: hsl(var(--background) / 0.85);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   @media (prefers-reduced-motion: no-preference) {
-    animation: snake-fade 180ms ease-out;
+    animation: heartline-fade 180ms ease-out;
   }
 
   /* Hover glitch-bloom effect — desktop only, on elements without existing hover.
@@ -718,9 +718,9 @@
      effect fall out of sync at in-between viewport widths. */
 }
 
-@utility snake-window {
+@utility heartline-window {
   @media (prefers-reduced-motion: no-preference) {
-    animation: snake-open 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: heartline-open 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
 
@@ -1147,8 +1147,8 @@
   ::-webkit-scrollbar-corner {
     background: transparent;
   }
-  @keyframes snake-fade { from { opacity: 0; } }
-  @keyframes snake-open { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+  @keyframes heartline-fade { from { opacity: 0; } }
+  @keyframes heartline-open { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 }
 
 @layer utilities {

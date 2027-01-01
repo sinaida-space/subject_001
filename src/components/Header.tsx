@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Logo from './Logo';
-import SnakeEasterEgg from './SnakeEasterEgg';
+import HeartlineEasterEgg from './HeartlineEasterEgg';
 import { landOn } from '@/lib/navLand';
 import { useRenderMode } from '@/hooks/useRenderMode';
 
@@ -38,7 +38,7 @@ function ModeIcon({ mode }: { mode: 'full' | 'lite' }) {
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [snakeOpen, setSnakeOpen] = useState(false);
+  const [heartlineOpen, setHeartlineOpen] = useState(false);
   const { mode, toggle } = useRenderMode();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -101,7 +101,7 @@ export default function Header() {
 
   return (
     <>
-      {snakeOpen && <SnakeEasterEgg onClose={() => setSnakeOpen(false)} />}
+      {heartlineOpen && <HeartlineEasterEgg onClose={() => setHeartlineOpen(false)} />}
       {/* the same band under the toolbar at the bottom edge */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-background" style={{ height: 'env(safe-area-inset-bottom)' }} />
       <header className="fixed top-0 left-0 right-0 z-50" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
@@ -118,7 +118,7 @@ export default function Header() {
         />
         <div className="relative site-frame py-4 flex items-center justify-between gap-2 sm:gap-4">
 
-          <Logo onEcgClick={() => setSnakeOpen(true)} onNameClick={scrollTop} />
+          <Logo onEcgClick={() => setHeartlineOpen(true)} onNameClick={scrollTop} />
 
           {/* Contact is owned by the bordered CONTACT button to the right. */}
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-8">

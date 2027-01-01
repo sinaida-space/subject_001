@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import SnakeEasterEgg from '@/components/SnakeEasterEgg';
+import HeartlineEasterEgg from '@/components/HeartlineEasterEgg';
 import { useNoIndex } from '@/hooks/usePageMeta';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
@@ -64,12 +64,12 @@ function DaisyLine() {
 // an old system failure, in the site's own type. Enter goes home.
 export default function NotFound() {
   const navigate = useNavigate();
-  const [snakeOpen, setSnakeOpen] = useState(false);
+  const [heartlineOpen, setHeartlineOpen] = useState(false);
   useNoIndex();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || snakeOpen) return;
+      if (e.key !== 'Enter' || heartlineOpen) return;
       const target = e.target as Element | null;
       if (target?.closest('a, button, input, textarea, select, [role="button"]')) return;
       e.preventDefault();
@@ -77,18 +77,18 @@ export default function NotFound() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate, snakeOpen]);
+  }, [navigate, heartlineOpen]);
 
   return (
     <div className="bsod relative flex h-svh flex-col justify-center overflow-hidden px-6 md:px-16">
-      {snakeOpen && <SnakeEasterEgg onClose={() => setSnakeOpen(false)} />}
+      {heartlineOpen && <HeartlineEasterEgg onClose={() => setHeartlineOpen(false)} />}
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl">
         <div className="bsod-bar mb-10 inline-block px-3 py-1 font-mono text-[15px] uppercase tracking-[0.2em]">sinaida.eu</div>
         {/* broken on purpose: the one thing on the site that glitches by itself */}
         <h1>
           <button
             type="button"
-            onClick={() => setSnakeOpen(true)}
+            onClick={() => setHeartlineOpen(true)}
             title="[ ??? ]"
             data-egg
             data-text="404"

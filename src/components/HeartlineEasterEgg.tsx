@@ -15,19 +15,19 @@ const PAD = 12; // panel gutter; the panel is SIZE + 2 * PAD, so the canvas draw
 const DPR = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
 const PIXEL = '"Geist Pixel", ui-monospace, monospace';
 
-function randomFood(snake: Point[]): Point {
+function randomFood(trail: Point[]): Point {
   let p: Point;
   do {
     p = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
-  } while (snake.some(s => s.x === p.x && s.y === p.y));
+  } while (trail.some(s => s.x === p.x && s.y === p.y));
   return p;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
+export default function HeartlineEasterEgg({ onClose }: { onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef({
-    snake: [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }] as Point[],
+    trail: [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }] as Point[],
     dir: 'RIGHT' as Dir,
     nextDir: 'RIGHT' as Dir,
     food: { x: 15, y: 10 } as Point,
@@ -84,10 +84,10 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
     ctx.fillRect(s.food.x * CELL + 3, s.food.y * CELL + 3, CELL - 6, CELL - 6);
     ctx.shadowBlur = 0;
 
-    // Snake
-    s.snake.forEach((seg, i) => {
+    // Heartline
+    s.trail.forEach((seg, i) => {
       const isHead = i === 0;
-      const alpha = isHead ? 1 : 0.5 + 0.5 * ((s.snake.length - i) / s.snake.length);
+      const alpha = isHead ? 1 : 0.5 + 0.5 * ((s.trail.length - i) / s.trail.length);
       ctx.fillStyle = isHead ? '#CC1414' : `rgba(204, 20, 20, ${alpha * 0.6})`;
       ctx.shadowColor = isHead ? '#CC1414' : 'transparent';
       ctx.shadowBlur = isHead ? 6 : 0;
@@ -95,8 +95,8 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
     });
     ctx.shadowBlur = 0;
 
-    // ECG line overlay on snake head
-    const head = s.snake[0];
+    // ECG line overlay on trail head
+    const head = s.trail[0];
     ctx.strokeStyle = '#cd0000'; // sinaida-red
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -130,14 +130,14 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
     if (s.dead || !s.started) return;
 
     s.dir = s.nextDir;
-    const head = s.snake[0];
+    const head = s.trail[0];
     const next: Point = {
       x: (head.x + (s.dir === 'RIGHT' ? 1 : s.dir === 'LEFT' ? -1 : 0) + GRID) % GRID,
       y: (head.y + (s.dir === 'DOWN' ? 1 : s.dir === 'UP' ? -1 : 0) + GRID) % GRID,
     };
 
     // Self collision
-    if (s.snake.some(seg => seg.x === next.x && seg.y === next.y)) {
+    if (s.trail.some(seg => seg.x === next.x && seg.y === next.y)) {
       s.dead = true;
       setDead(true);
       draw();
@@ -145,11 +145,11 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
     }
 
     const ate = next.x === s.food.x && next.y === s.food.y;
-    s.snake = [next, ...s.snake];
-    if (!ate) s.snake.pop();
+    s.trail = [next, ...s.trail];
+    if (!ate) s.trail.pop();
     else {
       s.score += 10;
-      s.food = randomFood(s.snake);
+      s.food = randomFood(s.trail);
       setScore(s.score);
     }
 
@@ -161,12 +161,12 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
   // ── Reset ───────────────────────────────────────────────────────────────────
   const reset = useCallback(() => {
     if (tickRef.current) clearTimeout(tickRef.current);
-    const snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+    const trail = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
     stateRef.current = {
-      snake,
+      trail,
       dir: 'RIGHT',
       nextDir: 'RIGHT',
-      food: randomFood(snake),
+      food: randomFood(trail),
       score: 0,
       dead: false,
       started: true,
@@ -251,11 +251,11 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
   // The modal's backdrop-filter blur samples the CRT grain/scanlines behind it,
   // which muddies the panel's 1px border against the frosted glass. The overlay
   // has no job here — the modal already blacks out the field — so drop it for
-  // the duration (see :root[data-snake-open] .crt-overlay in index.css).
+  // the duration (see :root[data-heartline-open] .crt-overlay in index.css).
   useEffect(() => {
-    document.documentElement.setAttribute('data-snake-open', '');
+    document.documentElement.setAttribute('data-heartline-open', '');
     const prev = document.activeElement as HTMLElement | null;
-    const dialog = document.querySelector<HTMLElement>('.snake-window');
+    const dialog = document.querySelector<HTMLElement>('.heartline-window');
     dialog?.querySelector<HTMLElement>('button')?.focus();
     const onTab = (e: KeyboardEvent) => {
       if (e.key !== 'Tab' || !dialog) return;
@@ -273,7 +273,7 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
     };
     window.addEventListener('keydown', onTab);
     return () => {
-      document.documentElement.removeAttribute('data-snake-open');
+      document.documentElement.removeAttribute('data-heartline-open');
       window.removeEventListener('keydown', onTab);
       prev?.focus?.();
     };
@@ -283,14 +283,14 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
   // kept the header above the backdrop.
   return createPortal(
     <div
-      className="snake-backdrop fixed inset-0 z-9999 flex items-center justify-center px-4"
+      className="heartline-backdrop fixed inset-0 z-9999 flex items-center justify-center px-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
-        className="snake-window"
+        className="heartline-window"
         role="dialog"
         aria-modal="true"
-        aria-label="Snake game"
+        aria-label="Heartline game"
         style={{
           border: '1px solid hsl(var(--sinaida-red))',
           boxShadow: '0 0 40px hsl(var(--sinaida-red) / 0.3)',
@@ -311,7 +311,7 @@ export default function SnakeEasterEgg({ onClose }: { onClose: () => void }) {
           whiteSpace: 'nowrap',
         }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', color: '#CC1414', letterSpacing: '1px' }}>
-            SNAKE.EXE // SCORE: {score}
+            HEARTLINE.EXE // SCORE: {score}
           </span>
           <button
             aria-label="Close"
