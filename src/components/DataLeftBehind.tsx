@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-// The footer's question opens a small system dialog, in the Snake window's
+// The footer's question opens a small system dialog, in the Heartline window's
 // manner: the data left behind, some of it music, and one playlist to listen
 // to. A hidden egg: the line looks like plain text and only a cursor or a
 // focus ring gives it away.
@@ -39,12 +39,12 @@ export default function DataLeftBehind({ children }: { children: string }) {
       </button>
       {open &&
         createPortal(
-          <div className="snake-backdrop fixed inset-0 z-100 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
+          <div className="heartline-backdrop fixed inset-0 z-100 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
             <div
               role="dialog"
               aria-modal="true"
               aria-labelledby="data-left-behind-title"
-              className="snake-window w-full max-w-104"
+              className="heartline-window w-full max-w-104"
               style={{ border: '1px solid #CC1414', boxShadow: '0 0 40px rgba(204,20,20,0.3)', background: 'hsl(var(--background))' }}
               onClick={(e) => e.stopPropagation()}
             >

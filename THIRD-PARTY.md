@@ -9,8 +9,8 @@ dependencies below keep their own licenses.
 
 React, React Router, Vite, Tailwind CSS, Radix UI, Vitest and the remaining
 packages listed in `package.json`, each under its own license (MIT unless
-stated otherwise in the package). See `node_modules/<package>/LICENSE` for
-exact terms.
+stated otherwise in the package). The full texts for the packages in the
+built site are in `public/third-party-licenses.txt`.
 
 ## Fonts
 

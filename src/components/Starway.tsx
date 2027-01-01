@@ -63,7 +63,7 @@ function useEgg() {
   return { open, close, find, touch };
 }
 
-// a small system window in the Snake window's manner, as DataLeftBehind
+// a small system window in the Heartline window's manner, as DataLeftBehind
 function Egg({ open, onClose }: { open: boolean; onClose: () => void }) {
   const linkRef = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -75,12 +75,12 @@ function Egg({ open, onClose }: { open: boolean; onClose: () => void }) {
   }, [open, onClose]);
   if (!open) return null;
   return createPortal(
-    <div className="snake-backdrop fixed inset-0 z-100 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="heartline-backdrop fixed inset-0 z-100 flex items-center justify-center p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="starway-egg-title"
-        className="snake-window w-full max-w-104"
+        className="heartline-window w-full max-w-104"
         style={{ border: '1px solid #CC1414', boxShadow: '0 0 40px rgba(204,20,20,0.3)', background: 'hsl(var(--background))' }}
         onClick={(e) => e.stopPropagation()}
       >

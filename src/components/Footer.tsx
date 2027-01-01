@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Logo from './Logo';
-import SnakeEasterEgg from './SnakeEasterEgg';
+import HeartlineEasterEgg from './HeartlineEasterEgg';
 import DataLeftBehind from './DataLeftBehind';
 import { useRenderMode } from '@/hooks/useRenderMode';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -151,7 +151,7 @@ const toTop = (e: React.MouseEvent) => {
 // Its pieces resolve out of dither as the scroll reaches them. Phones keep
 // the live site's layout (two columns, More under them) and scroll on.
 export default function Footer() {
-  const [snakeOpen, setSnakeOpen] = useState(false);
+  const [heartlineOpen, setHeartlineOpen] = useState(false);
   const { mode } = useRenderMode();
   const reduced = useReducedMotion();
   const { pathname } = useLocation();
@@ -237,11 +237,11 @@ export default function Footer() {
       ref={rootRef}
       data-city={flight ? '' : undefined}
       // held: the footer box is taller than the screen and sits above Contact,
-      // so it lets clicks through too; only its frame and the snake take them
+      // so it lets clicks through too; only its frame and the game window take them
       className={held ? 'pointer-events-none relative z-10' : 'relative z-10'}
       style={held ? { height: `calc(100svh + ${CITY.runway * 100}svh)` } : undefined}
     >
-      {snakeOpen && <div className="pointer-events-auto"><SnakeEasterEgg onClose={() => setSnakeOpen(false)} /></div>}
+      {heartlineOpen && <div className="pointer-events-auto"><HeartlineEasterEgg onClose={() => setHeartlineOpen(false)} /></div>}
       {/* held: the screen lets clicks through to Contact, receded above it.
           Not held, md+ keeps the top tight so the page's last screen shows
           LET'S TALK clear of the header. */}
@@ -249,7 +249,7 @@ export default function Footer() {
         <div className="site-frame pointer-events-auto">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end lg:gap-8">
             <div ref={brandRef} className="lg:col-span-4">
-              <div data-ground-mask className="w-fit" {...hoverOn('name')}><Logo onEcgClick={() => setSnakeOpen(true)} onNameClick={toTop} /></div>
+              <div data-ground-mask className="w-fit" {...hoverOn('name')}><Logo onEcgClick={() => setHeartlineOpen(true)} onNameClick={toTop} /></div>
               <div className="mt-5"><Plaque /></div>
             </div>
             <Columns ref={columnsRef} className="grid grid-cols-2 items-start gap-8 md:grid-cols-3 md:items-end lg:col-span-7 lg:col-start-6" />

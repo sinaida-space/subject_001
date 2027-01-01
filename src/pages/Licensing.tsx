@@ -285,8 +285,8 @@ const Licensing = () => {
               curators, students and researchers may reproduce stills, short clips and
               quoted text from this site in articles, reviews, catalogues and academic
               writing, with credit to Sinaida Krivchenko and a link to sinaida.eu where a
-              link is&nbsp;possible. Three exceptions: the painting described above, which
-              needs Alisa Feer&rsquo;s permission; footage of the <span className="project-name">Redkie&nbsp;Ptitsy</span> set,
+              link is&nbsp;possible. Three exceptions: the painting described above and the SOULS
+              artworks in CONSPACE&nbsp;ROOMS, which need Alisa Feer&rsquo;s permission; footage of the <span className="project-name">Redkie&nbsp;Ptitsy</span> set,
               which also needs the band&rsquo;s; and advertising, which is commercial and
               needs&nbsp;mine.
             </p>
